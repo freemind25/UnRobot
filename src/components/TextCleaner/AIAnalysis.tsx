@@ -4,6 +4,7 @@ import { HybridAnalysis, ModelInfo, ModelState } from "@/lib/ml/types";
 import { MLStatus } from "./MLStatus";
 import { AlertTriangle, CheckCircle, XCircle, Bot, Brain, Sparkles, MessageSquare, Gauge, BookOpen, Layers, Wand2, Check, X, Shield, Eye, Fingerprint } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { MetricCard, EvidenceCard } from "@/components/ui/cards";
 
 /* ── Classification badge ──────────────────────────────── */
 
@@ -274,20 +275,11 @@ export const AIAnalysis: React.FC<AIAnalysisProps> = ({ result, isAnalyzing, hyb
         <ScoreBar label="Voix passive" score={result.passiveVoiceScore} icon={<MessageSquare className="w-3 h-3" />} />
       </div>
 
-      {/* Humanization & SUCKS overview */}
+      {/* Humanization & SUCKS overview — MetricCards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-        <div className="p-3 rounded-md border border-border bg-background/40 text-center">
-          <div className="text-2xl font-bold text-success">{result.humanizationScore}%</div>
-          <p className="text-xs text-muted-foreground">Score d'humanisation</p>
-        </div>
-        <div className="p-3 rounded-md border border-border bg-background/40 text-center">
-          <div className="text-2xl font-bold text-primary">{result.sucksScore}</div>
-          <p className="text-xs text-muted-foreground">Score SUCKS</p>
-        </div>
-        <div className="p-3 rounded-md border border-border bg-background/40 text-center">
-          <div className="text-2xl font-bold text-foreground">{result.patternCount}</div>
-          <p className="text-xs text-muted-foreground">Motifs IA détectés</p>
-        </div>
+        <MetricCard score={result.humanizationScore} label="Score d'humanisation" variant="ambre" icon={CheckCircle} />
+        <MetricCard score={result.sucksScore} label="Score SUCKS" variant="neutral" icon={Sparkles} />
+        <MetricCard score={result.patternCount > 0 ? Math.min(100, result.patternCount * 5) : 0} label="Motifs IA détectés" variant="signal" icon={Layers} />
       </div>
 
       {/* Pre-flight checklist */}
@@ -309,46 +301,19 @@ export const AIAnalysis: React.FC<AIAnalysisProps> = ({ result, isAnalyzing, hyb
         </div>
       )}
 
-      {/* Issues found */}
+      {/* Issues found — EvidenceCards */}
       {result.details.length > 0 && (
         <div className="space-y-2 pt-2">
           <h4 className="text-sm font-medium text-muted-foreground">Problèmes détectés</h4>
           <div className="space-y-2">
             {result.details.map((detail, index) => (
-              <div
+              <EvidenceCard
                 key={index}
-                className={`p-3 rounded-md border ${getSeverityColor(detail.severity)}`}
-              >
-                <div className="flex items-start gap-2">
-                  <AlertTriangle className={`w-4 h-4 mt-0.5 flex-shrink-0 ${getSeverityIconColor(detail.severity)}`} />
-                  <div className="space-y-1">
-                    <p className="text-sm font-medium">{detail.category}</p>
-                    <p className="text-xs text-muted-foreground">{detail.issue}</p>
-                    {detail.examples && detail.examples.length > 0 && (
-                      <div className="flex flex-wrap gap-1 mt-1">
-                        {detail.examples.map((example, i) => (
-                          <span
-                            key={i}
-                            className="text-xs px-1.5 py-0.5 rounded bg-background/50 text-muted-foreground"
-                          >
-                            {example}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                    {detail.suggestions && detail.suggestions.length > 0 && (
-                      <div className="mt-1 space-y-1">
-                        {detail.suggestions.map((s, i) => (
-                          <p key={i} className="flex items-start gap-1.5 text-xs text-primary">
-                            <Wand2 className="w-3 h-3 mt-0.5 flex-shrink-0" />
-                            <span>{s}</span>
-                          </p>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
+                title={detail.category}
+                impact={detail.severity}
+                description={detail.issue}
+                suggestions={detail.suggestions}
+              />
             ))}
           </div>
         </div>

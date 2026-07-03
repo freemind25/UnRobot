@@ -1,6 +1,7 @@
 import type { AIAnalysisResult } from "./textAnalysis";
 import type { HumanizeStats } from "./humanizer";
 import { generateFixes } from "./fixEngine";
+import { generateScientificReport } from "./scientificReport";
 import { toast } from "sonner";
 import { escapeHtml, downloadBlob, printHTML } from "./utils";
 
@@ -409,4 +410,44 @@ ${a?.styleFingerprint ? `
     return;
   }
   toast.success("Rapport PDF prêt à imprimer/enregistrer");
+}
+
+/** Rapport scientifique — version détaillée pour usage professionnel/académique. */
+export function downloadScientificReport(data: ReportData) {
+  if (!data.analysis) { toast.error("Aucune analyse disponible pour le rapport scientifique"); return; }
+
+  const report = generateScientificReport(data.analysis, data.text, data.humanize);
+
+  const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<title>${escapeHtml(report.meta.title)}</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,sans-serif;margin:40px 48px;color:#18181b;line-height:1.6;font-size:13px}
+  @page{margin:15mm 18mm;size:A4}
+  h1{font-size:22px;font-weight:800;margin-bottom:4px;letter-spacing:-0.5px}
+  h2{font-size:15px;font-weight:700;margin-top:28px;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #18181b}
+  h3{font-size:12.5px;font-weight:600;margin-top:16px;margin-bottom:8px;color:#3f3f46}
+  p{margin-bottom:8px}
+  .header{display:flex;align-items:center;gap:16px;margin-bottom:20px;padding-bottom:16px;border-bottom:2px solid #18181b}
+  .header h1{font-size:20px}
+  .muted{color:#71717a;font-size:11px}
+  .footer{margin-top:28px;padding-top:12px;border-top:1px solid #e4e4e7;display:flex;justify-content:space-between;font-size:10px;color:#a1a1aa}
+  @media print{body{margin:0}}
+</style></head><body>
+<div class="header">
+  <div><h1>${escapeHtml(report.meta.title)}</h1>
+  <div class="muted">UnRobot v${report.meta.version} — ${report.meta.generatedAt} — Traitement 100% local</div>
+  <div class="muted">${report.meta.wordCount} mots · ${report.meta.sentenceCount} phrases · ${report.meta.charCount} car. · ${report.meta.language.toUpperCase()}</div>
+  </div>
+</div>
+${report.sections.map((s) => `<h2>${escapeHtml(s.title)}</h2>${s.content}`).join("")}
+<div class="footer"><span>UnRobot — Rapport scientifique d'analyse IA</span><span>${report.meta.generatedAt}</span></div>
+<script>window.onload=function(){window.print();}</script>
+</body></html>`;
+
+  if (!printHTML(html)) {
+    toast.error("Veuillez autoriser les fenêtres popups pour le rapport scientifique");
+    return;
+  }
+  toast.success("Rapport scientifique prêt");
 }

@@ -17,6 +17,7 @@ import { AI_PATTERNS, type PatternDef } from "./patterns";
 import { AI_PHRASES } from "./aiPhrases";
 import { WEIGHTED_CONNECTORS } from "./connectors";
 import { runPatternEngine } from "./patternEngine";
+import { runForensics, type ForensicsResult } from "./forensicsEngine";
 import { knowledge } from "./knowledge/registry";
 
 // ── Ré-exports pour compatibilité ────────────────────────────────────
@@ -61,6 +62,9 @@ export interface AIAnalysisResult {
   checklist: ChecklistItem[];
   details: AnalysisDetail[];
   styleFingerprint: StyleFingerprint;
+  /* ── Forensics (Sprint 9) ── */
+  forensicsScore: number;
+  forensics: ForensicsResult | null;
   /* ── Modules 11-12 : Humanization Detection ── */
   classification: TextClassification;
   classificationLabel: string;
@@ -177,6 +181,8 @@ export function analyzeText(text: string): AIAnalysisResult {
       classification: "human",
       classificationLabel: "Texte trop court pour l'analyse",
       humanizationDetection: null,
+      forensicsScore: 0,
+      forensics: null,
     };
   }
 
@@ -326,6 +332,9 @@ export function analyzeText(text: string): AIAnalysisResult {
   // ── Humanization Detection ─────────────────────────────────────────
   const humanizationDetection = detectHumanization(text, score);
 
+  // ── Forensics (Sprint 9) ───────────────────────────────────────────
+  const forensics = runForensics(text);
+
   return {
     score,
     perplexityScore,
@@ -354,5 +363,7 @@ export function analyzeText(text: string): AIAnalysisResult {
     classification: humanizationDetection.classification,
     classificationLabel: humanizationDetection.classificationLabel,
     humanizationDetection,
+    forensicsScore: forensics.score,
+    forensics,
   };
 }

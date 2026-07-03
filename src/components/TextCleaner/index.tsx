@@ -173,13 +173,13 @@ export const TextCleaner: React.FC = () => {
 
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs text-muted-foreground">Outils :</span>
-        <Button variant="outline" size="sm" onClick={() => setShowPlagiarism(p => !p)} className={showPlagiarism ? "border-yellow-500/50 text-yellow-600" : ""}>
+        <Button variant="outline" size="sm" onClick={() => setShowPlagiarism(p => !p)} className={showPlagiarism ? "border-ambre/50 text-ambre" : ""}>
           <ShieldCheck className="w-3.5 h-3.5" /> Plagiat
         </Button>
-        <Button variant="outline" size="sm" onClick={() => setShowTransferLearning(p => !p)} className={showTransferLearning ? "border-primary/50 text-primary" : ""}>
+        <Button variant="outline" size="sm" onClick={() => setShowTransferLearning(p => !p)} className={showTransferLearning ? "border-signal/50 text-signal" : ""}>
           <Brain className="w-3.5 h-3.5" /> Transfer Learning
         </Button>
-        <Button variant="outline" size="sm" onClick={() => setShowFixes(p => !p)} className={showFixes ? "border-primary/50 text-primary" : ""} disabled={!analysis}>
+        <Button variant="outline" size="sm" onClick={() => setShowFixes(p => !p)} className={showFixes ? "border-signal/50 text-signal" : ""} disabled={!analysis}>
           <Wrench className="w-3.5 h-3.5" /> Suggestions de correction
         </Button>
       </div>

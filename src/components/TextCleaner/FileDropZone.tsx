@@ -69,8 +69,8 @@ export const FileDropZone: React.FC<FileDropZoneProps> = ({ onFileLoad, onError 
       className={cn(
         "relative rounded-2xl border-2 border-dashed p-8 transition-all duration-300 ease-smooth",
         isDragging
-          ? "border-primary bg-accent/50 scale-[1.02]"
-          : "border-border bg-card hover:border-primary/50 hover:bg-accent/30"
+          ? "border-signal bg-accent/50 scale-[1.02]"
+          : "border-border bg-card hover:border-signal/50 hover:bg-accent/30"
       )}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
@@ -90,7 +90,7 @@ export const FileDropZone: React.FC<FileDropZoneProps> = ({ onFileLoad, onError 
         <div
           className={cn(
             "p-4 rounded-2xl transition-all duration-300",
-            isDragging ? "bg-primary text-primary-foreground scale-110" : "bg-accent text-accent-foreground"
+            isDragging ? "bg-signal text-signal-foreground scale-110" : "bg-accent text-accent-foreground"
           )}
         >
           {isDragging ? <FileText className="w-8 h-8" /> : <Upload className="w-8 h-8" />}

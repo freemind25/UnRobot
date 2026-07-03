@@ -197,7 +197,7 @@ function SubSection({ title, children }: { title: string; children: React.ReactN
 }
 
 function Bullet() {
-  return <span className="inline-block w-1.5 h-1.5 rounded-full bg-primary/70 mt-1.5 mr-2 shrink-0" />;
+  return <span className="inline-block w-1.5 h-1.5 rounded-full bg-signal/70 mt-1.5 mr-2 shrink-0" />;
 }
 
 function Tag({ color, children }: { color: "green" | "red"; children: React.ReactNode }) {

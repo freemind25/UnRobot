@@ -15,9 +15,9 @@
  */
 
 import { METRIC_CONFIGS } from "./metrics";
-import { DETAIL_RULES, CHECKLIST_RULES, GLOBAL_CONFIG } from "./evidence";
+import { DETAIL_RULES, CHECKLIST_RULES, GLOBAL_CONFIG, FORENSICS_CONFIG } from "./evidence";
 import { HUMANIZATION_KNOWLEDGE } from "./humanization";
-import type { MetricConfig, DetailRule, ChecklistRule, GlobalConfig, HumanizationKnowledge, HumanizationScoreConfig } from "./types";
+import type { MetricConfig, DetailRule, ChecklistRule, GlobalConfig, HumanizationKnowledge, HumanizationScoreConfig, ForensicsConfig } from "./types";
 
 /**
  * API publique du Linguistic Intelligence Core.
@@ -115,5 +115,12 @@ export const knowledge = {
     const cfg = HUMANIZATION_KNOWLEDGE.scores[id];
     if (!cfg) throw new Error(`[LIC] Sous-score humanization inconnu : "${id}"`);
     return cfg;
+  },
+
+  // ── Forensics (Sprint 9) ─────────────────────────────────────────────
+
+  /** Configuration complète du moteur forensique. */
+  forensics(): ForensicsConfig {
+    return FORENSICS_CONFIG;
   },
 } as const;

@@ -107,6 +107,116 @@ export interface PatternEngineConfig {
   staccatoPointsPerHit: number;
 }
 
+/* ── Forensics (Sprint 9) ──────────────────────────────────── */
+
+/** Indicateur forensique avec contexte textuel. */
+export interface ForensicIndicator {
+  /** Identifiant unique (ex: "punctuationUniformity"). */
+  id: string;
+  /** Catégorie de l'indicateur. */
+  category: "rhythm" | "vocabulary" | "structure" | "punctuation" | "humanization_traces";
+  /** Label lisible. */
+  label: string;
+  /** Valeur calculée (0-100, 100 = suspect). */
+  value: number;
+  /** Seuil au-dessus duquel l'indicateur est suspect. */
+  threshold: number;
+  /** Description de ce que l'indicateur mesure. */
+  description: string;
+  /** Si déclenché : explication du signal détecté. */
+  explanation?: string;
+  /** Fragments de texte pertinents (max 4). */
+  evidence?: string[];
+}
+
+/** Configuration d'un indicateur forensique. */
+export interface ForensicIndicatorConfig {
+  /** Seuil de suspicion (0-100). */
+  threshold: number;
+  /** Poids dans le score forensique global. */
+  weight: number;
+  /** Paramètres spécifiques à l'indicateur. */
+  params: Record<string, number>;
+}
+
+/** Configuration complète du moteur forensique. */
+export interface ForensicsConfig {
+  /** Seuil global pour déclencher le rapport forensique (0-100). */
+  globalThreshold: number;
+  /** Configs individuelles par indicateur. */
+  indicators: Record<string, ForensicIndicatorConfig>;
+}
+
+/* ── Suggested Fix Engine (Sprint 10) ───────────────────────────── */
+
+/** Fix suggéré pour un détail d'analyse. */
+export interface SuggestedFix {
+  /** Identifiant du détail ciblé. */
+  detailId: string;
+  /** Catégorie du détail. */
+  category: string;
+  /** Priorité du fix (1 = la plus haute). */
+  priority: number;
+  /** Description courte du problème. */
+  problem: string;
+  /** Explication détaillée du problème. */
+  explanation: string;
+  /** Liste de suggestions concrètes (ordonnées par efficacité). */
+  suggestions: string[];
+  /** Exemples avant/après pour chaque suggestion. */
+  examples?: FixExample[];
+  /** Impact estimé sur le score IA si appliqué. */
+  estimatedImpact?: "high" | "medium" | "low";
+  /** Lien vers la règle du humanizer applicable. */
+  humanizerRuleType?: string;
+}
+
+/** Exemple avant/après pour une suggestion. */
+export interface FixExample {
+  before: string;
+  after: string;
+}
+
+/** Résultat complet du moteur de fixes suggérés. */
+export interface FixEngineResult {
+  /** Fixes suggérés, triés par priorité. */
+  fixes: SuggestedFix[];
+  /** Nombre total de problèmes détectés. */
+  totalIssues: number;
+  /** Score IA actuel. */
+  currentScore: number;
+  /** Score IA estimé si tous les fixes sont appliqués. */
+  estimatedScoreAfter: number;
+}
+
+/* ── Scientific Report (Sprint 11) ──────────────────────────────── */
+
+/** Section d'un rapport scientifique. */
+export interface ScientificReportSection {
+  /** Titre de la section. */
+  title: string;
+  /** Contenu HTML de la section. */
+  content: string;
+}
+
+/** Métadonnées du rapport scientifique. */
+export interface ScientificReportMeta {
+  /** Titre du rapport. */
+  title: string;
+  /** Date de génération. */
+  generatedAt: string;
+  /** Version du moteur d'analyse. */
+  version: string;
+  /** Nombre de mots analysés. */
+  wordCount: number;
+  /** Nombre de phrases analysées. */
+  sentenceCount: number;
+  /** Nombre de caractères. */
+  charCount: number;
+  /** Langue détectée. */
+  language: "fr" | "en" | "mixte";
+}
+
 /* ── Humanization Detection (#39-#50) ──────────────────────────── */
 
 /** Classification 4 classes du détecteur d'humanisation. */

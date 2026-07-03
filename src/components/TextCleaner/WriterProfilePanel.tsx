@@ -53,9 +53,9 @@ export const WriterProfilePanel: React.FC<WriterProfilePanelProps> = ({ profile,
         className="flex w-full items-center justify-between text-sm font-medium"
       >
         <span className="flex items-center gap-2">
-          <UserPen className="w-4 h-4 text-primary" />
+          <UserPen className="w-4 h-4 text-signal" />
           Profil d'écriture
-          {profile && <span className="text-xs text-primary">({profile.name})</span>}
+          {profile && <span className="text-xs text-signal">({profile.name})</span>}
         </span>
         <span className="text-xs text-muted-foreground">{open ? "Masquer" : "Configurer"}</span>
       </button>

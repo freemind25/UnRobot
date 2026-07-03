@@ -218,7 +218,7 @@ export const HumanizeLog: React.FC<HumanizeLogProps> = ({ changeLog, summary }) 
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-accent">
-            <ArrowRightLeft className="w-5 h-5 text-primary" />
+            <ArrowRightLeft className="w-5 h-5 text-ambre" />
           </div>
           <div>
             <h3 className="text-base font-semibold text-foreground">Journal des modifications</h3>

@@ -56,7 +56,7 @@ export const IntensitySlider: React.FC<IntensitySliderProps> = ({ value, onChang
   };
 
   const Icon = value === "light" ? ZapOff : value === "moderate" ? Zap : Flame;
-  const iconColor = value === "light" ? "text-muted-foreground" : value === "moderate" ? "text-primary" : "text-warning";
+  const iconColor = value === "light" ? "text-muted-foreground" : value === "moderate" ? "text-signal" : "text-warning";
 
   return (
     <div className="space-y-3 p-4 rounded-lg border border-border bg-card/50">
@@ -65,7 +65,7 @@ export const IntensitySlider: React.FC<IntensitySliderProps> = ({ value, onChang
           <Icon className={`w-4 h-4 ${iconColor}`} />
           <span className="text-sm font-medium">Intensité d'humanisation</span>
         </div>
-        <span className="text-sm font-semibold text-primary">{currentLevel.label}</span>
+        <span className="text-sm font-semibold text-signal">{currentLevel.label}</span>
       </div>
       
       <Slider
@@ -83,7 +83,7 @@ export const IntensitySlider: React.FC<IntensitySliderProps> = ({ value, onChang
             onClick={() => onChange(level.value)}
             aria-pressed={value === level.value}
             className={`transition-colors hover:text-foreground ${
-              value === level.value ? "text-primary font-medium" : ""
+              value === level.value ? "text-signal font-medium" : ""
             }`}
           >
             {level.label}
@@ -98,7 +98,7 @@ export const IntensitySlider: React.FC<IntensitySliderProps> = ({ value, onChang
       <ul className="text-xs text-muted-foreground space-y-1 mt-1">
         {currentLevel.actions.map((action) => (
           <li key={action} className="flex items-center gap-1.5">
-            <span className="w-1 h-1 rounded-full bg-primary flex-shrink-0" />
+            <span className="w-1 h-1 rounded-full bg-signal flex-shrink-0" />
             {action}
           </li>
         ))}

@@ -153,7 +153,7 @@ export const TransferLearningPanel: React.FC<TransferLearningPanelProps> = ({ on
       <div className="p-6 rounded-lg border border-border bg-card/80">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <Brain className="w-5 h-5 text-primary" />
+            <Brain className="w-5 h-5 text-signal" />
             <div>
               <h3 className="font-semibold" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
                 Modèle personnalisé
@@ -162,21 +162,7 @@ export const TransferLearningPanel: React.FC<TransferLearningPanelProps> = ({ on
                   tabIndex={0}
                   onClick={() => setShowHelp(true)}
                   onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setShowHelp(true); }}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    width: "20px",
-                    height: "20px",
-                    borderRadius: "50%",
-                    backgroundColor: "#3b82f6",
-                    color: "#ffffff",
-                    fontSize: "12px",
-                    fontWeight: 700,
-                    cursor: "pointer",
-                    lineHeight: 1,
-                    flexShrink: 0,
-                  }}
+                  className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-signal text-signal-foreground text-xs font-bold cursor-pointer leading-none shrink-0"
                   aria-label="Aide Transfer Learning"
                 >
                   ?
@@ -219,7 +205,7 @@ export const TransferLearningPanel: React.FC<TransferLearningPanelProps> = ({ on
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
             rows={3}
-            className="w-full px-3 py-2 text-sm bg-background border border-border rounded-md resize-y focus:outline-none focus:ring-2 focus:ring-primary/50"
+            className="w-full px-3 py-2 text-sm bg-background border border-border rounded-md resize-y focus:outline-none focus:ring-2 focus:ring-signal/50"
           />
           <div className="flex items-center gap-3">
             <label className="flex items-center gap-2 text-sm cursor-pointer">
@@ -273,9 +259,9 @@ export const TransferLearningPanel: React.FC<TransferLearningPanelProps> = ({ on
                     className="flex items-center gap-2 px-3 py-2 rounded-md border border-border bg-background/60 hover:bg-accent/40 disabled:opacity-50 text-left transition-colors"
                   >
                     {isLoading ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin text-primary shrink-0" />
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-signal shrink-0" />
                     ) : (
-                      <Database className="w-3.5 h-3.5 text-primary shrink-0" />
+                      <Database className="w-3.5 h-3.5 text-signal shrink-0" />
                     )}
                     <div className="min-w-0">
                       <div className="text-xs font-medium text-foreground truncate">{ds.label}</div>
@@ -342,14 +328,14 @@ export const TransferLearningPanel: React.FC<TransferLearningPanelProps> = ({ on
           {showModels && savedModels.length > 0 && (
             <ul className="mt-2 space-y-1" role="list">
               {savedModels.map((m) => (
-                <li key={m.id} className={`flex items-center justify-between px-2 py-1.5 rounded text-xs border ${activeModel?.id === m.id ? "border-primary/50 bg-primary/10" : "border-border bg-background/60"}`}>
+                <li key={m.id} className={`flex items-center justify-between px-2 py-1.5 rounded text-xs border ${activeModel?.id === m.id ? "border-signal/50 bg-signal/10" : "border-border bg-background/60"}`}>
                   <div className="flex items-center gap-2 min-w-0">
                     {activeModel?.id === m.id ? <Check className="w-3 h-3 text-success" /> : <Cpu className="w-3 h-3 text-muted-foreground" />}
                     <span className="truncate">{m.name}</span>
                     <span className="text-muted-foreground">{Math.round(m.valAccuracy * 100)}% · {m.sampleCount} samples</span>
                   </div>
                   <div className="flex gap-1">
-                    <button onClick={() => { onModelLoaded(m); toast.success("Modèle activé"); }} className="p-1 hover:text-primary" aria-label="Activer">
+                    <button onClick={() => { onModelLoaded(m); toast.success("Modèle activé"); }} className="p-1 hover:text-signal" aria-label="Activer">
                       <Play className="w-3 h-3" />
                     </button>
                     <button onClick={() => handleDeleteModel(m.id)} className="p-1 hover:text-destructive" aria-label="Supprimer">

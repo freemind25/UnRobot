@@ -191,7 +191,7 @@ export const AIAnalysis: React.FC<AIAnalysisProps> = ({ result, isAnalyzing, hyb
         </div>
         {result.humanizationDetection && result.humanizationDetection.humanizationProbability > 0 && (
           <div className="text-right shrink-0">
-            <Fingerprint className="w-4 h-4 text-primary mb-0.5" />
+            <Fingerprint className="w-4 h-4 text-signal mb-0.5" />
             <div className="text-xs font-medium">{result.humanizationDetection.humanizationLikelihood}%</div>
           </div>
         )}
@@ -234,11 +234,11 @@ export const AIAnalysis: React.FC<AIAnalysisProps> = ({ result, isAnalyzing, hyb
               {hybrid.heuristicScore}%
             </div>
           </div>
-          <div className="p-3 rounded-md border border-primary/30 bg-primary/5 text-center">
+          <div className="p-3 rounded-md border border-signal/30 bg-signal/5 text-center">
             <div className="text-sm text-muted-foreground mb-1 flex items-center justify-center gap-1">
               <Brain className="w-3 h-3" /> ML
               {hybrid.mlPrediction?.source === "onnx" && (
-                <span className="text-[10px] px-1 py-0.5 rounded bg-primary/20 text-primary font-medium">ONNX</span>
+                <span className="text-[10px] px-1 py-0.5 rounded bg-signal/20 text-signal font-medium">ONNX</span>
               )}
             </div>
             <div className={`text-xl font-bold ${getScoreLabel(hybrid.mlScore).color}`}>

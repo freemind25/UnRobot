@@ -19,7 +19,7 @@ function BreakdownBar({ label, value }: { label: string; value: number }) {
     <div className="flex items-center gap-2 text-xs">
       <span className="w-16 text-muted-foreground truncate" title={label}>{label}</span>
       <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
-        <div className="h-full bg-primary/60 rounded-full transition-all" style={{ width: `${Math.min(100, value)}%` }} />
+        <div className="h-full bg-signal/60 rounded-full transition-all" style={{ width: `${Math.min(100, value)}%` }} />
       </div>
       <span className="w-8 text-right font-mono">{value}%</span>
     </div>
@@ -41,7 +41,7 @@ export const PlagiarismPanel: React.FC<Props> = ({ result, isChecking, corpusSiz
       <div className="p-6 rounded-lg border border-border bg-card/80">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <ShieldCheck className="w-5 h-5 text-primary" />
+            <ShieldCheck className="w-5 h-5 text-signal" />
             <div>
               <h3 className="font-semibold">Détection de plagiat</h3>
               <p className="text-xs text-muted-foreground">MinHash + Winnow + TF-IDF · {corpusSize} réf. · 100% local</p>

@@ -71,6 +71,7 @@ export const TextCleaner: React.FC = () => {
     window.requestAnimationFrame(async () => {
       const result = analyzeText(text);
       setAnalysis(result);
+      if (result.score > 60) setShowFixes(true);
       try { const h = await analyzeWithML(text); setHybrid(h); } catch { setHybrid(null); }
       setIsAnalyzing(false);
     });
@@ -128,6 +129,15 @@ export const TextCleaner: React.FC = () => {
     downloadScientificReport({ generatedAt: new Date().toISOString(), text, analysis, humanize: humanizeStats });
   }, [hasText, text, analysis, humanizeStats]);
 
+  const handleExportFixesJSON = useCallback(async () => {
+    if (!analysis) return;
+    const { generateFixes } = await import("@/lib/fixEngine");
+    const fixes = generateFixes(analysis);
+    const blob = new Blob([JSON.stringify(fixes, null, 2)], { type: "application/json;charset=utf-8" });
+    downloadBlob(blob, "unrobot-fixes.json");
+    toast.success("Suggestions exportées en JSON");
+  }, [analysis]);
+
   useEffect(() => {
     if (!text || text.length < MIN_ANALYSIS_LENGTH) return;
     const win = window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void; };
@@ -183,6 +193,9 @@ export const TextCleaner: React.FC = () => {
         </Button>
         <Button variant="outline" size="sm" onClick={handleScientificReport} disabled={!hasText}>
           <FlaskConical className="w-3.5 h-3.5" /> Scientifique
+        </Button>
+        <Button variant="outline" size="sm" onClick={handleExportFixesJSON} disabled={!analysis}>
+          <Wrench className="w-3.5 h-3.5" /> Fixes JSON
         </Button>
       </div>
 

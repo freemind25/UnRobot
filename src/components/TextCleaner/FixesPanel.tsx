@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState, useCallback } from "react";
 import type { AIAnalysisResult } from "@/hooks/useAIDetector";
 import type { SuggestedFix, FixEngineResult } from "@/lib/knowledge/types";
 import { generateFixes } from "@/lib/fixEngine";
@@ -12,6 +12,8 @@ import {
   AlertTriangle,
   Lightbulb,
   ArrowRightLeft,
+  ChevronsDownUp,
+  ChevronsUpDown,
 } from "lucide-react";
 
 /* ── Helpers ──────────────────────────────────────────────────── */
@@ -46,17 +48,17 @@ function getImpactConfig(impact?: "high" | "medium" | "low") {
 
 /* ── Single Fix Card ──────────────────────────────────────────── */
 
-const FixCard: React.FC<{ fix: SuggestedFix; index: number }> = ({ fix, index }) => {
-  const [open, setOpen] = React.useState(index < 3);
+const FixCard: React.FC<{ fix: SuggestedFix; index: number; forceOpen?: boolean }> = ({ fix, index, forceOpen }) => {
+  const [localOpen, setLocalOpen] = useState(index < 3);
+  const open = forceOpen !== undefined ? forceOpen : localOpen;
   const impact = getImpactConfig(fix.estimatedImpact);
 
   return (
     <div className={`rounded-md border ${impact.border} ${impact.bg} overflow-hidden`}>
-      {/* Header — always visible */}
       <button
         type="button"
         className="w-full flex items-center gap-2.5 p-3 text-left hover:bg-background/30 transition-colors"
-        onClick={() => setOpen(!open)}
+        onClick={() => setLocalOpen(!localOpen)}
         aria-expanded={open}
       >
         <span className="text-xs font-bold text-muted-foreground w-5 shrink-0 text-right">
@@ -74,16 +76,11 @@ const FixCard: React.FC<{ fix: SuggestedFix; index: number }> = ({ fix, index })
         </span>
       </button>
 
-      {/* Body — expandable */}
       {open && (
         <div className="px-3 pb-3 pt-0 space-y-2.5 animate-fade-in">
-          {/* Problem */}
           <p className="text-xs text-foreground/90">{fix.problem}</p>
-
-          {/* Explanation */}
           <p className="text-xs text-muted-foreground leading-relaxed">{fix.explanation}</p>
 
-          {/* Suggestions */}
           {fix.suggestions.length > 0 && (
             <div className="space-y-1.5">
               <h5 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
@@ -100,7 +97,6 @@ const FixCard: React.FC<{ fix: SuggestedFix; index: number }> = ({ fix, index })
             </div>
           )}
 
-          {/* Before / After examples */}
           {fix.examples && fix.examples.length > 0 && (
             <div className="space-y-1.5">
               <h5 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
@@ -121,7 +117,6 @@ const FixCard: React.FC<{ fix: SuggestedFix; index: number }> = ({ fix, index })
             </div>
           )}
 
-          {/* Humanizer rule tag */}
           {fix.humanizerRuleType && (
             <span className="inline-block text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium">
               Règle humanizer : {fix.humanizerRuleType}
@@ -140,26 +135,42 @@ interface FixesPanelProps {
 }
 
 export const FixesPanel: React.FC<FixesPanelProps> = ({ result }) => {
+  const [expandAll, setExpandAll] = useState<boolean | undefined>(undefined);
+
   const fixesResult: FixEngineResult | null = useMemo(() => {
     if (!result || result.score === 0) return null;
     return generateFixes(result);
   }, [result]);
+
+  const toggleExpandAll = useCallback(() => {
+    setExpandAll((prev) => (prev === undefined ? true : prev === true ? false : undefined));
+  }, []);
 
   if (!fixesResult || fixesResult.fixes.length === 0) {
     return null;
   }
 
   const reduction = fixesResult.currentScore - fixesResult.estimatedScoreAfter;
+  const expandLabel = expandAll === true ? "Réduire tout" : expandAll === false ? "Ouvrir tout" : "Ouvrir tout";
 
   return (
     <div className="space-y-3 p-6 rounded-lg border border-border bg-card/80 animate-fade-in" role="region" aria-label="Suggestions de correction">
-      {/* Header */}
+      {/* Header + collapse/expand */}
       <div className="flex items-center gap-2.5">
         <Wrench className="w-4 h-4 text-primary" />
         <h3 className="text-sm font-semibold">Suggestions de correction</h3>
         <span className="text-xs text-muted-foreground">
           {fixesResult.totalIssues} problème{fixesResult.totalIssues > 1 ? "s" : ""} · {fixesResult.fixes.length} suggestion{fixesResult.fixes.length > 1 ? "s" : ""}
         </span>
+        <button
+          type="button"
+          onClick={toggleExpandAll}
+          className="ml-auto flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground transition-colors"
+          aria-label={expandLabel}
+        >
+          {expandAll === true ? <ChevronsUpDown className="w-3 h-3" /> : <ChevronsDownUp className="w-3 h-3" />}
+          {expandLabel}
+        </button>
       </div>
 
       {/* Score estimate bar */}
@@ -189,7 +200,7 @@ export const FixesPanel: React.FC<FixesPanelProps> = ({ result }) => {
       {/* Fix cards */}
       <div className="space-y-2">
         {fixesResult.fixes.map((fix, i) => (
-          <FixCard key={fix.detailId} fix={fix} index={i} />
+          <FixCard key={fix.detailId} fix={fix} index={i} forceOpen={expandAll} />
         ))}
       </div>
     </div>

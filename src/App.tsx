@@ -5,6 +5,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { AppShell } from "@/components/AppShell";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 
@@ -17,12 +18,14 @@ const App = () => (
         <TooltipProvider>
           <Sonner position="top-center" richColors closeButton />
           <ErrorBoundary>
-            <BrowserRouter>
-              <Routes>
-                <Route path="/" element={<Index />} />
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </BrowserRouter>
+            <AppShell>
+              <BrowserRouter>
+                <Routes>
+                  <Route path="/" element={<Index />} />
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </BrowserRouter>
+            </AppShell>
           </ErrorBoundary>
         </TooltipProvider>
       </QueryClientProvider>

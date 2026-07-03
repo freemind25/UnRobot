@@ -1,14 +1,15 @@
-import React, { useState } from "react";
+import React, { useEffect, useCallback } from "react";
+import { useLocation, Link } from "react-router-dom";
 import {
-  BarChart3,
+  LayoutDashboard,
   ScanSearch,
-  FlaskConical,
+  Brain,
   Fingerprint,
-  Clock,
-  FileText,
-  Settings,
+  FlaskConical,
   ChevronLeft,
   ChevronRight,
+  X,
+  Menu,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -18,106 +19,213 @@ interface NavItem {
   label: string;
   icon: React.ElementType;
   href: string;
-  badge?: string;
+  zone: "machine" | "human";
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { label: "Dashboard", icon: BarChart3, href: "/" },
-  { label: "Analyse", icon: ScanSearch, href: "/analyse" },
-  { label: "Labs", icon: FlaskConical, href: "/labs" },
-  { label: "Forensics", icon: Fingerprint, href: "/forensics" },
-  { label: "Historique", icon: Clock, href: "/historique" },
-  { label: "Rapports", icon: FileText, href: "/rapports" },
+  { label: "Dashboard", icon: LayoutDashboard, href: "/", zone: "machine" },
+  { label: "Analyse", icon: ScanSearch, href: "/analyse", zone: "machine" },
+  { label: "Intelligence", icon: Brain, href: "/intelligence", zone: "human" },
+  { label: "Forensics", icon: Fingerprint, href: "/forensics", zone: "machine" },
+  { label: "Labs", icon: FlaskConical, href: "/labs", zone: "human" },
 ];
 
-const SETTINGS_ITEM: NavItem = { label: "Paramètres", icon: Settings, href: "/parametres" };
+/* ── SidebarContent (shared desktop + mobile) ──────────────────── */
 
-/* ── Sidebar ──────────────────────────────────────────────────── */
+interface SidebarContentProps {
+  collapsed: boolean;
+  onToggle: () => void;
+  onNavClick?: () => void;
+}
+
+const SidebarContent: React.FC<SidebarContentProps> = ({
+  collapsed,
+  onToggle,
+  onNavClick,
+}) => {
+  const location = useLocation();
+  const activePath = location.pathname;
+
+  return (
+    <>
+      {/* Logo */}
+      <div className="h-11 flex items-center px-3 border-b border-white/[0.06] shrink-0">
+        <Link
+          to="/"
+          className="flex items-center gap-0 no-underline select-none"
+          onClick={onNavClick}
+        >
+          <span className="text-lg font-medium font-machine text-ambre">U</span>
+          <span className="text-lg font-medium font-machine text-signal animate-blink-cursor" aria-hidden="true">|</span>
+          <span className="text-lg font-medium font-machine text-signal">R</span>
+          {!collapsed && (
+            <span className="ml-2 text-[11px] tracking-[0.04em] opacity-50 font-machine text-white">
+              unrobot
+            </span>
+          )}
+        </Link>
+      </div>
+
+      {/* Nav */}
+      <nav className="flex-1 py-3 px-2 space-y-0.5 overflow-y-auto" aria-label="Navigation principale">
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const active = activePath === item.href ||
+            (item.href !== "/" && activePath.startsWith(item.href));
+          return (
+            <Link
+              key={item.href}
+              to={item.href}
+              onClick={onNavClick}
+              className={cn(
+                "flex items-center gap-2.5 px-2 py-2 rounded-lg text-[12px] no-underline transition-colors font-machine",
+                active
+                  ? item.zone === "human"
+                    ? "bg-ambre/10 text-ambre"
+                    : "bg-signal/10 text-signal"
+                  : "text-white/40 hover:text-white/70 hover:bg-white/[0.04]",
+              )}
+              title={collapsed ? item.label : undefined}
+            >
+              <Icon className="w-4 h-4 shrink-0" />
+              {!collapsed && <span>{item.label}</span>}
+            </Link>
+          );
+        })}
+      </nav>
+
+      {/* Zone indicator */}
+      {!collapsed && (
+        <div className="px-3 pb-2 space-y-1">
+          <div className="text-[9px] tracking-[0.12em] uppercase font-machine text-signal/40 flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-signal/40" />
+            Machine
+          </div>
+          <div className="text-[9px] tracking-[0.12em] uppercase font-human italic text-ambre/40 flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-ambre/40" />
+            Humain
+          </div>
+        </div>
+      )}
+
+      {/* Collapse toggle */}
+      <div className="py-3 px-2 border-t border-white/[0.06] shrink-0">
+        <button
+          type="button"
+          onClick={onToggle}
+          className="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg text-[10px] text-white/20 hover:text-white/40 hover:bg-white/[0.04] transition-colors font-machine"
+          aria-label={collapsed ? "Ouvrir la sidebar" : "Réduire la sidebar"}
+        >
+          {collapsed ? (
+            <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+          ) : (
+            <>
+              <ChevronLeft className="w-3.5 h-3.5 shrink-0" />
+              <span>Réduire</span>
+            </>
+          )}
+        </button>
+      </div>
+    </>
+  );
+};
+
+/* ── Desktop Sidebar (≥ lg) ───────────────────────────────────── */
 
 interface SidebarProps {
   collapsed?: boolean;
   onToggle?: () => void;
-  activePath?: string;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
   collapsed = false,
-  onToggle,
-  activePath = "/",
+  onToggle = () => {},
 }) => (
   <aside
     className={cn(
-      "sticky top-0 h-screen flex flex-col bg-encre border-r border-white/[0.06] transition-all duration-200 z-40",
+      "hidden lg:flex sticky top-0 h-screen flex-col bg-encre border-r border-white/[0.06] transition-all duration-200 z-40",
       collapsed ? "w-14" : "w-52",
     )}
   >
-    {/* Logo */}
-    <div className="h-11 flex items-center px-3 border-b border-white/[0.06] shrink-0">
-      <a href="/" className="flex items-center gap-0 no-underline select-none">
-        <span className="text-lg font-medium font-machine text-ambre">U</span>
-        <span className="text-lg font-medium font-machine text-signal animate-blink-cursor" aria-hidden="true">|</span>
-        <span className="text-lg font-medium font-machine text-signal">R</span>
-        {!collapsed && (
-          <span className="ml-2 text-[11px] tracking-[0.04em] opacity-50 font-machine text-white">
-            unrobot
-          </span>
-        )}
-      </a>
-    </div>
-
-    {/* Nav */}
-    <nav className="flex-1 py-3 px-2 space-y-0.5 overflow-y-auto" aria-label="Navigation principale">
-      {NAV_ITEMS.map((item) => {
-        const Icon = item.icon;
-        const active = activePath === item.href;
-        return (
-          <a
-            key={item.href}
-            href={item.href}
-            onClick={(e) => e.preventDefault()}
-            className={cn(
-              "flex items-center gap-2.5 px-2 py-2 rounded-lg text-[12px] no-underline transition-colors font-machine",
-              active
-                ? "bg-signal/10 text-signal"
-                : "text-white/40 hover:text-white/70 hover:bg-white/[0.04]",
-            )}
-            title={collapsed ? item.label : undefined}
-          >
-            <Icon className="w-4 h-4 shrink-0" />
-            {!collapsed && <span>{item.label}</span>}
-          </a>
-        );
-      })}
-    </nav>
-
-    {/* Settings */}
-    <div className="py-3 px-2 border-t border-white/[0.06] shrink-0">
-      <a
-        href={SETTINGS_ITEM.href}
-        onClick={(e) => e.preventDefault()}
-        className="flex items-center gap-2.5 px-2 py-2 rounded-lg text-[12px] no-underline text-white/30 hover:text-white/60 hover:bg-white/[0.04] transition-colors font-machine"
-        title={collapsed ? SETTINGS_ITEM.label : undefined}
-      >
-        <Settings className="w-4 h-4 shrink-0" />
-        {!collapsed && <span>{SETTINGS_ITEM.label}</span>}
-      </a>
-
-      {/* Collapse toggle */}
-      <button
-        type="button"
-        onClick={onToggle}
-        className="w-full flex items-center gap-2.5 px-2 py-1.5 mt-1 rounded-lg text-[10px] text-white/20 hover:text-white/40 hover:bg-white/[0.04] transition-colors font-machine"
-        aria-label={collapsed ? "Ouvrir la sidebar" : "Réduire la sidebar"}
-      >
-        {collapsed ? (
-          <ChevronRight className="w-3.5 h-3.5 shrink-0" />
-        ) : (
-          <>
-            <ChevronLeft className="w-3.5 h-3.5 shrink-0" />
-            <span>Réduire</span>
-          </>
-        )}
-      </button>
-    </div>
+    <SidebarContent collapsed={collapsed} onToggle={onToggle} />
   </aside>
 );
+
+/* ── Mobile hamburger (exported for AppShell) ──────────────────── */
+
+export const MobileMenuButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className="lg:hidden fixed top-3 left-3 z-50 p-2 rounded-lg bg-encre/90 backdrop-blur-sm border border-white/[0.06] text-white/60 hover:text-white transition-colors"
+    aria-label="Ouvrir le menu"
+  >
+    <Menu className="w-5 h-5" />
+  </button>
+);
+
+/* ── Mobile sidebar overlay ───────────────────────────────────── */
+
+export const MobileSidebar: React.FC<{
+  open: boolean;
+  onClose: () => void;
+}> = ({ open, onClose }) => {
+  /* Lock body scroll when open */
+  useEffect(() => {
+    if (open) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => { document.body.style.overflow = ""; };
+  }, [open]);
+
+  /* Close on Escape */
+  const handleKeyDown = useCallback(
+    (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    },
+    [onClose],
+  );
+  useEffect(() => {
+    if (open) window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open, handleKeyDown]);
+
+  if (!open) return null;
+
+  return (
+    <div className="lg:hidden fixed inset-0 z-50">
+      {/* Backdrop */}
+      <div
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-fade-in"
+        onClick={onClose}
+        aria-hidden="true"
+      />
+      {/* Sidebar drawer */}
+      <aside
+        className={cn(
+          "absolute top-0 left-0 h-full w-64 flex flex-col bg-encre border-r border-white/[0.06] z-50",
+          "animate-slide-in-right",
+        )}
+      >
+        {/* Close button */}
+        <div className="absolute top-2.5 right-2.5">
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-md text-white/30 hover:text-white/60 hover:bg-white/[0.06] transition-colors"
+            aria-label="Fermer le menu"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+        <SidebarContent
+          collapsed={false}
+          onToggle={onClose}
+          onNavClick={onClose}
+        />
+      </aside>
+    </div>
+  );
+};

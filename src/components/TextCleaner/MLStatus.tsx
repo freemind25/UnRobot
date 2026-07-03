@@ -16,7 +16,7 @@ export const MLStatus: React.FC<MLStatusProps> = ({ state, info, isInitializing,
     <div className="flex items-center gap-2 text-xs text-muted-foreground" aria-label={`Modèle ML : ${display.label}`}>
       <span className={display.color}>{display.icon}</span>
       <span className="font-medium">{isInitializing ? "Chargement..." : display.label}</span>
-      {customModelName && <span className="text-primary font-medium">+ {customModelName}</span>}
+      {customModelName && <span className="text-signal font-medium">+ {customModelName}</span>}
       {info && (state === "ready" || state === "onnx-ready") && <span className="hidden sm:inline opacity-70">— {info.name}</span>}
       {inferenceTimeMs !== undefined && <span className="hidden sm:inline opacity-50">({inferenceTimeMs} ms)</span>}
     </div>

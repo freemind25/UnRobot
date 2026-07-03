@@ -22,15 +22,15 @@ interface FileAnalysis {
 }
 
 function scoreColor(score: number): string {
-  if (score < 30) return "text-green-600 dark:text-green-400";
-  if (score < 70) return "text-yellow-600 dark:text-yellow-400";
-  return "text-red-600 dark:text-red-400";
+  if (score < 30) return "text-success";
+  if (score < 70) return "text-warning";
+  return "text-destructive";
 }
 
 function scoreBgColor(score: number): string {
-  if (score < 30) return "bg-green-500";
-  if (score < 70) return "bg-yellow-500";
-  return "bg-red-500";
+  if (score < 30) return "bg-success";
+  if (score < 70) return "bg-warning";
+  return "bg-destructive";
 }
 
 export const BatchProcessor: React.FC = () => {
@@ -269,7 +269,7 @@ export const BatchProcessor: React.FC = () => {
       <div className="p-6 rounded-lg border border-border bg-card/80">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <FolderOpen className="w-5 h-5 text-primary" />
+            <FolderOpen className="w-5 h-5 text-signal" />
             <div>
               <h3 className="font-semibold">Traitement par lots</h3>
               <p className="text-xs text-muted-foreground">.docx · .odt · .txt · .md — Accès direct au système de fichiers</p>
@@ -298,7 +298,7 @@ export const BatchProcessor: React.FC = () => {
                 size="sm"
                 onClick={handleAnalyzeAll}
                 disabled={isAnalyzing || doneCount === 0}
-                className="border-emerald-500/30 text-emerald-600 hover:bg-emerald-500/10"
+                className="border-signal/30 text-signal hover:bg-signal/10"
               >
                 {isAnalyzing ? <Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" /> : <Brain className="w-3.5 h-3.5 mr-1" />}
                 {isAnalyzing ? "Analyse..." : "Analyser tout"}
@@ -326,9 +326,9 @@ export const BatchProcessor: React.FC = () => {
               return (
                 <li key={i} className="flex items-center justify-between px-3 py-2 rounded text-sm bg-background/60 border border-border/50" role="listitem">
                   <div className="flex items-center gap-2 min-w-0 flex-1">
-                    {f.status === "done" && <CheckCircle className="w-3.5 h-3.5 text-green-500 shrink-0" />}
+                    {f.status === "done" && <CheckCircle className="w-3.5 h-3.5 text-success shrink-0" />}
                     {f.status === "error" && <AlertCircle className="w-3.5 h-3.5 text-destructive shrink-0" />}
-                    {f.status === "processing" && <Loader2 className="w-3.5 h-3.5 text-primary animate-spin shrink-0" />}
+                    {f.status === "processing" && <Loader2 className="w-3.5 h-3.5 text-signal animate-spin shrink-0" />}
                     {f.status === "pending" && <FileText className="w-3.5 h-3.5 text-muted-foreground shrink-0" />}
                     <span className="truncate" title={f.path}>{f.filename}</span>
                     {f.status === "done" && (
@@ -365,9 +365,9 @@ export const BatchProcessor: React.FC = () => {
           <div className="mt-3 p-3 rounded-md bg-muted/50 text-xs text-muted-foreground space-y-1">
             <p className="font-medium text-foreground/80">Légende des scores :</p>
             <div className="flex flex-wrap gap-x-4 gap-y-1">
-              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-green-500" /> &lt; 30% — probablement humain</span>
-              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-yellow-500" /> 30–70% — incertain</span>
-              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-red-500" /> &gt; 70% — probablement IA / plagiat</span>
+              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-success" /> &lt; 30% — probablement humain</span>
+              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-warning" /> 30–70% — incertain</span>
+              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-destructive" /> &gt; 70% — probablement IA / plagiat</span>
             </div>
             <p><Brain className="w-3 h-3 inline" /> = Score IA · <ShieldCheck className="w-3 h-3 inline" /> = Score Plagiat</p>
           </div>

@@ -166,7 +166,7 @@ const Labs: React.FC = () => {
                           <p className="text-xs text-foreground/80 line-clamp-2 mb-2 leading-relaxed">
                             {entry.textPreview || "(texte non disponible)"}
                           </p>
-                          <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <div className="flex items-center gap-2 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                             <Button variant="ghost" size="sm" onClick={() => restoreText(entry)} className="h-7 text-xs">
                               <RotateCcw className="w-3 h-3" /> Restaurer
                             </Button>

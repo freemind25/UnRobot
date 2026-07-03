@@ -127,7 +127,7 @@ const AnalysisSkeleton: React.FC = () => (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
       {Array.from({ length: 7 }).map((_, i) => (
         <div key={i} className="space-y-1.5">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <Skeleton className="h-3 w-24" />
             <Skeleton className="h-3 w-8" />
           </div>
@@ -154,7 +154,7 @@ export const AIAnalysis: React.FC<AIAnalysisProps> = ({ result, isAnalyzing, hyb
     <div className="space-y-4 p-4 sm:p-6 rounded-lg border border-border bg-card/80 animate-fade-in" role="region" aria-label="Résultats de l'analyse IA" aria-live="polite">
       <ZoneLabel variant="machine">Analyse IA</ZoneLabel>
       {/* Main score */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3">
           {icon}
           <div>

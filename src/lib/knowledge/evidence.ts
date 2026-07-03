@@ -7,7 +7,7 @@
  * Sprint 5 — Phase 0.
  */
 
-import type { DetailRule, ChecklistRule, SucksDimension, PatternEngineConfig, GlobalConfig } from "./types";
+import type { DetailRule, ChecklistRule, SucksDimension, PatternEngineConfig, GlobalConfig, ForensicsConfig } from "./types";
 
 // ── Règles de détails (rapport) ──────────────────────────────────────
 // Chaque règle déclenche un détail quand le score (ou un champ data)
@@ -248,6 +248,54 @@ export const PATTERN_ENGINE_CONFIG: PatternEngineConfig = {
   staccatoMinWords: 5,
   staccatoRunLength: 3,
   staccatoPointsPerHit: 5,
+};
+
+// ── Configuration Forensics (Sprint 9) ─────────────────────────────────
+
+export const FORENSICS_CONFIG: ForensicsConfig = {
+  globalThreshold: 35,
+  indicators: {
+    punctuationUniformity: {
+      threshold: 65,
+      weight: 0.8,
+      params: { windowSize: 3, maxPerSentence: 2 },
+    },
+    sentenceStartDiversity: {
+      threshold: 60,
+      weight: 1.0,
+      params: { minSentences: 5, maxSameStart: 0.3 },
+    },
+    wordLengthVariance: {
+      threshold: 55,
+      weight: 0.6,
+      params: { targetCV: 0.45, tolerance: 0.15 },
+    },
+    paragraphOpeningUniformity: {
+      threshold: 60,
+      weight: 0.7,
+      params: { minParagraphs: 3, maxSamePattern: 0.4 },
+    },
+    conjunctionDensity: {
+      threshold: 70,
+      weight: 0.9,
+      params: { maxRate: 0.08, highRate: 0.12 },
+    },
+    humanizerConnectorTraces: {
+      threshold: 50,
+      weight: 1.0,
+      params: { maxTraces: 2, densityThreshold: 0.015 },
+    },
+    phraseLengthClusters: {
+      threshold: 60,
+      weight: 0.7,
+      params: { maxClusterRatio: 0.5, minClusterSize: 3 },
+    },
+    abstractVsConcreteRatio: {
+      threshold: 55,
+      weight: 0.5,
+      params: { maxAbstractRatio: 0.65, minConcreteMarkers: 2 },
+    },
+  },
 };
 
 // ── Configuration globale ────────────────────────────────────────────

@@ -313,3 +313,15 @@ export interface GlobalConfig {
   /** Seuils de couleur pour les rapports (triés par min décroissant). */
   colorThresholds: ColorThreshold[];
 }
+
+/* ── AI Pattern Definitions (migrated from patterns.ts) ────────────── */
+
+/** Définition d'un pattern de détection IA (FR + EN). */
+export interface PatternDef {
+  category: string;
+  severity: "high" | "medium" | "low";
+  points: number;
+  regex: RegExp;
+  issue: string;
+  suggestion: string;
+}

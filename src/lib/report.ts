@@ -2,6 +2,7 @@ import type { AIAnalysisResult } from "./textAnalysis";
 import type { HumanizeStats } from "./humanizer";
 import { generateFixes } from "./fixEngine";
 import { generateScientificReport } from "./scientificReport";
+import { knowledge } from "./knowledge/registry";
 import { toast } from "sonner";
 import { escapeHtml, downloadBlob, printHTML } from "./utils";
 
@@ -21,9 +22,10 @@ export function downloadReportJSON(data: ReportData) {
 // ── Helpers pour les graphiques ──────────────────────────────────────────────
 
 function scoreColor(pct: number): string {
-  if (pct >= 70) return "#dc2626";
-  if (pct >= 45) return "#f59e0b";
-  return "#16a34a";
+  for (const t of knowledge.global().colorThresholds) {
+    if (pct >= t.min) return t.color;
+  }
+  return knowledge.global().colorThresholds[knowledge.global().colorThresholds.length - 1].color;
 }
 
 function barHtml(label: string, value: number, max = 100): string {

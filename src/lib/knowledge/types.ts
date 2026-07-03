@@ -278,6 +278,14 @@ export interface HumanizationKnowledge {
   lists: HumanizationLists;
 }
 
+/** Seuils de couleur pour les scores (dans l'ordre décroissant). */
+export interface ColorThreshold {
+  /** Score minimum pour cette couleur. */
+  min: number;
+  /** Couleur hex. */
+  color: string;
+}
+
 /** Configuration globale (composite + SUCKS + pattern engine). */
 export interface GlobalConfig {
   /** Points max contribuable par les patterns. */
@@ -290,4 +298,6 @@ export interface GlobalConfig {
   sucks: Record<string, SucksDimension>;
   /** Configuration du Pattern Engine. */
   patternEngine: PatternEngineConfig;
+  /** Seuils de couleur pour les rapports (triés par min décroissant). */
+  colorThresholds: ColorThreshold[];
 }

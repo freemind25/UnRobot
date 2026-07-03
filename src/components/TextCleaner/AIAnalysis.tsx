@@ -5,6 +5,7 @@ import { MLStatus } from "./MLStatus";
 import { AlertTriangle, CheckCircle, XCircle, Bot, Brain, Sparkles, MessageSquare, Gauge, BookOpen, Layers, Wand2, Check, X, Shield, Eye, Fingerprint } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MetricCard, EvidenceCard } from "@/components/ui/cards";
+import { ZoneLabel } from "./Header";
 
 /* ── Classification badge ──────────────────────────────── */
 
@@ -151,6 +152,7 @@ export const AIAnalysis: React.FC<AIAnalysisProps> = ({ result, isAnalyzing, hyb
 
   return (
     <div className="space-y-4 p-6 rounded-lg border border-border bg-card/80 animate-fade-in" role="region" aria-label="Résultats de l'analyse IA" aria-live="polite">
+      <ZoneLabel variant="machine">Analyse IA</ZoneLabel>
       {/* Main score */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">

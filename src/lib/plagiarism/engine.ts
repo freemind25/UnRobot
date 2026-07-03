@@ -10,8 +10,9 @@ import {
 } from "./minhash";
 import type {
   PlagiarismResult, PlagiarismMatch, PlagiarismConfig,
-  ReferenceDocument, MatchingPassage, TfIdfVector,
+  ReferenceDocument, MatchingPassage,
 } from "./types";
+import type { TfIdfVector } from "./minhash";
 import { DEFAULT_CONFIG } from "./types";
 
 let corpus: ReferenceDocument[] = [];
@@ -133,9 +134,10 @@ export function analyzePlagiarism(text: string, config: PlagiarismConfig = {}): 
       inputShingles4,
       inputCharN,
       inputTokens,
-      new Set(ref.shingles4.length > 0 ? ref.shingles4 : []),
-      new Set(ref.charNgrams),
-      ref.tokens,
+      new Set<string>(),                                       // refShingles3 (not stored; unused by composite)
+      new Set(ref.shingles4.length > 0 ? ref.shingles4 : []), // refShingles4
+      new Set(ref.charNgrams),                                 // refCharNgrams
+      ref.tokens,                                              // refTokens
       inputSig,
       inputWinnow,
       ref.signature,

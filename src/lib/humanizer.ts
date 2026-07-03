@@ -39,7 +39,7 @@ interface Rule {
   reason: string;
   regex: RegExp;
   /** chaîne de remplacement ou liste (choisie aléatoirement) ou fonction */
-  to: string | string[] | ((m: string) => string);
+  to: string | string[] | ((m: string, ...groups: string[]) => string);
   /** intensité minimale requise pour appliquer la règle */
   minIntensity?: HumanizeIntensity;
   /** modes pour lesquels la règle s'applique (par défaut : tous) */
@@ -1046,9 +1046,9 @@ function rewritePass(text: string, intensity: HumanizeIntensity, mode: HumanizeM
     if (rule.minIntensity && INTENSITY_RANK[rule.minIntensity] > rank) continue;
     if (rule.modes && !rule.modes.includes(mode)) continue;
 
-    result = result.replace(rule.regex, (match) => {
+    result = result.replace(rule.regex, (match, ...groups) => {
       let replacement: string;
-      if (typeof rule.to === "function") replacement = rule.to(match);
+      if (typeof rule.to === "function") replacement = rule.to(match, ...groups);
       else if (Array.isArray(rule.to)) replacement = pick(rule.to);
       else replacement = rule.to;
       if (replacement === match) return match;

@@ -8,12 +8,12 @@
  */
 import { describe, it, expect } from "vitest";
 import { performHumanize } from "../humanizer";
-import type { ChangeLog } from "../humanizer";
+import type { ChangeLog, HumanizeMode } from "../humanizer";
 
 /* ── Helpers ──────────────────────────────────────────────────── */
 
 /** Exécute un seul passage de humanization (pas de boucle). */
-function singlePass(text: string, intensity: "light" | "moderate" | "aggressive" = "aggressive", mode = "naturel" as const) {
+function singlePass(text: string, intensity: "light" | "moderate" | "aggressive" = "aggressive", mode: HumanizeMode = "naturel") {
   return performHumanize(text, { intensity, mode });
 }
 

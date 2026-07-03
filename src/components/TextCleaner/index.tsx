@@ -14,7 +14,7 @@ import { ModeSelector } from "./ModeSelector";
 import { WriterProfilePanel } from "./WriterProfilePanel";
 import { EXAMPLE_TEXTS } from "@/data/exampleTexts";
 import { Button } from "@/components/ui/button";
-import { FileText, FileJson, FileDown, ShieldCheck, Brain, FlaskConical } from "lucide-react";
+import { FileText, FileJson, FileDown, ShieldCheck, Brain, FlaskConical, Wrench } from "lucide-react";
 import { downloadBlob } from "@/lib/utils";
 import type { HybridAnalysis } from "@/lib/ml/types";
 import type { CustomModel } from "@/lib/transfer";
@@ -26,6 +26,7 @@ const AIAnalysis = lazy(() => import("./AIAnalysis").then(m => ({ default: m.AIA
 const PlagiarismPanel = lazy(() => import("./PlagiarismPanel").then(m => ({ default: m.PlagiarismPanel })));
 const TransferLearningPanel = lazy(() => import("./TransferLearningPanel").then(m => ({ default: m.TransferLearningPanel })));
 const BatchProcessor = lazy(() => import("./BatchProcessor").then(m => ({ default: m.BatchProcessor })));
+const FixesPanel = lazy(() => import("./FixesPanel").then(m => ({ default: m.FixesPanel })));
 
 /* Chargement paresseux des rapports */
 let reportCache: typeof import("@/lib/report") | null = null;
@@ -60,6 +61,7 @@ export const TextCleaner: React.FC = () => {
   const [hybrid, setHybrid] = useState<HybridAnalysis | null>(null);
   const [showPlagiarism, setShowPlagiarism] = useState(false);
   const [showTransferLearning, setShowTransferLearning] = useState(false);
+  const [showFixes, setShowFixes] = useState(false);
 
   const hasText = text.trim().length > 0;
 
@@ -166,6 +168,9 @@ export const TextCleaner: React.FC = () => {
         <Button variant="outline" size="sm" onClick={() => setShowTransferLearning(p => !p)} className={showTransferLearning ? "border-primary/50 text-primary" : ""}>
           <Brain className="w-3.5 h-3.5" /> Transfer Learning
         </Button>
+        <Button variant="outline" size="sm" onClick={() => setShowFixes(p => !p)} className={showFixes ? "border-primary/50 text-primary" : ""} disabled={!analysis}>
+          <Wrench className="w-3.5 h-3.5" /> Suggestions de correction
+        </Button>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -200,6 +205,12 @@ export const TextCleaner: React.FC = () => {
       {showPlagiarism && (
         <Suspense fallback={<PanelFallback />}>
           <PlagiarismPanel result={plagiarismResult} isChecking={isCheckingPlagiarism} references={references} corpusSize={corpusSize} onAddRef={addRef} onRemoveRef={removeRef} onClearAllRefs={clearAllRefs} onImportFile={importFile} onCheck={checkPlagiarism} inputText={text} />
+        </Suspense>
+      )}
+
+      {showFixes && (
+        <Suspense fallback={<PanelFallback />}>
+          <FixesPanel result={analysis} />
         </Suspense>
       )}
 

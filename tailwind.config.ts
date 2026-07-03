@@ -15,10 +15,50 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ["Outfit", "system-ui", "sans-serif"],
-        mono: ["JetBrains Mono", "monospace"],
+        sans: ["'DM Mono'", "system-ui", "monospace"],
+        machine: ["'DM Mono'", "monospace"],
+        human: ["'Spectral'", "Georgia", "serif"],
       },
       colors: {
+        /* ── Brand tokens (hardcoded, theme-independent) ── */
+        signal: {
+          DEFAULT: "#6B4FBB",
+          50: "hsl(258 42% 97%)",
+          100: "hsl(258 42% 93%)",
+          200: "hsl(258 42% 82%)",
+          300: "hsl(258 42% 68%)",
+          400: "hsl(258 42% 58%)",
+          500: "#6B4FBB",
+          600: "hsl(258 42% 42%)",
+          700: "hsl(258 42% 32%)",
+          800: "hsl(258 42% 22%)",
+          900: "hsl(258 42% 14%)",
+          foreground: "#ffffff",
+        },
+        ambre: {
+          DEFAULT: "#C17F4A",
+          50: "hsl(29 50% 97%)",
+          100: "hsl(29 50% 93%)",
+          200: "hsl(29 50% 82%)",
+          300: "hsl(29 50% 68%)",
+          400: "hsl(29 50% 58%)",
+          500: "#C17F4A",
+          600: "hsl(29 50% 42%)",
+          700: "hsl(29 50% 32%)",
+          800: "hsl(29 50% 22%)",
+          900: "hsl(29 50% 14%)",
+          foreground: "#ffffff",
+        },
+        encre: "#0A0A0F",
+        nuit: "#1C1B2E",
+        paper: "#F5F0E8",
+        creme: "#F0EDE7",
+        surface: {
+          1: "#151524",
+          2: "#1C1B2E",
+        },
+
+        /* ── shadcn/ui semantic tokens (HSL var-based) ── */
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -104,6 +144,10 @@ export default {
           from: { opacity: "0", transform: "translateX(20px)" },
           to: { opacity: "1", transform: "translateX(0)" },
         },
+        "blink-cursor": {
+          "0%, 100%": { opacity: "1" },
+          "50%": { opacity: "0" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -111,6 +155,7 @@ export default {
         "fade-in": "fade-in 0.5s ease-out forwards",
         "scale-in": "scale-in 0.3s ease-out forwards",
         "slide-in-right": "slide-in-right 0.4s ease-out forwards",
+        "blink-cursor": "blink-cursor 1s step-end infinite",
       },
       transitionTimingFunction: {
         smooth: "cubic-bezier(0.4, 0, 0.2, 1)",

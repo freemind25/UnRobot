@@ -147,8 +147,9 @@ export const TextCleaner: React.FC = () => {
   }, [text, analyzeText]);
 
   return (
-    <div className="container mx-auto max-w-4xl p-4 space-y-6">
+    <div className="min-h-screen">
       <Header />
+      <div className="container mx-auto max-w-4xl px-4 sm:px-6 pb-12 space-y-5">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs text-muted-foreground">Charger un exemple :</span>
         {EXAMPLE_TEXTS.map((ex) => (
@@ -237,6 +238,7 @@ export const TextCleaner: React.FC = () => {
       <Suspense fallback={null}>
         <BatchProcessor />
       </Suspense>
+      </div>
     </div>
   );
 };

@@ -111,7 +111,7 @@ export const ActionBar: React.FC<ActionBarProps> = ({
         variant="default"
         size="lg"
         className={cn(
-          isHumanized && "ring-2 ring-primary/60 ring-offset-2 ring-offset-background"
+          isHumanized && "ring-2 ring-ambre/60 ring-offset-2 ring-offset-background"
         )}
       >
         {isHumanizing ? (
@@ -133,7 +133,7 @@ export const ActionBar: React.FC<ActionBarProps> = ({
         disabled={!hasText || isProcessing || isHumanizing || isAnalyzing}
         label="Analyser IA"
         size="lg"
-        className="border-primary/40 text-primary hover:bg-primary/10 hover:text-primary"
+        className="border-signal/40 text-signal hover:bg-signal/10 hover:text-signal"
       >
         {isAnalyzing ? (
           <>
@@ -185,7 +185,7 @@ export const ActionBar: React.FC<ActionBarProps> = ({
         disabled={!hasText}
         label="Effacer"
         size="lg"
-        className="text-destructive hover:bg-destructive/10 hover:text-destructive hover:border-destructive/50"
+        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
       >
         <Trash2 className="w-5 h-5 sm:mr-2" />
         <span className="hidden sm:inline">Effacer</span>

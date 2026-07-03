@@ -108,7 +108,7 @@ const Forensics: React.FC = () => {
           </div>
 
           {/* Tab switcher */}
-          <div className="flex gap-1 p-1 rounded-lg bg-card/50 border border-border w-fit">
+          <div className="flex gap-1 p-1 rounded-lg bg-card/50 border border-border w-fit overflow-x-auto">
             <button
               onClick={() => setActiveTab("fixes")}
               className={`px-4 py-2 rounded-md text-xs font-medium transition-colors font-machine ${

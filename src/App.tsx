@@ -11,6 +11,7 @@ import Index from "./pages/Index";
 import Analyse from "./pages/Analyse";
 import Intelligence from "./pages/Intelligence";
 import Forensics from "./pages/Forensics";
+import Labs from "./pages/Labs";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -30,6 +31,7 @@ const App = () => (
                     <Route path="/analyse" element={<Analyse />} />
                     <Route path="/intelligence" element={<Intelligence />} />
                     <Route path="/forensics" element={<Forensics />} />
+                    <Route path="/labs" element={<Labs />} />
                     <Route path="*" element={<NotFound />} />
                   </Routes>
                 </BrowserRouter>

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useCallback } from "react";
 import { useLocation, Link } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -7,6 +7,8 @@ import {
   Fingerprint,
   ChevronLeft,
   ChevronRight,
+  X,
+  Menu,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -26,30 +28,31 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Forensics", icon: Fingerprint, href: "/forensics", zone: "machine" },
 ];
 
-/* ── Sidebar ──────────────────────────────────────────────────── */
+/* ── SidebarContent (shared desktop + mobile) ──────────────────── */
 
-interface SidebarProps {
-  collapsed?: boolean;
-  onToggle?: () => void;
+interface SidebarContentProps {
+  collapsed: boolean;
+  onToggle: () => void;
+  onNavClick?: () => void;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({
-  collapsed = false,
+const SidebarContent: React.FC<SidebarContentProps> = ({
+  collapsed,
   onToggle,
+  onNavClick,
 }) => {
   const location = useLocation();
   const activePath = location.pathname;
 
   return (
-    <aside
-      className={cn(
-        "sticky top-0 h-screen flex flex-col bg-encre border-r border-white/[0.06] transition-all duration-200 z-40",
-        collapsed ? "w-14" : "w-52",
-      )}
-    >
+    <>
       {/* Logo */}
       <div className="h-11 flex items-center px-3 border-b border-white/[0.06] shrink-0">
-        <Link to="/" className="flex items-center gap-0 no-underline select-none">
+        <Link
+          to="/"
+          className="flex items-center gap-0 no-underline select-none"
+          onClick={onNavClick}
+        >
           <span className="text-lg font-medium font-machine text-ambre">U</span>
           <span className="text-lg font-medium font-machine text-signal animate-blink-cursor" aria-hidden="true">|</span>
           <span className="text-lg font-medium font-machine text-signal">R</span>
@@ -71,6 +74,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <Link
               key={item.href}
               to={item.href}
+              onClick={onNavClick}
               className={cn(
                 "flex items-center gap-2.5 px-2 py-2 rounded-lg text-[12px] no-underline transition-colors font-machine",
                 active
@@ -120,6 +124,106 @@ export const Sidebar: React.FC<SidebarProps> = ({
           )}
         </button>
       </div>
-    </aside>
+    </>
+  );
+};
+
+/* ── Desktop Sidebar (≥ lg) ───────────────────────────────────── */
+
+interface SidebarProps {
+  collapsed?: boolean;
+  onToggle?: () => void;
+}
+
+export const Sidebar: React.FC<SidebarProps> = ({
+  collapsed = false,
+  onToggle = () => {},
+}) => (
+  <aside
+    className={cn(
+      "hidden lg:flex sticky top-0 h-screen flex-col bg-encre border-r border-white/[0.06] transition-all duration-200 z-40",
+      collapsed ? "w-14" : "w-52",
+    )}
+  >
+    <SidebarContent collapsed={collapsed} onToggle={onToggle} />
+  </aside>
+);
+
+/* ── Mobile hamburger (exported for AppShell) ──────────────────── */
+
+export const MobileMenuButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className="lg:hidden fixed top-3 left-3 z-50 p-2 rounded-lg bg-encre/90 backdrop-blur-sm border border-white/[0.06] text-white/60 hover:text-white transition-colors"
+    aria-label="Ouvrir le menu"
+  >
+    <Menu className="w-5 h-5" />
+  </button>
+);
+
+/* ── Mobile sidebar overlay ───────────────────────────────────── */
+
+export const MobileSidebar: React.FC<{
+  open: boolean;
+  onClose: () => void;
+}> = ({ open, onClose }) => {
+  /* Lock body scroll when open */
+  useEffect(() => {
+    if (open) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => { document.body.style.overflow = ""; };
+  }, [open]);
+
+  /* Close on Escape */
+  const handleKeyDown = useCallback(
+    (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    },
+    [onClose],
+  );
+  useEffect(() => {
+    if (open) window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open, handleKeyDown]);
+
+  if (!open) return null;
+
+  return (
+    <div className="lg:hidden fixed inset-0 z-50">
+      {/* Backdrop */}
+      <div
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-fade-in"
+        onClick={onClose}
+        aria-hidden="true"
+      />
+      {/* Sidebar drawer */}
+      <aside
+        className={cn(
+          "absolute top-0 left-0 h-full w-64 flex flex-col bg-encre border-r border-white/[0.06] z-50",
+          "animate-slide-in-right",
+        )}
+      >
+        {/* Close button */}
+        <div className="absolute top-2.5 right-2.5">
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-md text-white/30 hover:text-white/60 hover:bg-white/[0.06] transition-colors"
+            aria-label="Fermer le menu"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+        <SidebarContent
+          collapsed={false}
+          onToggle={onClose}
+          onNavClick={onClose}
+        />
+      </aside>
+    </div>
   );
 };

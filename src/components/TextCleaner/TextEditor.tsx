@@ -42,7 +42,7 @@ export const TextEditor: React.FC<TextEditorProps> = ({
           readOnly={readOnly}
           aria-label="Zone de saisie de texte"
           className={cn(
-            "w-full min-h-[300px] p-6 rounded-xl resize-none",
+            "w-full min-h-[180px] sm:min-h-[300px] p-4 sm:p-6 rounded-xl resize-none",
             "bg-card border transition-all duration-200 ease-smooth",
             "font-machine text-sm leading-relaxed text-foreground",
             "placeholder:font-human placeholder:italic placeholder:text-muted-foreground/50",

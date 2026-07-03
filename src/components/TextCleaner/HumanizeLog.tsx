@@ -32,56 +32,66 @@ interface HumanizeLogProps {
   };
 }
 
-const typeMeta: Record<string, { label: string; icon: React.ReactNode; color: string }> = {
+/* ── v2 design system: max 3 strong colours (signal / ambre / neutral) ── */
+
+const VARIANT_STYLE = {
+  signal: "bg-signal/10 text-signal border-signal/20",
+  ambre: "bg-ambre/10 text-ambre border-ambre/20",
+  neutral: "bg-muted text-muted-foreground border-border",
+} as const;
+
+type ColorVariant = keyof typeof VARIANT_STYLE;
+
+const typeMeta: Record<string, { label: string; icon: React.ReactNode; variant: ColorVariant }> = {
   transition: {
     label: "Transitions mécaniques remplacées",
     icon: <ArrowRightLeft className="w-4 h-4" />,
-    color: "bg-blue-500/10 text-blue-600 border-blue-500/20",
+    variant: "signal",
   },
   sentence_split: {
     label: "Phrases longues découpées",
     icon: <Scissors className="w-4 h-4" />,
-    color: "bg-orange-500/10 text-orange-600 border-orange-500/20",
+    variant: "neutral",
   },
   interjection: {
     label: "Interjections ajoutées",
     icon: <MessageCircle className="w-4 h-4" />,
-    color: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20",
+    variant: "ambre",
   },
   formal_to_informal: {
     label: "Mots formels désamorcés",
     icon: <BookOpen className="w-4 h-4" />,
-    color: "bg-violet-500/10 text-violet-600 border-violet-500/20",
+    variant: "signal",
   },
   punctuation: {
     label: "Ponctuation variée",
     icon: <Quote className="w-4 h-4" />,
-    color: "bg-amber-500/10 text-amber-600 border-amber-500/20",
+    variant: "ambre",
   },
   contraction: {
     label: "Contractions familières",
     icon: <Type className="w-4 h-4" />,
-    color: "bg-rose-500/10 text-rose-600 border-rose-500/20",
+    variant: "ambre",
   },
   rhetorical_question: {
     label: "Questions rhétoriques",
     icon: <HelpCircle className="w-4 h-4" />,
-    color: "bg-cyan-500/10 text-cyan-600 border-cyan-500/20",
+    variant: "ambre",
   },
   repetition: {
     label: "Répétitions naturelles",
     icon: <Repeat className="w-4 h-4" />,
-    color: "bg-pink-500/10 text-pink-600 border-pink-500/20",
+    variant: "ambre",
   },
   list_style: {
     label: "Styles de liste variés",
     icon: <List className="w-4 h-4" />,
-    color: "bg-teal-500/10 text-teal-600 border-teal-500/20",
+    variant: "signal",
   },
   parenthetical: {
     label: "Parenthèses explicatives",
     icon: <Parentheses className="w-4 h-4" />,
-    color: "bg-indigo-500/10 text-indigo-600 border-indigo-500/20",
+    variant: "ambre",
   },
 };
 
@@ -89,21 +99,21 @@ export const HumanizeLog: React.FC<HumanizeLogProps> = ({ changeLog, summary }) 
   const [expandedTypes, setExpandedTypes] = React.useState<Record<string, boolean>>({});
 
   const summaryBanner = summary ? (
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-      <div className="p-2 rounded border border-border bg-background/40">
-        <div className="font-semibold capitalize">{summary.mode}</div>
+    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-machine">
+      <div className="p-2 rounded-md border border-border bg-background/40">
+        <div className="font-semibold text-foreground">{summary.mode}</div>
         <div className="text-muted-foreground">mode</div>
       </div>
-      <div className="p-2 rounded border border-border bg-background/40">
-        <div className="font-semibold">{summary.passes}</div>
+      <div className="p-2 rounded-md border border-border bg-background/40">
+        <div className="font-semibold text-foreground">{summary.passes}</div>
         <div className="text-muted-foreground">passe{summary.passes > 1 ? "s" : ""}</div>
       </div>
-      <div className="p-2 rounded border border-border bg-background/40">
-        <div className="font-semibold">{summary.scoreBefore}% → {summary.scoreAfter}%</div>
+      <div className="p-2 rounded-md border border-signal/20 bg-signal/5">
+        <div className="font-semibold text-signal">{summary.scoreBefore}% → {summary.scoreAfter}%</div>
         <div className="text-muted-foreground">score IA</div>
       </div>
-      <div className="p-2 rounded border border-border bg-background/40">
-        <div className="font-semibold capitalize">{summary.intensity}</div>
+      <div className="p-2 rounded-md border border-ambre/20 bg-ambre/5">
+        <div className="font-semibold text-ambre capitalize">{summary.intensity}</div>
         <div className="text-muted-foreground">intensité</div>
       </div>
     </div>
@@ -113,7 +123,7 @@ export const HumanizeLog: React.FC<HumanizeLogProps> = ({ changeLog, summary }) 
     return (
       <div className="rounded-xl border border-border bg-card p-6">
         {summaryBanner}
-        <div className="flex items-start gap-3">
+        <div className="flex items-start gap-3 mt-4">
           <Info className="w-5 h-5 text-muted-foreground mt-0.5" />
           <div>
             <h3 className="text-sm font-semibold text-foreground">Aucune modification détectée</h3>
@@ -234,7 +244,7 @@ export const HumanizeLog: React.FC<HumanizeLogProps> = ({ changeLog, summary }) 
           const meta = typeMeta[type] || {
             label: type,
             icon: <Info className="w-4 h-4" />,
-            color: "bg-muted text-muted-foreground border-border",
+            variant: "neutral" as ColorVariant,
           };
           const isOpen = expandedTypes[type] ?? true;
 
@@ -250,7 +260,7 @@ export const HumanizeLog: React.FC<HumanizeLogProps> = ({ changeLog, summary }) 
                 className="w-full flex items-center justify-between p-3 hover:bg-accent/50 transition-colors"
               >
                 <div className="flex items-center gap-2.5">
-                  <span className={cn("p-1.5 rounded-md border", meta.color)}>{meta.icon}</span>
+                  <span className={cn("p-1.5 rounded-md border", VARIANT_STYLE[meta.variant])}>{meta.icon}</span>
                   <span className="text-sm font-medium text-foreground">{meta.label}</span>
                   <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
                     {changes.length}

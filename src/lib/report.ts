@@ -1,5 +1,6 @@
 import type { AIAnalysisResult } from "./textAnalysis";
 import type { HumanizeStats } from "./humanizer";
+import { generateFixes } from "./fixEngine";
 import { toast } from "sonner";
 import { escapeHtml, downloadBlob, printHTML } from "./utils";
 
@@ -105,6 +106,51 @@ function severityBadge(sev: string): string {
 // ── Rapport PDF ──────────────────────────────────────────────────────────────
 
 /** Rapport PDF local via la fenêtre d'impression du navigateur (aucune dépendance, aucun réseau). */
+
+function impactBadge(impact?: string): string {
+  const colors: Record<string, string> = { high: "#dc2626", medium: "#f59e0b", low: "#16a34a" };
+  const labels: Record<string, string> = { high: "Fort", medium: "Moyen", low: "Faible" };
+  const c = colors[impact ?? ""] || "#71717a";
+  const l = labels[impact ?? ""] || impact || "";
+  return l ? `<span style="display:inline-block;background:${c}12;color:${c};font-size:9px;font-weight:600;padding:1px 6px;border-radius:99px;border:1px solid ${c}33;margin-left:6px">${l}</span>` : "";
+}
+
+function buildFixesSection(a: AIAnalysisResult): string {
+  const { fixes, estimatedScoreAfter } = generateFixes(a);
+  if (fixes.length === 0) return "<p>Aucune suggestion de correction.</p>";
+
+  const delta = a.score - estimatedScoreAfter;
+  const deltaStr = delta > 0 ? `-${delta} pts` : "0";
+  const summary = `<div style="margin-bottom:12px;padding:10px 14px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;font-size:12px">
+    <strong>Score estimé après corrections : ${estimatedScoreAfter}%</strong> <span style="color:#16a34a;font-weight:700;margin-left:8px">${deltaStr}</span>
+  </div>`;
+
+  const items = fixes.map((f) => {
+    const exHtml = f.examples?.length
+      ? `<div style="margin-top:6px">${f.examples.map((e) =>
+          `<div style="display:flex;gap:10px;font-size:11px;margin-bottom:4px"><div style="color:#dc2626;flex:1"><strong>Avant :</strong> ${escapeHtml(e.before)}</div><div style="color:#16a34a;flex:1"><strong>Après :</strong> ${escapeHtml(e.after)}</div></div>`
+        ).join("")}</div>`
+      : "";
+
+    const suggHtml = f.suggestions.map((s) =>
+      `<li style="margin-bottom:2px;font-size:11.5px">${escapeHtml(s)}</li>`
+    ).join("");
+
+    return `<div class="issue-item" style="flex-direction:column;align-items:stretch">
+      <div style="display:flex;align-items:center;gap:6px">
+        <span style="background:#6366f1;color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px">#${f.priority}</span>
+        <span class="issue-text" style="font-weight:600;flex:1">${escapeHtml(f.problem)}</span>
+        ${impactBadge(f.estimatedImpact)}
+      </div>
+      <div style="margin:4px 0 2px 0;font-size:11px;color:#52525b;line-height:1.5">${escapeHtml(f.explanation)}</div>
+      ${suggHtml ? `<ul style="margin:4px 0 0 18px">${suggHtml}</ul>` : ""}
+      ${exHtml}
+    </div>`;
+  }).join("");
+
+  return summary + items;
+}
+
 export function downloadReportPDF(data: ReportData) {
   const a = data.analysis;
   const h = data.humanize;
@@ -325,6 +371,12 @@ ${a ? `
 
 ${beforeAfterHtml}
 ${issuesHtml}
+
+${a ? `
+<div class="section">
+  <h2>Suggestions de correction</h2>
+  ${buildFixesSection(a)}
+</div>` : ""}
 
 ${a?.styleFingerprint ? `
 <div class="section">

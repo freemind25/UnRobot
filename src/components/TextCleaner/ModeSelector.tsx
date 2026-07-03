@@ -3,6 +3,7 @@ import type { HumanizeMode } from "@/hooks/useTextCleaner";
 import { cn } from "@/lib/utils";
 import { Switch } from "@/components/ui/switch";
 import { Sparkles } from "lucide-react";
+import { ZoneLabel } from "./Header";
 
 interface ModeSelectorProps {
   mode: HumanizeMode;
@@ -28,7 +29,7 @@ export const ModeSelector: React.FC<ModeSelectorProps> = ({
   const current = MODES.find((m) => m.value === mode) ?? MODES[0];
   return (
     <div className="space-y-3 p-4 rounded-lg border border-border bg-card/50">
-      <span className="text-sm font-medium">Mode de réécriture</span>
+      <ZoneLabel variant="human">Mode de réécriture</ZoneLabel>
       <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Mode de réécriture">
         {MODES.map((m) => (
           <button

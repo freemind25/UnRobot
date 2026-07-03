@@ -2,6 +2,7 @@ import React from "react";
 import { Slider } from "@/components/ui/slider";
 import { HumanizeIntensity } from "@/hooks/useTextCleaner";
 import { Zap, ZapOff, Flame } from "lucide-react";
+import { ZoneLabel } from "./Header";
 
 interface IntensitySliderProps {
   value: HumanizeIntensity;
@@ -60,6 +61,7 @@ export const IntensitySlider: React.FC<IntensitySliderProps> = ({ value, onChang
 
   return (
     <div className="space-y-3 p-4 rounded-lg border border-border bg-card/50">
+      <ZoneLabel variant="human">Intensité</ZoneLabel>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Icon className={`w-4 h-4 ${iconColor}`} />

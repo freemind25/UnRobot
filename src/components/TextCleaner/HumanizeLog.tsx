@@ -230,7 +230,7 @@ export const HumanizeLog: React.FC<HumanizeLogProps> = ({ changeLog, summary }) 
       </div>
 
       <div className="space-y-3">
-        {Object.entries(grouped).map(([type, changes]) => {
+        {(Object.entries(grouped) as [string, ChangeLog[]][]).map(([type, changes]) => {
           const meta = typeMeta[type] || {
             label: type,
             icon: <Info className="w-4 h-4" />,

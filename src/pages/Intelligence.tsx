@@ -1,19 +1,189 @@
-import React from "react";
+import React, { Suspense, lazy, useCallback, useState } from "react";
 import { Helmet } from "react-helmet-async";
+import { toast } from "sonner";
 import { useAnalysis } from "@/contexts/AnalysisContext";
-import { Header } from "@/components/TextCleaner/Header";
+import { Header, ZoneLabel } from "@/components/TextCleaner/Header";
+import { TextEditor } from "@/components/TextCleaner/TextEditor";
+import { ModeSelector } from "@/components/TextCleaner/ModeSelector";
+import { IntensitySlider } from "@/components/TextCleaner/IntensitySlider";
+import { WriterProfilePanel } from "@/components/TextCleaner/WriterProfilePanel";
+import { MetricCard } from "@/components/ui/cards";
+import { Button } from "@/components/ui/button";
+import { CheckCircle, Sparkles, AlertTriangle, UserRound, Download, Undo2 } from "lucide-react";
+
+const HumanizeLog = lazy(() =>
+  import("@/components/TextCleaner/HumanizeLog").then((m) => ({ default: m.HumanizeLog }))
+);
+
+const PanelFallback = () => (
+  <div className="p-6 rounded-lg border border-border bg-card/80 animate-pulse">
+    <div className="h-4 w-48 bg-muted rounded mb-3" />
+    <div className="h-2 w-full bg-muted rounded" />
+  </div>
+);
 
 const Intelligence: React.FC = () => {
   const a = useAnalysis();
+
+  const handleHumanize = useCallback(() => {
+    a.performHumanize();
+  }, [a]);
+
+  const handleCopy = useCallback(async () => {
+    if (!a.text.trim()) return;
+    try {
+      await navigator.clipboard.writeText(a.text);
+      toast.success("Copié");
+    } catch {
+      toast.error("Impossible de copier");
+    }
+  }, [a.text]);
+
+  const handleDownload = useCallback(() => {
+    if (!a.text.trim()) return;
+    const blob = new Blob([a.text], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "texte-humanise.txt";
+    link.click();
+    URL.revokeObjectURL(url);
+    toast.success("Texte téléchargé");
+  }, [a.text]);
+
   return (
     <>
-      <Helmet><title>Intelligence — UnRobot</title></Helmet>
+      <Helmet>
+        <title>Intelligence — UnRobot</title>
+        <meta
+          name="description"
+          content="Humanisez vos textes avec contrôle total sur le ton et l'intensité."
+        />
+      </Helmet>
       <div className="min-h-screen">
-        <Header title="Intelligence" subtitle="Humanisez vos textes avec contrôle total." />
-        <div className="container mx-auto max-w-4xl px-4 sm:px-6 pb-12">
-          <p className="text-sm text-muted-foreground">
-            {a.text ? `${a.wordCount} mots — mode : ${a.mode}` : "Collez un texte pour commencer."}
-          </p>
+        <Header
+          title="Intelligence"
+          subtitle="Humanisez votre texte avec contrôle total sur le ton et l'intensité."
+        />
+
+        <div className="container mx-auto max-w-4xl px-4 sm:px-6 pb-12 space-y-5">
+          {/* Source text */}
+          <ZoneLabel variant="machine">Texte source</ZoneLabel>
+          <TextEditor value={a.text} onChange={a.setText} />
+
+          {/* Mode + Intensity */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <ModeSelector
+              mode={a.mode}
+              onModeChange={a.setMode}
+              untilNatural={a.untilNatural}
+              onUntilNaturalChange={a.setUntilNatural}
+            />
+            <IntensitySlider value={a.intensity} onChange={a.setIntensity} />
+          </div>
+
+          {/* Writer profile */}
+          <WriterProfilePanel profile={a.profile} onProfileChange={a.setProfile} />
+
+          {/* Actions */}
+          <ZoneLabel variant="human">Actions</ZoneLabel>
+          <div
+            className="flex flex-wrap items-center gap-3"
+            role="toolbar"
+            aria-label="Actions d'humanisation"
+          >
+            <Button
+              variant="default"
+              size="lg"
+              onClick={handleHumanize}
+              disabled={!a.text.trim() || a.isProcessing || a.isHumanizing}
+              className={
+                a.isHumanized
+                  ? "ring-2 ring-ambre/60 ring-offset-2 ring-offset-background"
+                  : ""
+              }
+            >
+              {a.isHumanizing ? (
+                <>
+                  <div className="absolute inset-0 animate-shimmer" />
+                  <Sparkles className="w-5 h-5 animate-pulse" />
+                  <span className="hidden sm:inline">Humanisation...</span>
+                </>
+              ) : (
+                <>
+                  <UserRound className="w-5 h-5" />
+                  <span className="hidden sm:inline">Humaniser</span>
+                </>
+              )}
+            </Button>
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={handleCopy}
+              disabled={!a.text.trim()}
+            >
+              Copier
+            </Button>
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={handleDownload}
+              disabled={!a.text.trim()}
+            >
+              <Download className="w-4 h-4" />
+              Télécharger
+            </Button>
+            <Button
+              variant="ghost"
+              size="lg"
+              onClick={a.undo}
+              disabled={!a.canUndo || a.isHumanizing}
+            >
+              <Undo2 className="w-4 h-4" />
+              Annuler
+            </Button>
+          </div>
+
+          {/* Before/After summary */}
+          {a.humanizeStats && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 animate-fade-in">
+              <MetricCard
+                score={a.humanizeStats.scoreBefore}
+                label="Score IA avant"
+                variant="signal"
+                icon={AlertTriangle}
+              />
+              <MetricCard
+                score={a.humanizeStats.scoreAfter}
+                label="Score IA après"
+                variant="ambre"
+                icon={CheckCircle}
+                trend={-(a.humanizeStats.scoreBefore - a.humanizeStats.scoreAfter)}
+              />
+              <MetricCard
+                score={a.humanizeStats.modificationsCount}
+                label="Modifications"
+                variant="neutral"
+                icon={Sparkles}
+              />
+            </div>
+          )}
+
+          {/* Humanization log */}
+          {a.humanizeStats && (
+            <Suspense fallback={<PanelFallback />}>
+              <HumanizeLog
+                changeLog={a.humanizeStats.changeLog}
+                summary={{
+                  passes: a.humanizeStats.passes,
+                  scoreBefore: a.humanizeStats.scoreBefore,
+                  scoreAfter: a.humanizeStats.scoreAfter,
+                  mode: a.humanizeStats.mode,
+                  intensity: a.humanizeStats.intensity,
+                }}
+              />
+            </Suspense>
+          )}
         </div>
       </div>
     </>

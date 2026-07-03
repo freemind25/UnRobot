@@ -5,7 +5,7 @@ const Index = () => {
   return (
     <>
       <Helmet>
-        <title>UnRobot - Nettoyeur de Texte</title>
+        <title>UnRobot — Intelligence Workspace</title>
         <meta
           name="description"
           content="Application de nettoyage de texte pour supprimer les caractères invisibles comme les espaces insécables (U+00A0) et espaces minces (U+202F). Traitement 100% local."

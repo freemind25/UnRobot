@@ -154,7 +154,7 @@ export const FixesPanel: React.FC<FixesPanelProps> = ({ result }) => {
   const expandLabel = expandAll === true ? "Réduire tout" : expandAll === false ? "Ouvrir tout" : "Ouvrir tout";
 
   return (
-    <div className="space-y-3 p-6 rounded-lg border border-border bg-card/80 animate-fade-in" role="region" aria-label="Suggestions de correction">
+    <div className="space-y-3 p-4 sm:p-6 rounded-lg border border-border bg-card/80 animate-fade-in" role="region" aria-label="Suggestions de correction">
       <ZoneLabel variant="machine">Suggestions de correction</ZoneLabel>
       <div className="flex items-center gap-2.5">
         <span className="text-[10px] font-machine text-muted-foreground">
@@ -172,7 +172,7 @@ export const FixesPanel: React.FC<FixesPanelProps> = ({ result }) => {
       </div>
 
       {/* Score estimate — MetricCards */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <MetricCard
           score={fixesResult.currentScore}
           label="IA actuel"

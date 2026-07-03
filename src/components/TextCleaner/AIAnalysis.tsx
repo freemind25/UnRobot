@@ -151,7 +151,7 @@ export const AIAnalysis: React.FC<AIAnalysisProps> = ({ result, isAnalyzing, hyb
   const cls = CLASSIFICATION_CONFIG[result.classification] || CLASSIFICATION_CONFIG.human;
 
   return (
-    <div className="space-y-4 p-6 rounded-lg border border-border bg-card/80 animate-fade-in" role="region" aria-label="Résultats de l'analyse IA" aria-live="polite">
+    <div className="space-y-4 p-4 sm:p-6 rounded-lg border border-border bg-card/80 animate-fade-in" role="region" aria-label="Résultats de l'analyse IA" aria-live="polite">
       <ZoneLabel variant="machine">Analyse IA</ZoneLabel>
       {/* Main score */}
       <div className="flex items-center justify-between">
@@ -177,7 +177,7 @@ export const AIAnalysis: React.FC<AIAnalysisProps> = ({ result, isAnalyzing, hyb
       </div>
 
       {/* Classification badge + humanization probability */}
-      <div className={`flex items-center gap-3 p-3 rounded-md border ${cls.borderColor} ${cls.bgColor}`}>
+      <div className={`flex flex-wrap items-center gap-3 p-3 rounded-md border ${cls.borderColor} ${cls.bgColor}`}>
         {cls.icon}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
@@ -205,7 +205,7 @@ export const AIAnalysis: React.FC<AIAnalysisProps> = ({ result, isAnalyzing, hyb
           <h4 className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
             <Shield className="w-3 h-3" /> Analyse d'humanisation avancée (modules 39-50)
           </h4>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
             <ScoreBar label="Variation syntaxique" score={result.humanizationDetection.syntacticVariationScore} icon={<Layers className="w-3 h-3" />} />
             <ScoreBar label="Diversité lexicale" score={result.humanizationDetection.lexicalDiversityScore} icon={<BookOpen className="w-3 h-3" />} />
             <ScoreBar label="Rythme phrases" score={result.humanizationDetection.sentenceRhythmScore} icon={<Gauge className="w-3 h-3" />} />
@@ -257,7 +257,7 @@ export const AIAnalysis: React.FC<AIAnalysisProps> = ({ result, isAnalyzing, hyb
       )}
 
       {/* Detailed scores */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
         <ScoreBar label="Burstiness" score={result.burstinessScore} icon={<Gauge className="w-3 h-3" />} />
         <ScoreBar label="Transitions" score={result.transitionScore} icon={<MessageSquare className="w-3 h-3" />} />
         <ScoreBar label="Perfection" score={result.perfectionScore} icon={<Sparkles className="w-3 h-3" />} />

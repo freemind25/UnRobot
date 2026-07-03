@@ -306,4 +306,9 @@ export const GLOBAL_CONFIG: GlobalConfig = {
   maxExamples: 6,
   sucks: SUCKS_CONFIG,
   patternEngine: PATTERN_ENGINE_CONFIG,
+  colorThresholds: [
+    { min: 70, color: "#dc2626" },
+    { min: 45, color: "#f59e0b" },
+    { min: 0, color: "#16a34a" },
+  ],
 };

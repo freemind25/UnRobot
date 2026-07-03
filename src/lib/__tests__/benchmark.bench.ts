@@ -2,8 +2,9 @@ import { describe, bench } from 'vitest';
 import { analyzeText } from '../textAnalysis';
 import { extractFeatures, FEATURE_DIM } from '../ml/featureExtractor';
 import { builtinPredict } from '../ml/builtinModel';
-import { cleanText } from '../cleaner';
-import { tokenize, extractShingles, minHashSim } from '../plagiarism/shingles';
+import { performClean } from '../cleaner';
+import { tokenize, extractShingles } from '../plagiarism/shingles';
+import { computeMinHashSignature, estimateJaccard, generateHashParams } from '../plagiarism/minhash';
 
 const AI_TEXT = `Il est important de noter que l'intelligence artificielle a considérablement transformé notre société. En effet, les algorithmes d'apprentissage automatique jouent un rôle crucial dans de nombreux secteurs. Il convient de souligner que cette révolution technologique entraîne des changements profonds. De plus, les experts s'accordent à dire que l'IA continuera à évoluer rapidement dans les années à venir. Par ailleurs, il est essentiel de comprendre les implications éthiques de ces avancées technologiques. Force est de constater que l'impact de l'intelligence artificielle sur le marché du travail est significatif. En conclusion, il est indéniable que cette technologie représente un tournant majeur dans l'histoire de l'humanité.`;
 
@@ -28,19 +29,19 @@ describe('Benchmark runtime', () => {
   });
 
   bench('cleanText (full pipeline)', () => {
-    cleanText(AI_TEXT, { intensity: 0.5, mode: 'light' });
+    performClean(AI_TEXT);
   });
 
   bench('tokenize + shingles', () => {
-    const tokens = tokenize(AI_TEXT);
-    extractShingles(tokens, 3);
+    extractShingles(AI_TEXT, 3);
   });
 
   bench('MinHash similarity', () => {
-    const t1 = tokenize(AI_TEXT);
-    const t2 = tokenize(HUMAN_TEXT);
-    const s1 = extractShingles(t1, 3);
-    const s2 = extractShingles(t2, 3);
-    minHashSim(s1, s2);
+    const params = generateHashParams(128);
+    const s1 = new Set(extractShingles(AI_TEXT, 3));
+    const s2 = new Set(extractShingles(HUMAN_TEXT, 3));
+    const sig1 = computeMinHashSignature(s1, 128, params).signature;
+    const sig2 = computeMinHashSignature(s2, 128, params).signature;
+    estimateJaccard(sig1, sig2);
   });
 });

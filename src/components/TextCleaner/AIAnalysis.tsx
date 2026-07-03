@@ -221,7 +221,7 @@ export const AIAnalysis: React.FC<AIAnalysisProps> = ({ result, isAnalyzing, hyb
 
       {/* ML Status */}
       {(modelState || isMLInitializing) && (
-        <MLStatus state={modelState ?? "idle"} info={modelInfo ?? null} isLoading={isMLInitializing ?? false} />
+        <MLStatus state={modelState ?? "idle"} info={modelInfo ?? null} isInitializing={isMLInitializing ?? false} />
       )}
 
       {/* Hybrid ML Score */}
@@ -236,7 +236,7 @@ export const AIAnalysis: React.FC<AIAnalysisProps> = ({ result, isAnalyzing, hyb
           <div className="p-3 rounded-md border border-primary/30 bg-primary/5 text-center">
             <div className="text-sm text-muted-foreground mb-1 flex items-center justify-center gap-1">
               <Brain className="w-3 h-3" /> ML
-              {hybrid.modelSource === "onnx" && (
+              {hybrid.mlPrediction?.source === "onnx" && (
                 <span className="text-[10px] px-1 py-0.5 rounded bg-primary/20 text-primary font-medium">ONNX</span>
               )}
             </div>

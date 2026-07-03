@@ -14,7 +14,7 @@ import { ModeSelector } from "./ModeSelector";
 import { WriterProfilePanel } from "./WriterProfilePanel";
 import { EXAMPLE_TEXTS } from "@/data/exampleTexts";
 import { Button } from "@/components/ui/button";
-import { FileText, FileJson, FileDown, ShieldCheck, Brain } from "lucide-react";
+import { FileText, FileJson, FileDown, ShieldCheck, Brain, FlaskConical } from "lucide-react";
 import { downloadBlob } from "@/lib/utils";
 import type { HybridAnalysis } from "@/lib/ml/types";
 import type { CustomModel } from "@/lib/transfer";
@@ -51,7 +51,7 @@ export const TextCleaner: React.FC = () => {
   } = useTextCleaner();
 
   const { analyzeText } = useAIDetector();
-  const { modelState, modelInfo, analyzeWithML, isMLInitializing, customModel, setCustomModel } = useMLDetector();
+  const { modelState, modelInfo, analyzeWithML, isInitializing, customModel, setCustomModel } = useMLDetector();
   const { checkPlagiarism, addRef, removeRef, clearAllRefs, references, corpusSize, lastResult: plagiarismResult, isChecking: isCheckingPlagiarism, importFile } = usePlagiarism();
 
   const [isCopied, setIsCopied] = useState(false);
@@ -120,6 +120,12 @@ export const TextCleaner: React.FC = () => {
     downloadReportPDF({ generatedAt: new Date().toISOString(), text, analysis, humanize: humanizeStats });
   }, [hasText, text, analysis, humanizeStats]);
 
+  const handleScientificReport = useCallback(async () => {
+    if (!hasText) return;
+    const { downloadScientificReport } = await getReport();
+    downloadScientificReport({ generatedAt: new Date().toISOString(), text, analysis, humanize: humanizeStats });
+  }, [hasText, text, analysis, humanizeStats]);
+
   useEffect(() => {
     if (!text || text.length < MIN_ANALYSIS_LENGTH) return;
     const win = window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void; };
@@ -170,6 +176,9 @@ export const TextCleaner: React.FC = () => {
         <Button variant="outline" size="sm" onClick={handleReportPDF} disabled={!hasText}>
           <FileDown className="w-3.5 h-3.5" /> Imprimer / PDF
         </Button>
+        <Button variant="outline" size="sm" onClick={handleScientificReport} disabled={!hasText}>
+          <FlaskConical className="w-3.5 h-3.5" /> Scientifique
+        </Button>
       </div>
 
       {stats && (
@@ -179,7 +188,7 @@ export const TextCleaner: React.FC = () => {
       )}
 
       <Suspense fallback={<PanelFallback />}>
-        <AIAnalysis result={analysis} isAnalyzing={isAnalyzing} hybrid={hybrid} modelState={modelState} modelInfo={modelInfo} isMLInitializing={isMLInitializing} />
+        <AIAnalysis result={analysis} isAnalyzing={isAnalyzing} hybrid={hybrid} modelState={modelState} modelInfo={modelInfo} isMLInitializing={isInitializing} />
       </Suspense>
 
       {showTransferLearning && (
@@ -190,7 +199,7 @@ export const TextCleaner: React.FC = () => {
 
       {showPlagiarism && (
         <Suspense fallback={<PanelFallback />}>
-          <PlagiarismPanel result={plagiarismResult} isChecking={isCheckingPlagiarism} references={references} corpusSize={corpusSize} onAddRef={addRef} onRemoveRef={removeRef} onClearCorpus={clearAllRefs} onImportFile={importFile} />
+          <PlagiarismPanel result={plagiarismResult} isChecking={isCheckingPlagiarism} references={references} corpusSize={corpusSize} onAddRef={addRef} onRemoveRef={removeRef} onClearAllRefs={clearAllRefs} onImportFile={importFile} onCheck={checkPlagiarism} inputText={text} />
         </Suspense>
       )}
 

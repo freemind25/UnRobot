@@ -412,9 +412,12 @@ export function loadCustomPredictor(customModel: CustomModel): (features: Float3
  */
 export async function saveModelToIDB(model: CustomModel): Promise<void> {
   const db = await openDB();
-  const tx = db.transaction("models", "readwrite");
-  tx.objectStore("models").put(model);
-  await tx.done;
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("models", "readwrite");
+    tx.objectStore("models").put(model);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
 }
 
 /**
@@ -422,7 +425,12 @@ export async function saveModelToIDB(model: CustomModel): Promise<void> {
  */
 export async function loadModelsFromIDB(): Promise<CustomModel[]> {
   const db = await openDB();
-  return db.transaction("models", "readonly").objectStore("models").getAll();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("models", "readonly");
+    const req = tx.objectStore("models").getAll();
+    req.onsuccess = () => resolve(req.result as CustomModel[]);
+    req.onerror = () => reject(req.error);
+  });
 }
 
 /**
@@ -430,9 +438,12 @@ export async function loadModelsFromIDB(): Promise<CustomModel[]> {
  */
 export async function deleteModelFromIDB(id: string): Promise<void> {
   const db = await openDB();
-  const tx = db.transaction("models", "readwrite");
-  tx.objectStore("models").delete(id);
-  await tx.done;
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("models", "readwrite");
+    tx.objectStore("models").delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
 }
 
 /**
@@ -440,9 +451,12 @@ export async function deleteModelFromIDB(id: string): Promise<void> {
  */
 export async function saveDatasetToIDB(dataset: { id: string; name: string; samples: LabeledText[]; createdAt: string; updatedAt: string }): Promise<void> {
   const db = await openDB();
-  const tx = db.transaction("datasets", "readwrite");
-  tx.objectStore("datasets").put(dataset);
-  await tx.done;
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("datasets", "readwrite");
+    tx.objectStore("datasets").put(dataset);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
 }
 
 /**
@@ -450,7 +464,12 @@ export async function saveDatasetToIDB(dataset: { id: string; name: string; samp
  */
 export async function loadDatasetFromIDB(id: string): Promise<{ id: string; name: string; samples: LabeledText[]; createdAt: string; updatedAt: string } | undefined> {
   const db = await openDB();
-  return db.transaction("datasets", "readonly").objectStore("datasets").get(id);
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("datasets", "readonly");
+    const req = tx.objectStore("datasets").get(id);
+    req.onsuccess = () => resolve(req.result ?? undefined);
+    req.onerror = () => reject(req.error);
+  });
 }
 
 /**
@@ -458,7 +477,12 @@ export async function loadDatasetFromIDB(id: string): Promise<{ id: string; name
  */
 export async function listDatasetsFromIDB(): Promise<Array<{ id: string; name: string; createdAt: string; updatedAt: string }>> {
   const db = await openDB();
-  return db.transaction("datasets", "readonly").objectStore("datasets").getAll();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("datasets", "readonly");
+    const req = tx.objectStore("datasets").getAll();
+    req.onsuccess = () => resolve(req.result as Array<{ id: string; name: string; createdAt: string; updatedAt: string }>);
+    req.onerror = () => reject(req.error);
+  });
 }
 
 /**

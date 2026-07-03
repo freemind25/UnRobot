@@ -12,7 +12,15 @@ import type { AIAnalysisResult } from "./textAnalysis";
 import type { HumanizeStats } from "./humanizer";
 import type { ScientificReportSection, ScientificReportMeta, ForensicIndicator } from "./knowledge/types";
 import { generateFixes } from "./fixEngine";
+import { knowledge } from "./knowledge/registry";
 import { escapeHtml } from "./utils";
+
+function scoreColor(pct: number): string {
+  for (const t of knowledge.global().colorThresholds) {
+    if (pct >= t.min) return t.color;
+  }
+  return knowledge.global().colorThresholds[knowledge.global().colorThresholds.length - 1].color;
+}
 
 // ── Helpers ─────────────────────────────────────────────────────────────
 

@@ -6,7 +6,7 @@ export const FEATURE_DIM = 38;
 function norm(v: number, mn: number, mx: number) { const r = mx - mn; return r <= 0 ? 0.5 : Math.max(0, Math.min(1, (v - mn) / r)); }
 
 export function extractFeatures(text: string, hs: number[]) {
-  const sents = splitSentences(text), wds = (text.toLowerCase().match(WORD_RE) || []);
+  const sents = splitSentences(text), wds: string[] = text.toLowerCase().match(WORD_RE) || [];
   const wc = wds.length, sc = sents.length;
   const sl = sents.map(s => s.trim().split(/\s+/).length);
   const avg = sc > 0 ? sl.reduce((a,b)=>a+b,0)/sc : 0;

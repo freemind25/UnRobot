@@ -4,7 +4,7 @@ import { addReference, removeReference, getCorpus, clearCorpus, getCorpusSize, a
 
 const CORPUS_KEY = "unrobot:plagiarism-corpus";
 function loadCorpus(): ReferenceDocument[] {
-  try { const s = localStorage.getItem(CORPUS_KEY); if (!s) return []; return (JSON.parse(s) as Array<Record<string, unknown>>).map(d => ({ ...d, signature: new Uint32Array(d.signature as number[]) })); } catch { return []; }
+  try { const s = localStorage.getItem(CORPUS_KEY); if (!s) return []; return (JSON.parse(s) as ReferenceDocument[]).map(d => ({ ...d, signature: new Uint32Array(d.signature as unknown as number[]) })); } catch { return []; }
 }
 function saveCorpus(docs: ReferenceDocument[]) { try { localStorage.setItem(CORPUS_KEY, JSON.stringify(docs)); } catch { /* storage full */ } }
 

@@ -1,5 +1,5 @@
-import { FEATURE_DIM, type TextFeatures } from "./featureExtractor";
-import type { MLPrediction, ModelSource } from "./types";
+import { FEATURE_DIM } from "./featureExtractor";
+import type { TextFeatures, MLPrediction, ModelSource } from "./types";
 function relu(x:number){return x>0?x:0;}
 function sig(x:number){return 1/(1+Math.exp(-Math.max(-500,Math.min(500,x))));}
 function mm(inp:Float32Array,w:Float32Array,b:Float32Array,id:number,od:number):Float32Array{

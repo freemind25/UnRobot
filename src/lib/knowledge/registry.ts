@@ -18,7 +18,9 @@ import { METRIC_CONFIGS } from "./metrics";
 import { DETAIL_RULES, CHECKLIST_RULES, GLOBAL_CONFIG, FORENSICS_CONFIG } from "./evidence";
 import { HUMANIZATION_KNOWLEDGE } from "./humanization";
 import { AI_PHRASES, WEIGHTED_CONNECTORS } from "./phrases";
-import type { MetricConfig, DetailRule, ChecklistRule, GlobalConfig, HumanizationKnowledge, HumanizationScoreConfig, ForensicsConfig, WeightedPhrase, WeightedConnector } from "./types";
+import { FR_PATTERNS } from "./patterns-fr";
+import { EN_PATTERNS } from "./patterns-en";
+import type { MetricConfig, DetailRule, ChecklistRule, GlobalConfig, HumanizationKnowledge, HumanizationScoreConfig, ForensicsConfig, WeightedPhrase, WeightedConnector, PatternDef } from "./types";
 
 /**
  * API publique du Linguistic Intelligence Core.
@@ -135,5 +137,12 @@ export const knowledge = {
   /** Connecteurs logiques avec poids de risque IA. */
   connectors(): readonly WeightedConnector[] {
     return WEIGHTED_CONNECTORS;
+  },
+
+  // ── AI Patterns (migrated from patterns.ts) ─────────────────────────
+
+  /** Tous les patterns de détection IA (FR + EN + structurels). */
+  patterns(): PatternDef[] {
+    return [...FR_PATTERNS, ...EN_PATTERNS];
   },
 } as const;

@@ -68,6 +68,7 @@ export interface AIAnalysisResult {
 }
 
 export interface AnalysisDetail {
+  metricId?: string;
   category: string;
   issue: string;
   severity: Severity;
@@ -130,7 +131,7 @@ function evaluateDetails(
       issue = `${pairs} paire(s) de phrases consécutives avec contenu trop similaire`;
     }
 
-    const detail: AnalysisDetail = { category: rule.category, issue, severity };
+    const detail: AnalysisDetail = { metricId: rule.metricId, category: rule.category, issue, severity, suggestions: rule.suggestions };
 
     if (rule.examplesDataKey && data?.[rule.examplesDataKey]) {
       detail.examples = JSON.parse(String(data[rule.examplesDataKey])).slice(0, rule.maxExamples ?? maxEx);
@@ -214,6 +215,7 @@ export function analyzeText(text: string): AIAnalysisResult {
 
   const perplexityResult = runModule("perplexity", text, ctx);
   const perplexityScore = perplexityResult?.score ?? 0;
+  details.push(...evaluateDetails("perplexity", perplexityScore, perplexityResult?.data));
 
   const depthResult = runModule("depth", text, ctx);
   const depthScore = depthResult?.score ?? 0;
@@ -239,16 +241,28 @@ export function analyzeText(text: string): AIAnalysisResult {
 
   const styleResult = runModule("style", text, ctx);
   const styleScore = styleResult?.score ?? 0;
+  details.push(...evaluateDetails("style", styleScore, styleResult?.data));
   const styleFingerprint: StyleFingerprint = JSON.parse((styleResult?.data?.fingerprint as string) ?? "{}");
 
   const paragraphBalanceResult = runModule("paragraphBalance", text, ctx);
   const paragraphBalanceScore = paragraphBalanceResult?.score ?? 0;
   details.push(...evaluateDetails("paragraphBalance", paragraphBalanceScore));
 
-  const entropyScore = (runModule("entropy", text, ctx))?.score ?? 0;
-  const compressionRatioScore = (runModule("compressionRatio", text, ctx))?.score ?? 0;
-  const zipfScore = (runModule("zipf", text, ctx))?.score ?? 0;
-  const passiveVoiceScore = (runModule("passiveVoice", text, ctx))?.score ?? 0;
+  const entropyResult = runModule("entropy", text, ctx);
+  const entropyScore = entropyResult?.score ?? 0;
+  details.push(...evaluateDetails("entropy", entropyScore, entropyResult?.data));
+
+  const crResult = runModule("compressionRatio", text, ctx);
+  const compressionRatioScore = crResult?.score ?? 0;
+  details.push(...evaluateDetails("compressionRatio", compressionRatioScore, crResult?.data));
+
+  const zipfResult = runModule("zipf", text, ctx);
+  const zipfScore = zipfResult?.score ?? 0;
+  details.push(...evaluateDetails("zipf", zipfScore, zipfResult?.data));
+
+  const pvResult = runModule("passiveVoice", text, ctx);
+  const passiveVoiceScore = pvResult?.score ?? 0;
+  details.push(...evaluateDetails("passiveVoice", passiveVoiceScore, pvResult?.data));
 
   // ── Pattern Engine ────────────────────────────────────────────────
   const { patternCount, patternPoints, patternHits, details: patternDetails } = runPatternEngine(text, sentences);

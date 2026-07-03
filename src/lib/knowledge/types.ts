@@ -66,6 +66,8 @@ export interface DetailRule {
    * - "dataBelow" : inutilisé
    */
   highThreshold?: number;
+  /** Suggestions de correction affichées dans le rapport. */
+  suggestions?: string[];
 }
 
 /** Règle de checklist. */

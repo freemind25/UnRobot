@@ -54,6 +54,7 @@ export function runPatternEngine(
     patternPoints += matches.length * p.points;
     const examples = Array.from(new Set(matches.map((m) => m.trim()))).slice(0, knowledge.global().maxExamples);
     details.push({
+      metricId: "pattern",
       category: p.category,
       issue: p.issue,
       severity: p.severity,
@@ -68,6 +69,7 @@ export function runPatternEngine(
     patternPoints += staccatoHits * knowledge.global().patternEngine.staccatoPointsPerHit;
     patternHits["Phrasé staccato"] = true;
     details.push({
+      metricId: "pattern",
       category: "Phrasé staccato",
       issue: "Suite de fragments courts et dramatiques (« No fluff. No filler. »).",
       severity: "medium",

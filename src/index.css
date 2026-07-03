@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Spectral:ital,wght@0,400;0,600;1,400;1,600&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,27 +6,27 @@
 
 @layer base {
   :root {
-    /* Zinc neutral base + single accent (saturation < 80%) */
-    --background: 240 6% 97%;
-    --foreground: 240 10% 9%;
+    /* ── UnRobot v2 — Light mode (Paper) ── */
+    --background: 40 41% 94%;
+    --foreground: 240 15% 10%;
 
     --card: 0 0% 100%;
-    --card-foreground: 240 10% 9%;
+    --card-foreground: 240 15% 10%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 9%;
+    --popover-foreground: 240 15% 10%;
 
-    --primary: 217 74% 52%;
+    --primary: 258 42% 48%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 240 5% 92%;
-    --secondary-foreground: 240 10% 18%;
+    --secondary: 40 27% 91%;
+    --secondary-foreground: 240 15% 18%;
 
-    --muted: 240 5% 94%;
+    --muted: 40 25% 93%;
     --muted-foreground: 240 5% 42%;
 
-    --accent: 217 60% 94%;
-    --accent-foreground: 217 70% 38%;
+    --accent: 258 30% 94%;
+    --accent-foreground: 258 42% 38%;
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
@@ -34,58 +34,60 @@
     --success: 152 60% 36%;
     --success-foreground: 0 0% 100%;
 
-    --warning: 38 80% 48%;
+    --warning: 29 50% 52%;
     --warning-foreground: 0 0% 100%;
 
-    --border: 240 6% 88%;
-    --input: 240 6% 88%;
-    --ring: 217 74% 52%;
+    --border: 240 15% 88%;
+    --input: 240 15% 88%;
+    --ring: 258 42% 48%;
 
     --radius: 0.75rem;
 
     /* Custom shadows */
-    --shadow-sm: 0 1px 2px 0 hsl(240 10% 9% / 0.03);
-    --shadow-md: 0 4px 6px -1px hsl(240 10% 9% / 0.05), 0 2px 4px -2px hsl(240 10% 9% / 0.05);
-    --shadow-lg: 0 10px 15px -3px hsl(240 10% 9% / 0.08), 0 4px 6px -4px hsl(240 10% 9% / 0.05);
-    --shadow-xl: 0 20px 25px -5px hsl(240 10% 9% / 0.1), 0 8px 10px -6px hsl(240 10% 9% / 0.05);
-    --shadow-glow: 0 0 20px hsl(217 74% 52% / 0.15);
+    --shadow-sm: 0 1px 2px 0 hsl(240 15% 10% / 0.04);
+    --shadow-md: 0 4px 6px -1px hsl(240 15% 10% / 0.06), 0 2px 4px -2px hsl(240 15% 10% / 0.04);
+    --shadow-lg: 0 10px 15px -3px hsl(240 15% 10% / 0.08), 0 4px 6px -4px hsl(240 15% 10% / 0.04);
+    --shadow-xl: 0 20px 25px -5px hsl(240 15% 10% / 0.1), 0 8px 10px -6px hsl(240 15% 10% / 0.04);
+    --shadow-glow: 0 0 20px hsl(258 42% 52% / 0.12);
 
-    /* Gradients (single accent, no purple) */
-    --gradient-primary: linear-gradient(135deg, hsl(217 74% 52%), hsl(217 74% 44%));
-    --gradient-subtle: linear-gradient(180deg, hsl(240 6% 97%), hsl(240 5% 94%));
-    --gradient-card: linear-gradient(135deg, hsl(0 0% 100%), hsl(240 6% 99%));
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(258 42% 52%), hsl(258 42% 42%));
+    --gradient-subtle: linear-gradient(180deg, hsl(40 41% 94%), hsl(40 30% 91%));
+    --gradient-card: linear-gradient(135deg, hsl(0 0% 100%), hsl(40 35% 97%));
 
+    /* Sidebar (light) */
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-primary: 258 42% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 40 27% 91%;
+    --sidebar-accent-foreground: 240 15% 18%;
+    --sidebar-border: 240 13% 91%;
+    --sidebar-ring: 258 42% 48%;
   }
 
   .dark {
-    --background: 240 10% 6%;
-    --foreground: 240 6% 96%;
+    /* ── UnRobot v2 — Dark mode (Encre) — DEFAULT ── */
+    --background: 240 22% 5%;
+    --foreground: 40 15% 92%;
 
-    --card: 240 8% 9%;
-    --card-foreground: 240 6% 96%;
+    --card: 240 26% 11%;
+    --card-foreground: 40 15% 92%;
 
-    --popover: 240 8% 9%;
-    --popover-foreground: 240 6% 96%;
+    --popover: 240 26% 11%;
+    --popover-foreground: 40 15% 92%;
 
-    --primary: 217 74% 58%;
-    --primary-foreground: 240 10% 6%;
+    --primary: 258 42% 52%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 240 6% 16%;
-    --secondary-foreground: 240 6% 90%;
+    --secondary: 242 31% 14%;
+    --secondary-foreground: 40 15% 88%;
 
-    --muted: 240 6% 14%;
-    --muted-foreground: 240 5% 60%;
+    --muted: 240 20% 13%;
+    --muted-foreground: 240 10% 55%;
 
-    --accent: 217 50% 20%;
-    --accent-foreground: 217 70% 78%;
+    --accent: 258 42% 15%;
+    --accent-foreground: 258 42% 72%;
 
     --destructive: 0 62% 45%;
     --destructive-foreground: 0 0% 100%;
@@ -93,31 +95,32 @@
     --success: 152 50% 42%;
     --success-foreground: 0 0% 100%;
 
-    --warning: 38 75% 52%;
-    --warning-foreground: 240 10% 6%;
+    --warning: 29 50% 52%;
+    --warning-foreground: 0 0% 100%;
 
-    --border: 240 6% 18%;
-    --input: 240 6% 18%;
-    --ring: 217 74% 58%;
+    --border: 240 15% 18%;
+    --input: 240 15% 18%;
+    --ring: 258 42% 52%;
 
     --shadow-sm: 0 1px 2px 0 hsl(0 0% 0% / 0.2);
     --shadow-md: 0 4px 6px -1px hsl(0 0% 0% / 0.3), 0 2px 4px -2px hsl(0 0% 0% / 0.2);
     --shadow-lg: 0 10px 15px -3px hsl(0 0% 0% / 0.4), 0 4px 6px -4px hsl(0 0% 0% / 0.2);
     --shadow-xl: 0 20px 25px -5px hsl(0 0% 0% / 0.5), 0 8px 10px -6px hsl(0 0% 0% / 0.3);
-    --shadow-glow: 0 0 20px hsl(217 74% 58% / 0.25);
+    --shadow-glow: 0 0 20px hsl(258 42% 52% / 0.25);
 
-    --gradient-primary: linear-gradient(135deg, hsl(217 74% 52%), hsl(217 74% 42%));
-    --gradient-subtle: linear-gradient(180deg, hsl(240 10% 6%), hsl(240 10% 4%));
-    --gradient-card: linear-gradient(135deg, hsl(240 8% 9%), hsl(240 8% 11%));
+    --gradient-primary: linear-gradient(135deg, hsl(258 42% 52%), hsl(258 42% 42%));
+    --gradient-subtle: linear-gradient(180deg, hsl(240 22% 5%), hsl(240 20% 3%));
+    --gradient-card: linear-gradient(135deg, hsl(240 26% 11%), hsl(242 31% 14%));
 
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
+    /* Sidebar (dark) */
+    --sidebar-background: 240 20% 7%;
+    --sidebar-foreground: 40 10% 90%;
+    --sidebar-primary: 258 42% 52%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-accent: 242 31% 14%;
+    --sidebar-accent-foreground: 40 10% 90%;
+    --sidebar-border: 240 15% 18%;
+    --sidebar-ring: 258 42% 52%;
   }
 }
 
@@ -187,7 +190,7 @@
   background: hsl(var(--muted-foreground) / 0.5);
 }
 
-/* Animations — fadeIn defined in tailwind.config.ts as `fade-in` */
+/* ── Animations ── */
 
 @keyframes pulse-soft {
   0%, 100% { opacity: 1; }
@@ -204,7 +207,15 @@
   50% { transform: scale(1.2); opacity: 0.8; }
 }
 
-/* animate-fade-in uses the `fade-in` keyframe from tailwind.config.ts */
+@keyframes blink-cursor {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
 
 .animate-pulse-soft {
   animation: pulse-soft 2s ease-in-out infinite;
@@ -225,9 +236,8 @@
   animation: sparkle 0.6s ease-in-out;
 }
 
-@keyframes scale-in {
-  from { opacity: 0; transform: scale(0.95); }
-  to { opacity: 1; transform: scale(1); }
+.animate-blink-cursor {
+  animation: blink-cursor 1s step-end infinite;
 }
 
 .animate-scale-in {
@@ -237,7 +247,7 @@
 /* Print styles */
 @media print {
   body { background: white !important; color: black !important; }
-  .animate-fade-in, .animate-pulse-soft, .animate-shimmer, .animate-sparkle, .animate-scale-in {
+  .animate-fade-in, .animate-pulse-soft, .animate-shimmer, .animate-sparkle, .animate-scale-in, .animate-blink-cursor {
     animation: none !important;
   }
   button, [role="toolbar"], .sonner-toaster { display: none !important; }

@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from "react";
-import { Upload, FileText, AlertCircle } from "lucide-react";
+import { Upload, FileText } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ZoneLabel } from "./Header";
 
 interface FileDropZoneProps {
   onFileLoad: (content: string, fileName: string) => void;
@@ -65,19 +66,21 @@ export const FileDropZone: React.FC<FileDropZoneProps> = ({ onFileLoad, onError 
   );
 
   return (
-    <div
-      className={cn(
-        "relative rounded-2xl border-2 border-dashed p-8 transition-all duration-300 ease-smooth",
-        isDragging
-          ? "border-signal bg-accent/50 scale-[1.02]"
-          : "border-border bg-card hover:border-signal/50 hover:bg-accent/30"
-      )}
-      onDragOver={handleDragOver}
-      onDragLeave={handleDragLeave}
-      onDrop={handleDrop}
-      role="region"
-      aria-label="Zone de dépôt de fichier texte"
-    >
+    <div className="space-y-2">
+      <ZoneLabel variant="machine">Import fichier</ZoneLabel>
+      <div
+        className={cn(
+          "relative rounded-xl border-2 border-dashed p-6 transition-all duration-300 ease-smooth",
+          isDragging
+            ? "border-signal bg-signal/5"
+            : "border-border hover:border-signal/30 hover:bg-accent/20"
+        )}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+        role="region"
+        aria-label="Zone de dépôt de fichier texte"
+      >
       <input
         type="file"
         accept=".txt"
@@ -86,28 +89,29 @@ export const FileDropZone: React.FC<FileDropZoneProps> = ({ onFileLoad, onError 
         aria-label="Sélectionner un fichier texte"
       />
       
-      <div className="flex flex-col items-center gap-4 pointer-events-none">
+      <div className="flex flex-col items-center gap-3 pointer-events-none">
         <div
           className={cn(
-            "p-4 rounded-2xl transition-all duration-300",
-            isDragging ? "bg-signal text-signal-foreground scale-110" : "bg-accent text-accent-foreground"
+            "p-3 rounded-xl transition-all duration-300",
+            isDragging ? "bg-signal text-signal-foreground" : "bg-muted text-muted-foreground"
           )}
         >
-          {isDragging ? <FileText className="w-8 h-8" /> : <Upload className="w-8 h-8" />}
+          {isDragging ? <FileText className="w-6 h-6" /> : <Upload className="w-6 h-6" />}
         </div>
         
-        <div className="text-center space-y-2">
-          <p className="text-lg font-medium text-foreground">
+        <div className="text-center space-y-1">
+          <p className="text-sm font-medium text-foreground font-machine">
             {isDragging ? "Déposez le fichier ici" : "Glissez-déposez votre fichier"}
           </p>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             ou cliquez pour sélectionner un fichier .txt
           </p>
-          <p className="text-xs text-muted-foreground/70">
-            Taille maximale : 10 Mo
+          <p className="text-[10px] text-muted-foreground/60 font-machine">
+            10 Mo max
           </p>
         </div>
       </div>
+    </div>
     </div>
   );
 };

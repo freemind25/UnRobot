@@ -3,8 +3,8 @@ import type { AIAnalysisResult } from "@/hooks/useAIDetector";
 import type { SuggestedFix, FixEngineResult } from "@/lib/knowledge/types";
 import { generateFixes } from "@/lib/fixEngine";
 import { MetricCard, EvidenceCard } from "@/components/ui/cards";
+import { ZoneLabel } from "./Header";
 import {
-  Wrench,
   ChevronDown,
   ChevronRight,
   Zap,
@@ -155,10 +155,8 @@ export const FixesPanel: React.FC<FixesPanelProps> = ({ result }) => {
 
   return (
     <div className="space-y-3 p-6 rounded-lg border border-border bg-card/80 animate-fade-in" role="region" aria-label="Suggestions de correction">
-      {/* Header + collapse/expand */}
+      <ZoneLabel variant="machine">Suggestions de correction</ZoneLabel>
       <div className="flex items-center gap-2.5">
-        <Wrench className="w-4 h-4 text-signal" />
-        <h3 className="text-sm font-semibold">Suggestions de correction</h3>
         <span className="text-[10px] font-machine text-muted-foreground">
           {fixesResult.totalIssues} problème{fixesResult.totalIssues > 1 ? "s" : ""} · {fixesResult.fixes.length} suggestion{fixesResult.fixes.length > 1 ? "s" : ""}
         </span>

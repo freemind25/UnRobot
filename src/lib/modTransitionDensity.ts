@@ -10,7 +10,6 @@
 
 import type { AnalysisModule, AnalysisContext, AnalysisModuleResult } from "./AnalysisModule";
 import { clampScore as clamp } from "./utils";
-import { WEIGHTED_CONNECTORS } from "./connectors";
 import { knowledge } from "./knowledge/registry";
 
 
@@ -26,7 +25,7 @@ export const transitionDensityModule: AnalysisModule = {
     let transWeightedCount = 0;
     const transFound: string[] = [];
 
-    WEIGHTED_CONNECTORS.forEach(({ connector, weight }) => {
+    knowledge.connectors().forEach(({ connector, weight }) => {
       const escaped = connector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const m = text.match(new RegExp(escaped, "gi")) || [];
       if (m.length) {

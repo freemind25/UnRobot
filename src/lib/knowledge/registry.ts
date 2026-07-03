@@ -17,7 +17,8 @@
 import { METRIC_CONFIGS } from "./metrics";
 import { DETAIL_RULES, CHECKLIST_RULES, GLOBAL_CONFIG, FORENSICS_CONFIG } from "./evidence";
 import { HUMANIZATION_KNOWLEDGE } from "./humanization";
-import type { MetricConfig, DetailRule, ChecklistRule, GlobalConfig, HumanizationKnowledge, HumanizationScoreConfig, ForensicsConfig } from "./types";
+import { AI_PHRASES, WEIGHTED_CONNECTORS } from "./phrases";
+import type { MetricConfig, DetailRule, ChecklistRule, GlobalConfig, HumanizationKnowledge, HumanizationScoreConfig, ForensicsConfig, WeightedPhrase, WeightedConnector } from "./types";
 
 /**
  * API publique du Linguistic Intelligence Core.
@@ -122,5 +123,17 @@ export const knowledge = {
   /** Configuration complète du moteur forensique. */
   forensics(): ForensicsConfig {
     return FORENSICS_CONFIG;
+  },
+
+  // ── Phrases IA & Connecteurs (Sprint 12) ─────────────────────────────
+
+  /** Phrases génériques typiques de l'IA avec poids de risque. */
+  aiPhrases(): readonly WeightedPhrase[] {
+    return AI_PHRASES;
+  },
+
+  /** Connecteurs logiques avec poids de risque IA. */
+  connectors(): readonly WeightedConnector[] {
+    return WEIGHTED_CONNECTORS;
   },
 } as const;

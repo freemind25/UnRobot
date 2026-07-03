@@ -286,6 +286,18 @@ export interface ColorThreshold {
   color: string;
 }
 
+/** Entrée de phrase IA avec poids de risque. */
+export interface WeightedPhrase {
+  phrase: string;
+  weight: number;
+}
+
+/** Entrée de connecteur logique avec poids de risque. */
+export interface WeightedConnector {
+  connector: string;
+  weight: number;
+}
+
 /** Configuration globale (composite + SUCKS + pattern engine). */
 export interface GlobalConfig {
   /** Points max contribuable par les patterns. */

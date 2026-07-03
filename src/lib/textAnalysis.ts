@@ -14,17 +14,15 @@ import { clampScore as clamp } from "./utils";
 import { detectHumanization, type HumanizationDetectionResult, type TextClassification } from "./humanizationDetector";
 import { runModule, type AnalysisContext } from "./analysisRegistry";
 import { AI_PATTERNS, type PatternDef } from "./patterns";
-import { AI_PHRASES } from "./aiPhrases";
-import { WEIGHTED_CONNECTORS } from "./connectors";
+import { knowledge } from "./knowledge/registry";
 import { runPatternEngine } from "./patternEngine";
 import { runForensics, type ForensicsResult } from "./forensicsEngine";
-import { knowledge } from "./knowledge/registry";
 
 // ── Ré-exports pour compatibilité ────────────────────────────────────
 export type { PatternDef } from "./patterns";
 export { AI_PATTERNS } from "./patterns";
-export { AI_PHRASES } from "./aiPhrases";
-export { WEIGHTED_CONNECTORS } from "./connectors";
+export { AI_PHRASES } from "./knowledge/phrases";
+export { WEIGHTED_CONNECTORS } from "./knowledge/phrases";
 
 // ── Types publics ─────────────────────────────────────────────────────
 

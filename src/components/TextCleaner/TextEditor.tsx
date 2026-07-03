@@ -39,7 +39,7 @@ export const TextEditor: React.FC<TextEditorProps> = ({
         className={cn(
           "w-full min-h-[300px] p-6 rounded-2xl resize-none",
           "bg-card border border-border",
-          "font-mono text-sm leading-relaxed text-foreground",
+          "font-machine text-sm leading-relaxed text-foreground",
           "placeholder:text-muted-foreground/60",
           "focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent",
           "transition-all duration-200 ease-smooth",
@@ -50,7 +50,7 @@ export const TextEditor: React.FC<TextEditorProps> = ({
       />
       
       {/* Character count */}
-      <div className="absolute bottom-4 right-4 text-xs text-muted-foreground/60 font-mono bg-card/80 px-2 py-1 rounded-md">
+      <div className="absolute bottom-4 right-4 text-xs text-muted-foreground/60 font-machine bg-card/80 px-2 py-1 rounded-md">
         {value.length.toLocaleString("fr-FR")} caractères
       </div>
     </div>

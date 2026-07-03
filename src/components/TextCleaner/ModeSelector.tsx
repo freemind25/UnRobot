@@ -39,7 +39,7 @@ export const ModeSelector: React.FC<ModeSelectorProps> = ({
             className={cn(
               "px-3 py-1.5 rounded-md text-xs font-medium border transition-colors",
               mode === m.value
-                ? "border-primary bg-primary/10 text-primary"
+                ? "border-signal bg-signal/10 text-signal"
                 : "border-border text-muted-foreground hover:text-foreground"
             )}
           >
@@ -51,7 +51,7 @@ export const ModeSelector: React.FC<ModeSelectorProps> = ({
 
       <div className="flex items-center justify-between pt-1 border-t border-border">
         <label htmlFor="until-natural" className="flex items-center gap-2 text-sm">
-          <Sparkles className="w-4 h-4 text-primary" />
+          <Sparkles className="w-4 h-4 text-ambre" />
           Humaniser jusqu'au score naturel
         </label>
         <Switch id="until-natural" checked={untilNatural} onCheckedChange={onUntilNaturalChange} />

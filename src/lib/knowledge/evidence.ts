@@ -20,6 +20,7 @@ export const DETAIL_RULES: DetailRule[] = [
     severity: "high",
     category: "Burstiness",
     issue: "Longueur de phrases trop uniforme (typique de l'IA)",
+    suggestions: ["Variez la longueur des phrases : alternez phrases courtes et longues."],
   },
   {
     metricId: "vocabulary",
@@ -29,6 +30,7 @@ export const DETAIL_RULES: DetailRule[] = [
     severity: "medium",
     category: "Vocabulaire",
     issue: "Diversité lexicale faible, vocabulaire répétitif",
+    suggestions: ["Introduisez des synonymes et élargissez votre champ lexical."],
   },
   {
     metricId: "transition",
@@ -38,6 +40,7 @@ export const DETAIL_RULES: DetailRule[] = [
     issue: "Connecteurs logiques trop fréquents",
     maxExamples: 6,
     examplesDataKey: "transFoundJson",
+    suggestions: ["Réduisez les connecteurs logiques, laissez le sens émerger naturellement."],
   },
   {
     metricId: "perfection",
@@ -45,6 +48,7 @@ export const DETAIL_RULES: DetailRule[] = [
     severity: "low",
     category: "Perfection",
     issue: "Style trop lisse, aucune marque d'oralité",
+    suggestions: ["Ajoutez des marques d'oralité : tournures familières, ruptures de ton."],
   },
   {
     metricId: "voice",
@@ -54,6 +58,7 @@ export const DETAIL_RULES: DetailRule[] = [
     issue: "Formulations passe-partout caractéristiques de l'IA",
     maxExamples: 6,
     examplesDataKey: "foundJson",
+    suggestions: ["Remplacez les formules passe-partout par des expressions personnelles."],
   },
   {
     metricId: "depth",
@@ -61,6 +66,7 @@ export const DETAIL_RULES: DetailRule[] = [
     severity: "low",
     category: "Profondeur",
     issue: "Peu de détails concrets (chiffres, noms, exemples)",
+    suggestions: ["Ajoutez des exemples concrets, des chiffres, des noms propres."],
   },
   {
     metricId: "structure",
@@ -68,6 +74,7 @@ export const DETAIL_RULES: DetailRule[] = [
     severity: "high",
     category: "Structure IA",
     issue: "Structure trop parfaite, symétrie excessive ou énumération rigide",
+    suggestions: ["Brisez la symétrie : variez la taille des paragraphes et sections."],
   },
   {
     metricId: "structure",
@@ -75,6 +82,7 @@ export const DETAIL_RULES: DetailRule[] = [
     severity: "medium",
     category: "Structure IA",
     issue: "Certaines marques de structure artificielle détectées",
+    suggestions: ["Adoucissez la structure, évitez les énumérations trop rigides."],
   },
   {
     metricId: "semanticRepetition",
@@ -85,6 +93,7 @@ export const DETAIL_RULES: DetailRule[] = [
     category: "Répétition sémantique",
     issue: "",  // Construit dynamiquement avec le nombre de paires
     highThreshold: 2,
+    suggestions: ["Reformulez les idées similaires de manière plus distincte."],
   },
   {
     metricId: "personalization",
@@ -92,6 +101,7 @@ export const DETAIL_RULES: DetailRule[] = [
     severity: "high",
     category: "Personnalisation",
     issue: "Absence de marques de personnalisation",
+    suggestions: ["Intégrez des pronoms personnels, anecdotes ou opinions."],
   },
   {
     metricId: "personalization",
@@ -99,6 +109,7 @@ export const DETAIL_RULES: DetailRule[] = [
     severity: "medium",
     category: "Personnalisation",
     issue: "Peu de marques de personnalisation détectées",
+    suggestions: ["Ajoutez quelques marques de subjectivité ou d'expérience."],
   },
   {
     metricId: "paraphrase",
@@ -106,6 +117,7 @@ export const DETAIL_RULES: DetailRule[] = [
     severity: "high",
     category: "Paraphrase IA",
     issue: "Reformulations artificielles détectées",
+    suggestions: ["Réécrivez directement sans reformuler artificiellement."],
   },
   {
     metricId: "paraphrase",
@@ -113,6 +125,7 @@ export const DETAIL_RULES: DetailRule[] = [
     severity: "low",
     category: "Paraphrase IA",
     issue: "Quelques signaux de paraphrase artificielle",
+    suggestions: ["Simplifiez les reformulations qui sonnent artificielles."],
   },
   {
     metricId: "paragraphBalance",
@@ -120,6 +133,7 @@ export const DETAIL_RULES: DetailRule[] = [
     severity: "high",
     category: "Équilibre paragraphes",
     issue: "Paragraphes de taille trop uniforme (symétrie suspecte)",
+    suggestions: ["Variez significativement la longueur des paragraphes."],
   },
   {
     metricId: "paragraphBalance",
@@ -127,6 +141,55 @@ export const DETAIL_RULES: DetailRule[] = [
     severity: "medium",
     category: "Équilibre paragraphes",
     issue: "Paragraphes de taille trop uniforme (symétrie suspecte)",
+    suggestions: ["Rendez les paragraphes de tailles plus irrégulières."],
+  },
+  {
+    metricId: "entropy",
+    minScore: 80,
+    severity: "high",
+    category: "Entropie lexicale",
+    issue: "Distribution des mots trop prévisible (faible entropie)",
+    suggestions: ["Diversifiez votre vocabulaire pour augmenter l'imprévisibilité du texte."],
+  },
+  {
+    metricId: "perplexity",
+    minScore: 70,
+    severity: "high",
+    category: "Perplexité",
+    issue: "Trop de mots très courants, texte prévisible",
+    suggestions: ["Introduisez des termes moins communs pour rendre le texte moins prévisible."],
+  },
+  {
+    metricId: "compressionRatio",
+    minScore: 75,
+    severity: "high",
+    category: "Ratio de compression",
+    issue: "N-grammes trop redondants (texte très compressible)",
+    suggestions: ["Variez vos tournures pour réduire la redondance des expressions."],
+  },
+  {
+    metricId: "zipf",
+    minScore: 85,
+    severity: "high",
+    category: "Loi de Zipf",
+    issue: "Distribution des mots suit trop parfaitement la loi de Zipf",
+    suggestions: ["Introduisez des mots rares ou inattendus pour briser la régularité."],
+  },
+  {
+    metricId: "passiveVoice",
+    minScore: 60,
+    severity: "medium",
+    category: "Voix passive",
+    issue: "Taux de constructions passives élevé",
+    suggestions: ["Privilégiez la voix active pour un style plus direct et personnel."],
+  },
+  {
+    metricId: "style",
+    minScore: 60,
+    severity: "high",
+    category: "Style LLM",
+    issue: "Empreinte de style typique d'un modèle de langage",
+    suggestions: ["Personnalisez votre style avec des tournures originales et moins génériques."],
   },
 ];
 

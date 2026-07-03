@@ -31,10 +31,10 @@ describe("LIC: métriques", () => {
   });
 
   it("toutes les métriques référencées dans le registre existent dans le LIC", () => {
-    const registered = runModule.__registeredIds ? [] : [];
-    // Vérifier que les IDs composites sont bien dans metrics
-    for (const id of Object.keys(knowledge.compositeWeights())) {
-      expect(allMetrics[id], `Métrique "${id}" dans compositeWeights mais pas dans metrics`).toBeDefined();
+    const compositeIds = Object.keys(knowledge.compositeWeights());
+    const metricIds = Object.keys(allMetrics);
+    for (const id of compositeIds) {
+      expect(metricIds, `Métrique "${id}" dans compositeWeights mais pas dans metrics`).toContain(id);
     }
   });
 });

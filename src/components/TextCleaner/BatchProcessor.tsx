@@ -239,8 +239,8 @@ export const BatchProcessor: React.FC = () => {
       const next = { ...prev };
       delete next[index];
       // Shift down keys that were after the removed index
-      const shifted: Record<number, FileAnalysis> = {};
-      for (const [k, v] of Object.entries(prev)) {
+      const shifted: Record<number, FileAnalysis> = {} as Record<number, FileAnalysis>;
+      for (const [k, v] of Object.entries(prev) as [string, FileAnalysis][]) {
         const ki = Number(k);
         if (ki === index) continue;
         if (ki > index) {

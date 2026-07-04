@@ -82,6 +82,9 @@ function DimensionRow({ dt }: { dt: DimensionTrend }) {
           >
             {changeStr}
           </span>
+          <span className="ml-auto text-[11px] font-mono text-muted-foreground tabular-nums">
+            {dt.lastValue.toFixed(1)}
+          </span>
         </div>
         <Sparkline values={dt.values.map((v) => v.value)} color={sparkColor} />
       </div>

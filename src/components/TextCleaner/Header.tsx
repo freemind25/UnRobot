@@ -36,11 +36,20 @@ export const Header: React.FC<{ title?: string; subtitle?: string }> = ({
   subtitle = "Analysez, nettoyez et humanisez vos textes.",
 }) => (
   <div className="px-4 sm:px-6 py-4 sm:py-5 animate-fade-in">
-    <h1 className="text-2xl sm:text-3xl font-semibold mb-1 text-foreground font-human italic">
-      {title}
-    </h1>
-    <p className="text-sm text-muted-foreground max-w-lg leading-relaxed">
-      {subtitle}
-    </p>
+    <div className="flex items-center gap-3 mb-1">
+      <img
+        src="/logo.png"
+        alt="Logo UnRobot"
+        className="h-8 sm:h-10 w-auto rounded-md"
+      />
+      <div>
+        <h1 className="text-2xl sm:text-3xl font-semibold text-foreground font-human italic">
+          {title}
+        </h1>
+        <p className="text-sm text-muted-foreground max-w-lg leading-relaxed">
+          {subtitle}
+        </p>
+      </div>
+    </div>
   </div>
 );

@@ -29,6 +29,8 @@ import { structureModule } from "./modStructure";
 import { personalizationModule } from "./modPersonalization";
 import { paraphraseModule } from "./modParaphrase";
 import { styleModule } from "./modStyle";
+import { modStyleStability } from "./modStyleStability";
+import { modIdentityConfidence } from "./modIdentityConfidence";
 
 /**
  * Registre ordonné des modules d'analyse.
@@ -53,6 +55,8 @@ export const analysisModules: AnalysisModule[] = [
   personalizationModule,
   paraphraseModule,
   styleModule,
+  modStyleStability,
+  modIdentityConfidence,
 ];
 
 /**

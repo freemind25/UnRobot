@@ -30,6 +30,12 @@ const HumanizationModeSelector = lazy(() =>
 const ProgressiveHumanizationSlider = lazy(() =>
   import("@/components/TextCleaner/ProgressiveHumanizationSlider").then((m) => ({ default: m.ProgressiveHumanizationSlider }))
 );
+const WritingCoachPanel = lazy(() =>
+  import("@/components/TextCleaner/WritingCoachPanel").then((m) => ({ default: m.WritingCoachPanel }))
+);
+const FingerprintManager = lazy(() =>
+  import("@/components/TextCleaner/FingerprintManager").then((m) => ({ default: m.FingerprintManager }))
+);
 
 const PanelFallback = () => (
   <div className="p-6 rounded-lg border border-border bg-card/80 animate-pulse">
@@ -269,6 +275,23 @@ const Intelligence: React.FC = () => {
               />
             </Suspense>
           )}
+
+          {/* Writing Coach */}
+          <ZoneLabel variant="human">Coach d'écriture</ZoneLabel>
+          <Suspense fallback={<PanelFallback />}>
+            <WritingCoachPanel
+              text={a.text}
+              referenceFingerprint={a.analysis?.styleFingerprint ?? null}
+            />
+          </Suspense>
+
+          {/* Fingerprint Manager */}
+          <ZoneLabel variant="machine">Empreintes</ZoneLabel>
+          <Suspense fallback={<PanelFallback />}>
+            <FingerprintManager
+              currentFingerprint={a.analysis?.styleFingerprint ?? null}
+            />
+          </Suspense>
         </div>
       </div>
     </>

@@ -11,6 +11,7 @@
 import type { AIAnalysisResult } from "./textAnalysis";
 import type { HumanizeStats } from "./humanizer";
 import type { ScientificReportSection, ScientificReportMeta, ForensicIndicator } from "./knowledge/types";
+import type { EvidenceGraph, HumanizationHeatmap } from "./forensicsV2";
 import { generateFixes } from "./fixEngine";
 import { knowledge } from "./knowledge/registry";
 import { escapeHtml } from "./utils";
@@ -186,6 +187,102 @@ function sectionStyleFingerprint(r: AIAnalysisResult): ScientificReportSection {
   return { title: "5. Empreinte de style", content };
 }
 
+// ── Phase 12: Evidence Graph + Heatmap Sections ────────────────────────
+
+function sectionEvidenceGraph(r: AIAnalysisResult): ScientificReportSection {
+  // Build a lightweight evidence graph from analysis details
+  const detailsByCategory = new Map<string, typeof r.details>();
+  for (const d of r.details) {
+    const cat = d.category || 'other';
+    if (!detailsByCategory.has(cat)) detailsByCategory.set(cat, []);
+    detailsByCategory.get(cat)!.push(d);
+  }
+
+  const nodesHtml = Array.from(detailsByCategory.entries()).map(([cat, details]) => {
+    const maxSeverity = details.some(d => d.severity === 'high') ? 'high' : details.some(d => d.severity === 'medium') ? 'medium' : 'low';
+    const color = maxSeverity === 'high' ? '#dc2626' : maxSeverity === 'medium' ? '#f59e0b' : '#16a34a';
+    const score = details.reduce((s, dd) => s + (dd.impact === 'high' ? 3 : dd.impact === 'medium' ? 2 : 1), 0) / details.length;
+    return `<tr>
+      <td style="padding:4px 10px;border-bottom:1px solid #f0f0f0"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${color};margin-right:6px"></span>${escapeHtml(cat)}</td>
+      <td style="padding:4px 10px;border-bottom:1px solid #f0f0f0;text-align:center">${details.length}</td>
+      <td style="padding:4px 10px;border-bottom:1px solid #f0f0f0;text-align:center;font-weight:600;color:${color}">${maxSeverity}</td>
+      <td style="padding:4px 10px;border-bottom:1px solid #f0f0f0;text-align:right">${score.toFixed(2)}</td>
+    </tr>`;
+  }).join('');
+
+  // Correlations between categories (edges)
+  const categories = Array.from(detailsByCategory.keys());
+  const edgesHtml = categories.length > 1
+    ? `<h3>Corrélations détectées</h3><p style="font-size:11px;color:#71717a">Les catégories partageant des phrases (sentenceId) sont corrélées.</p><ul style="font-size:11px;padding-left:16px">${categories.slice(0, -1).map((cat, i) => {
+        const overlapping = new Set<number>();
+        const catDetails = detailsByCategory.get(cat) || [];
+        for (const d of catDetails) {
+          if (d.sentenceId != null) overlapping.add(d.sentenceId);
+        }
+        for (let j = i + 1; j < categories.length; j++) {
+          const otherDetails = detailsByCategory.get(categories[j]) || [];
+          for (const d of otherDetails) {
+            if (d.sentenceId != null && overlapping.has(d.sentenceId)) {
+              return `<li><strong>${escapeHtml(cat)}</strong> ↔ <strong>${escapeHtml(categories[j])}</strong> (phrase #${d.sentenceId})</li>`;
+            }
+          }
+        }
+        return '';
+      }).filter(Boolean).slice(0, 10).join('')}</ul>`
+    : '';
+
+  return {
+    title: "6a. Graphe de preuves (Evidence Graph)",
+    content: `<p>Le graphe de preuves relie les catégories de détection entre elles selon les phrases qu'elles partagent.</p>
+    <table style="border-collapse:collapse;width:100%;font-size:12px">
+      <tr style="background:#f4f4f5;font-weight:600"><td style="padding:4px 10px">Nœud (catégorie)</td><td style="padding:4px 10px;text-align:center">Détails</td><td style="padding:4px 10px;text-align:center">Sévérité max</td><td style="padding:4px 10px;text-align:right">Impact moy.</td></tr>
+      ${nodesHtml || '<tr><td colspan="4" style="padding:8px;text-align:center;color:#71717a">Aucun nœud de preuve.</td></tr>'}
+    </table>${edgesHtml}`,
+  };
+}
+
+function sectionHeatmap(r: AIAnalysisResult): ScientificReportSection {
+  // Derive sentence-level heatmap from details with sentenceId
+  const sentenceMap = new Map<number, { score: number; count: number; text: string }>();
+  for (const d of r.details) {
+    if (d.sentenceId != null) {
+      const existing = sentenceMap.get(d.sentenceId) || { score: 0, count: 0, text: d.issue || '' };
+      const impactNum = d.impact === 'high' ? 3 : d.impact === 'medium' ? 2 : 1;
+      existing.score += impactNum;
+      existing.count += 1;
+      sentenceMap.set(d.sentenceId, existing);
+    }
+  }
+
+  if (sentenceMap.size === 0) {
+    return { title: "6b. Carte de chaleur (Heatmap)", content: "<p>Données de heatmap non disponibles (aucun détail par phrase).</p>" };
+  }
+
+  const entries = Array.from(sentenceMap.entries()).sort((a, b) => b[1].score - a[1].score);
+  const maxScore = Math.max(...entries.map(([, v]) => v.score), 1);
+
+  const rowsHtml = entries.map(([id, v]) => {
+    const pct = Math.round((v.score / maxScore) * 100);
+    const color = pct >= 70 ? '#dc2626' : pct >= 40 ? '#f59e0b' : '#16a34a';
+    const bg = pct >= 70 ? '#fef2f2' : pct >= 40 ? '#fffbeb' : '#f0fdf4';
+    return `<tr style="background:${bg}">
+      <td style="padding:4px 8px;border-bottom:1px solid #f0f0f0;text-align:center;font-weight:600">#${id + 1}</td>
+      <td style="padding:4px 8px;border-bottom:1px solid #f0f0f0;font-size:11px;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(v.text)}</td>
+      <td style="padding:4px 8px;border-bottom:1px solid #f0f0f0;text-align:center">${v.count}</td>
+      <td style="padding:4px 8px;border-bottom:1px solid #f0f0f0;text-align:right;font-weight:700;color:${color}">${v.score.toFixed(2)}</td>
+    </tr>`;
+  }).join('');
+
+  return {
+    title: "6b. Carte de chaleur (Heatmap)",
+    content: `<p>Visualisation par phrase de la concentration des signaux IA. Les phrases les plus sombres concentrent le plus de détections.</p>
+    <table style="border-collapse:collapse;width:100%;font-size:12px">
+      <tr style="background:#f4f4f5;font-weight:600"><td style="padding:4px 8px;text-align:center">Phrase</td><td style="padding:4px 8px">Problème principal</td><td style="padding:4px 8px;text-align:center">Signaux</td><td style="padding:4px 8px;text-align:right">Score</td></tr>
+      ${rowsHtml}
+    </table>`,
+  };
+}
+
 function sectionIssuesAndFixes(r: AIAnalysisResult): ScientificReportSection {
   const { fixes, estimatedScoreAfter, totalIssues } = generateFixes(r);
 
@@ -313,6 +410,8 @@ export function generateScientificReport(
     sectionForensics(analysis),
     sectionHumanizationDetection(analysis),
     sectionStyleFingerprint(analysis),
+    sectionEvidenceGraph(analysis),
+    sectionHeatmap(analysis),
     sectionIssuesAndFixes(analysis),
     sectionRecommendations(analysis),
     sectionAppendix(analysis, meta),

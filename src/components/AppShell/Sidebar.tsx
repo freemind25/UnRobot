@@ -85,7 +85,7 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
                   ? item.zone === "human"
                     ? "bg-ambre/10 text-ambre"
                     : "bg-signal/10 text-signal"
-                  : "text-white/40 hover:text-white/70 hover:bg-white/[0.04]",
+                  : "text-white/60 hover:text-white/80 hover:bg-white/[0.04]",
               )}
               title={collapsed ? item.label : undefined}
               aria-current={active ? "page" : undefined}
@@ -116,7 +116,7 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
         <button
           type="button"
           onClick={onToggle}
-          className="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg text-[10px] text-white/20 hover:text-white/40 hover:bg-white/[0.04] transition-colors font-machine focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-signal)] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg text-[10px] text-white/50 hover:text-white/60 hover:bg-white/[0.04] transition-colors font-machine focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-signal)] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           aria-label={collapsed ? "Ouvrir la sidebar" : "Réduire la sidebar"}
         >
           {collapsed ? (
@@ -221,7 +221,7 @@ export const MobileSidebar: React.FC<{
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-md text-white/30 hover:text-white/60 hover:bg-white/[0.06] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-signal)] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="p-1.5 rounded-md text-white/50 hover:text-white/70 hover:bg-white/[0.06] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-signal)] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             aria-label="Fermer le menu"
           >
             <X className="w-4 h-4" />

@@ -6,16 +6,19 @@
 
 import React, { useState, useEffect } from 'react'
 import { Helmet } from 'react-helmet-async'
-import { getFeatureFlags, toggleFeatureFlag, getInnovationRoadmap, getResearchNotes, saveResearchNote } from '@/lib/innovationCenterStore'
-import type { InnovationRoadmapItem } from '@/lib/innovationCenter'
+import { getFeatureFlags, toggleFeatureFlag, getInnovationRoadmap, getResearchNotes, saveResearchNote, getBenchmarkRuns } from '@/lib/innovationCenterStore'
+import type { InnovationRoadmapItem, BenchmarkRun } from '@/lib/innovationCenter'
 import { Header } from '@/components/TextCleaner/Header'
 import { Button } from '@/components/ui/button'
-import { FlaskConical, Flag, BookOpen, Map, ToggleLeft, ToggleRight, Plus, Trash2 } from 'lucide-react'
+import { FlaskConical, Flag, BookOpen, Map, ToggleLeft, ToggleRight, Plus, Trash2, BarChart3, TestTube, Package } from 'lucide-react'
 
-type Tab = 'research' | 'flags' | 'roadmap'
+type Tab = 'research' | 'flags' | 'roadmap' | 'benchmarks' | 'experiments' | 'knowledge'
 
 const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: 'research', label: 'Recherche', icon: <BookOpen className="w-3.5 h-3.5" /> },
+  { id: 'benchmarks', label: 'Benchmarks', icon: <BarChart3 className="w-3.5 h-3.5" /> },
+  { id: 'experiments', label: 'Expériences', icon: <TestTube className="w-3.5 h-3.5" /> },
+  { id: 'knowledge', label: 'Knowledge', icon: <Package className="w-3.5 h-3.5" /> },
   { id: 'flags', label: 'Feature Flags', icon: <Flag className="w-3.5 h-3.5" /> },
   { id: 'roadmap', label: 'Roadmap', icon: <Map className="w-3.5 h-3.5" /> },
 ]
@@ -37,6 +40,7 @@ const InnovationCenter: React.FC = () => {
   const fallbackRoadmap = getInnovationRoadmap()
   const [roadmap, setRoadmap] = useState(fallbackRoadmap)
   const notes = getResearchNotes()
+  const benchmarkRuns = getBenchmarkRuns()
 
   useEffect(() => {
     fetch('/innovation-roadmap.json')
@@ -92,6 +96,107 @@ const InnovationCenter: React.FC = () => {
                   Aucune note de recherche. Commencez par documenter une observation ou une hypothèse.
                 </div>
               )}
+            </div>
+          )}
+
+          {/* Benchmarks */}
+          {tab === 'benchmarks' && (
+            <div className="space-y-3">
+              <span className="text-xs text-muted-foreground">{benchmarkRuns.length} exécution(s) de benchmark</span>
+              {benchmarkRuns.length === 0 ? (
+                <div className="text-center py-12 text-muted-foreground text-sm">
+                  <BarChart3 className="w-8 h-8 mx-auto mb-2 opacity-30" />
+                  Aucun benchmark enregistré. Lancez le pipeline de régression pour voir les résultats ici.
+                </div>
+              ) : (
+                benchmarkRuns.map(run => (
+                  <div key={run.id} className="p-3 rounded-lg border border-border bg-card/50 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-medium">{run.version}</span>
+                        {run.commit && <span className="text-[10px] font-mono text-muted-foreground">{run.commit.slice(0, 7)}</span>}
+                      </div>
+                      <span className="text-[10px] text-muted-foreground">{new Date(run.timestamp).toLocaleString('fr-FR')}</span>
+                    </div>
+                    <div className="grid grid-cols-4 gap-2 text-center">
+                      <div className="p-2 rounded bg-secondary/50">
+                        <div className="text-[10px] text-muted-foreground">Score IA moy.</div>
+                        <div className="text-sm font-bold">{run.summary.aiAvgScore}%</div>
+                      </div>
+                      <div className="p-2 rounded bg-secondary/50">
+                        <div className="text-[10px] text-muted-foreground">Score Humain moy.</div>
+                        <div className="text-sm font-bold">{run.summary.humanAvgScore}%</div>
+                      </div>
+                      <div className="p-2 rounded bg-secondary/50">
+                        <div className="text-[10px] text-muted-foreground">Séparation</div>
+                        <div className="text-sm font-bold">{run.summary.separation}</div>
+                      </div>
+                      <div className="p-2 rounded bg-secondary/50">
+                        <div className="text-[10px] text-muted-foreground">Pass/Fail</div>
+                        <div className="text-sm font-bold text-success">{run.summary.passed}<span className="text-muted-foreground font-normal">/{run.summary.totalTests}</span></div>
+                      </div>
+                    </div>
+                    {run.results.length > 0 && (
+                      <div className="space-y-1">
+                        {run.results.slice(0, 5).map(r => (
+                          <div key={r.corpusId} className="flex items-center justify-between text-xs">
+                            <span className="text-muted-foreground">{r.source}</span>
+                            <div className="flex items-center gap-2">
+                              <span className={r.score >= 45 ? 'text-destructive font-medium' : 'text-success'}>{r.score}%</span>
+                              {r.delta != null && <span className="text-[10px] text-muted-foreground">({r.delta > 0 ? '+' : ''}{r.delta})</span>}
+                            </div>
+                          </div>
+                        ))}
+                        {run.results.length > 5 && <span className="text-[10px] text-muted-foreground">+{run.results.length - 5} autres...</span>}
+                      </div>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+
+          {/* Experiments */}
+          {tab === 'experiments' && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-muted-foreground">0 expérience(s)</span>
+                <Button variant="outline" size="sm"><Plus className="w-3 h-3" /> Nouvelle expérience</Button>
+              </div>
+              <div className="text-center py-12 text-muted-foreground text-sm">
+                <TestTube className="w-8 h-8 mx-auto mb-2 opacity-30" />
+                Aucune expérience enregistrée. Créez un test A/B pour comparer deux configurations du moteur.
+              </div>
+            </div>
+          )}
+
+          {/* Knowledge */}
+          {tab === 'knowledge' && (
+            <div className="space-y-3">
+              <div className="p-3 rounded-lg border border-border bg-card/50 space-y-2">
+                <div className="flex items-center gap-2">
+                  <Package className="w-4 h-4 text-[var(--color-signal)]" />
+                  <span className="text-sm font-medium">Knowledge Pack actuel</span>
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                  <div className="p-2 rounded bg-secondary/50">
+                    <div className="text-[10px] text-muted-foreground">Version</div>
+                    <div className="font-medium">{typeof localStorage !== 'undefined' ? localStorage.getItem('unrobot-knowledge-version') || 'v2026.07' : 'v2026.07'}</div>
+                  </div>
+                  <div className="p-2 rounded bg-secondary/50">
+                    <div className="text-[10px] text-muted-foreground">Métriques</div>
+                    <div className="font-medium">17 modules actifs</div>
+                  </div>
+                  <div className="p-2 rounded bg-secondary/50">
+                    <div className="text-[10px] text-muted-foreground">Patterns LIC</div>
+                    <div className="font-medium">Chargé depuis registry</div>
+                  </div>
+                  <div className="p-2 rounded bg-secondary/50">
+                    <div className="text-[10px] text-muted-foreground">Dernière mise à jour</div>
+                    <div className="font-medium">{typeof localStorage !== 'undefined' ? (localStorage.getItem('unrobot-knowledge-last-update') || 'Jamais') : 'Jamais'}</div>
+                  </div>
+                </div>
+              </div>
             </div>
           )}
 

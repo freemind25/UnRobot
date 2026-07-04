@@ -20,3 +20,28 @@ Stage Summary:
 - 12 PRs delivered, roadmap 100% complete
 - All Phase 0-15 items now ✅
 - Only non-critical items remain: profiling, bundle size monitoring (performance optimization, not feature gaps)
+
+---
+Task ID: 1-8 (Vision Batch)
+Agent: main (orchestrator) + 9 sub-agents
+Task: Implement dev's vision from Document(1).md — 9 PRs for new PLI features
+
+Work Log:
+- PR #105: modStyleDrift.ts — 3rd LIC observation module (historical fingerprint comparison via cosine similarity)
+- PR #104: Wire styleStability + identityConfidence + styleDrift into AIAnalysisResult + AIAnalysis UI (observation metrics section)
+- PR #116: goalProfiles.ts — 5 writing style presets (Chercheur, Journaliste, Essayiste, Vulgarisateur, Propre style) + compareToGoal()
+- PR #107: GoalProfilesPanel.tsx — UI with profile selector, 6-dimension comparison, recommendations → wired into Intelligence page
+- PR #108: Evolution Engine — evolutionEngine.ts + EvolutionPanel.tsx with SVG sparklines, 6-dimension temporal tracking → Intelligence page
+- PR #106: signatureDrift.ts — natural language drift explanations (French), magnitude classification, suggestions
+- PR #111: SignatureDriftPanel.tsx — drift analysis UI + new "Dérive" tab in Forensics page
+- PR #109: Learning Dashboard — Labs.tsx rework with 4 tabs (Tableau de bord, Historique, Expériences, Profil)
+- PR: Research Mode — researchMode.ts (academic weight profile), ResearchModeToggle, wired into Analyse page
+
+Stage Summary:
+- 9 PRs merged implementing the full dev vision (Document(1).md)
+- New LIC modules: Style Stability ✅, Style Drift ✅, Identity Confidence ✅ (triad complete)
+- New engines: Goal Profiles, Evolution Engine, Signature Drift, Research Mode
+- New UI panels: GoalProfilesPanel, EvolutionPanel, SignatureDriftPanel, ResearchModeToggle
+- Pages enhanced: Intelligence (+3 sections), Forensics (+1 tab), Labs (full rework), Analyse (+toggle)
+- 20 LIC modules registered, 3 observation metrics visible in UI
+- TypeScript 0 errors on all PRs

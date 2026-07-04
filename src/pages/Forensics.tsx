@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useState } from "react";
+import React, { Suspense, lazy, useCallback, useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { toast } from "sonner";
 import { useAnalysis } from "@/contexts/AnalysisContext";
@@ -6,13 +6,31 @@ import { usePlagiarism } from "@/hooks/usePlagiarism";
 import { Header, ZoneLabel } from "@/components/TextCleaner/Header";
 import { TextEditor } from "@/components/TextCleaner/TextEditor";
 import { Button } from "@/components/ui/button";
-import { Wrench, ShieldCheck, FileText, Copy } from "lucide-react";
+import { Wrench, ShieldCheck, FileText, Copy, Clock, Radar, Flame } from "lucide-react";
+import {
+  buildSentenceTimeline,
+  buildEvidenceGraph,
+  runDetectionSimulation,
+  buildHumanizationHeatmap,
+} from "@/lib/forensicsEngines";
 
 const FixesPanel = lazy(() =>
   import("@/components/TextCleaner/FixesPanel").then((m) => ({ default: m.FixesPanel }))
 );
 const PlagiarismPanel = lazy(() =>
   import("@/components/TextCleaner/PlagiarismPanel").then((m) => ({ default: m.PlagiarismPanel }))
+);
+const SentenceTimeline = lazy(() =>
+  import("@/components/TextCleaner/SentenceTimeline").then((m) => ({ default: m.SentenceTimeline }))
+);
+const EvidenceGraphComp = lazy(() =>
+  import("@/components/TextCleaner/EvidenceGraph").then((m) => ({ default: m.EvidenceGraph }))
+);
+const DetectionSimulation = lazy(() =>
+  import("@/components/TextCleaner/DetectionSimulation").then((m) => ({ default: m.DetectionSimulation }))
+);
+const HumanizationHeatmap = lazy(() =>
+  import("@/components/TextCleaner/HumanizationHeatmap").then((m) => ({ default: m.HumanizationHeatmap }))
 );
 
 const PanelFallback = () => (
@@ -22,11 +40,22 @@ const PanelFallback = () => (
   </div>
 );
 
+type TabId = "fixes" | "plagiarism" | "timeline" | "simulation" | "heatmap";
+
 const Forensics: React.FC = () => {
   const a = useAnalysis();
   const plag = usePlagiarism();
-  const [activeTab, setActiveTab] = useState<"fixes" | "plagiarism">("fixes");
+  const [activeTab, setActiveTab] = useState<TabId>("fixes");
   const [isCopied, setIsCopied] = useState(false);
+
+  const v2 = useMemo(() => {
+    if (!a.analysis) return null;
+    const timeline = buildSentenceTimeline(a.text, a.analysis);
+    const graph = buildEvidenceGraph(a.analysis);
+    const simulation = runDetectionSimulation(a.analysis);
+    const heatmap = buildHumanizationHeatmap(timeline);
+    return { timeline, graph, simulation, heatmap };
+  }, [a.analysis, a.text]);
 
   const handleAnalyze = useCallback(() => {
     if (!a.text.trim()) return;
@@ -50,6 +79,22 @@ const Forensics: React.FC = () => {
     }
   }, [a.text]);
 
+  const tabs: { id: TabId; label: string; icon: React.ReactNode; badge?: number }[] = [
+    { id: "fixes", label: "Corrections", icon: <Wrench className="w-3.5 h-3.5 inline mr-1.5" />, badge: a.analysis?.details.length },
+    { id: "plagiarism", label: "Plagiat", icon: <ShieldCheck className="w-3.5 h-3.5 inline mr-1.5" /> },
+    { id: "timeline", label: "Timeline", icon: <Clock className="w-3.5 h-3.5 inline mr-1.5" /> },
+    { id: "simulation", label: "Simulation", icon: <Radar className="w-3.5 h-3.5 inline mr-1.5" /> },
+    { id: "heatmap", label: "Heatmap", icon: <Flame className="w-3.5 h-3.5 inline mr-1.5" /> },
+  ];
+
+  const tabColors: Record<TabId, { active: string; inactive: string }> = {
+    fixes: { active: "bg-signal/10 text-signal", inactive: "text-muted-foreground hover:text-foreground" },
+    plagiarism: { active: "bg-ambre/10 text-ambre", inactive: "text-muted-foreground hover:text-foreground" },
+    timeline: { active: "bg-signal/10 text-signal", inactive: "text-muted-foreground hover:text-foreground" },
+    simulation: { active: "bg-signal/10 text-signal", inactive: "text-muted-foreground hover:text-foreground" },
+    heatmap: { active: "bg-signal/10 text-signal", inactive: "text-muted-foreground hover:text-foreground" },
+  };
+
   return (
     <>
       <Helmet>
@@ -65,7 +110,6 @@ const Forensics: React.FC = () => {
           subtitle="Corrections suggérées, détection de plagiat et preuves détaillées."
         />
         <div className="container mx-auto max-w-4xl px-4 sm:px-6 pb-12 space-y-5">
-          {/* Text (read-write) */}
           <ZoneLabel variant="machine">Texte analysé</ZoneLabel>
           <TextEditor
             value={a.text}
@@ -73,7 +117,6 @@ const Forensics: React.FC = () => {
             placeholder="Collez un texte, puis lancez l'analyse forensique..."
           />
 
-          {/* Quick actions */}
           <div className="flex flex-wrap items-center gap-3">
             <Button
               variant="outline"
@@ -107,45 +150,33 @@ const Forensics: React.FC = () => {
             </Button>
           </div>
 
-          {/* Tab switcher */}
           <div className="flex gap-1 p-1 rounded-lg bg-card/50 border border-border w-fit overflow-x-auto">
-            <button
-              onClick={() => setActiveTab("fixes")}
-              className={`px-4 py-2 rounded-md text-xs font-medium transition-colors font-machine ${
-                activeTab === "fixes"
-                  ? "bg-signal/10 text-signal"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <Wrench className="w-3.5 h-3.5 inline mr-1.5" />
-              Corrections
-              {a.analysis && (
-                <span className="ml-1.5 opacity-60">
-                  {a.analysis.details.length}
-                </span>
-              )}
-            </button>
-            <button
-              onClick={() => setActiveTab("plagiarism")}
-              className={`px-4 py-2 rounded-md text-xs font-medium transition-colors font-machine ${
-                activeTab === "plagiarism"
-                  ? "bg-ambre/10 text-ambre"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <ShieldCheck className="w-3.5 h-3.5 inline mr-1.5" />
-              Plagiat
-            </button>
+            {tabs.map((tab) => {
+              const colors = tabColors[tab.id];
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`px-4 py-2 rounded-md text-xs font-medium transition-colors font-machine ${
+                    activeTab === tab.id ? colors.active : colors.inactive
+                  }`}
+                >
+                  {tab.icon}
+                  {tab.label}
+                  {tab.badge !== undefined && tab.badge > 0 && (
+                    <span className="ml-1.5 opacity-60">{tab.badge}</span>
+                  )}
+                </button>
+              );
+            })}
           </div>
 
-          {/* Fixes tab */}
           {activeTab === "fixes" && (
             <Suspense fallback={<PanelFallback />}>
               <FixesPanel result={a.analysis} />
             </Suspense>
           )}
 
-          {/* Plagiarism tab */}
           {activeTab === "plagiarism" && (
             <Suspense fallback={<PanelFallback />}>
               <PlagiarismPanel
@@ -160,6 +191,45 @@ const Forensics: React.FC = () => {
                 onCheck={plag.checkPlagiarism}
                 inputText={a.text}
               />
+            </Suspense>
+          )}
+
+          {activeTab === "timeline" && (
+            <Suspense fallback={<PanelFallback />}>
+              {v2 ? (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  <SentenceTimeline entries={v2.timeline} />
+                  <EvidenceGraphComp graph={v2.graph} />
+                </div>
+              ) : (
+                <div className="p-6 rounded-lg border border-border bg-card/50 text-xs text-muted-foreground text-center">
+                  Lancez l'analyse pour afficher la timeline et le graphe de preuves.
+                </div>
+              )}
+            </Suspense>
+          )}
+
+          {activeTab === "simulation" && (
+            <Suspense fallback={<PanelFallback />}>
+              {v2 ? (
+                <DetectionSimulation simulation={v2.simulation} />
+              ) : (
+                <div className="p-6 rounded-lg border border-border bg-card/50 text-xs text-muted-foreground text-center">
+                  Lancez l'analyse pour afficher la simulation de détection.
+                </div>
+              )}
+            </Suspense>
+          )}
+
+          {activeTab === "heatmap" && (
+            <Suspense fallback={<PanelFallback />}>
+              {v2 ? (
+                <HumanizationHeatmap heatmap={v2.heatmap} />
+              ) : (
+                <div className="p-6 rounded-lg border border-border bg-card/50 text-xs text-muted-foreground text-center">
+                  Lancez l'analyse pour afficher la carte de chaleur.
+                </div>
+              )}
             </Suspense>
           )}
         </div>

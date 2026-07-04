@@ -12,7 +12,7 @@ const dummyResult = (id: number): AIAnalysisResult => ({
   voiceScore: 0, vocabularyScore: 0, depthScore: 0, structureScore: 0,
   semanticRepetitionScore: 0, personalizationScore: 0, paraphraseScore: 0,
   styleScore: 0, paragraphBalanceScore: 0, entropyScore: 0, compressionRatioScore: 0,
-  zipfScore: 0, passiveVoiceScore: 0, humanizationScore: 100, sucksScore: 0,
+  zipfScore: 0, passiveVoiceScore: 0, styleStabilityScore: 0, identityConfidenceScore: -1, styleDriftScore: -1, humanizationScore: 100, sucksScore: 0,
   patternCount: 0, checklist: [], details: [],
   styleFingerprint: { sentenceLength: 0, vocabularyDensity: 0, connectorRate: 0, repetitionRate: 0, complexity: 0, personalMarkers: 0 },
   classification: 'human', classificationLabel: 'test', humanizationDetection: null,

@@ -205,4 +205,22 @@ export const METRIC_CONFIGS: Record<string, MetricConfig> = {
       proximityWindow: 5,
     },
   },
+
+  // ── Métriques PLI (Personal Linguistic Intelligence) ──────────────
+
+  styleStability: {
+    id: "styleStability",
+    label: "Stabilité de style",
+    weight: 0.0,
+    params: {
+      targetChunkWords: 200,
+      minChunks: 2,
+    },
+  },
+
+  identityConfidence: {
+    id: "identityConfidence",
+    label: "Confiance identitaire",
+    weight: 0.0,
+  },
 } as const;

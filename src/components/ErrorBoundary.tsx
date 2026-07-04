@@ -22,9 +22,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error("[ErrorBoundary]", error?.message, error?.stack, info.componentStack);
-    // Expose error globally for debugging
-    (window as unknown as Record<string, unknown>).__ERROR__ = { message: error?.message, stack: error?.stack, componentStack: info.componentStack };
+    console.error("[ErrorBoundary]", error, info.componentStack);
   }
 
   private handleReset = () => {
@@ -42,13 +40,8 @@ export class ErrorBoundary extends Component<Props, State> {
           </div>
           <div className="space-y-1">
             <h3 className="text-sm font-semibold text-foreground">Une erreur inattendue s'est produite</h3>
-            <p className="text-xs text-muted-foreground max-w-md font-mono break-all text-left">
-              {this.state.error?.message || this.state.error?.toString() || "Unknown error"}
-              {this.state.error?.stack && (
-                <pre className="mt-2 text-[10px] max-h-40 overflow-auto whitespace-pre-wrap">
-                  {this.state.error.stack.slice(0, 500)}
-                </pre>
-              )}
+            <p className="text-xs text-muted-foreground max-w-md">
+              {this.state.error?.message ?? "Veuillez rafraîchir la page ou réessayer."}
             </p>
           </div>
           <button

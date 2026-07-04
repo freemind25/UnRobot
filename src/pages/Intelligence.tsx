@@ -36,6 +36,9 @@ const WritingCoachPanel = lazy(() =>
 const FingerprintManager = lazy(() =>
   import("@/components/TextCleaner/FingerprintManager").then((m) => ({ default: m.FingerprintManager }))
 );
+const EvolutionPanel = lazy(() =>
+  import("@/components/TextCleaner/EvolutionPanel").then((m) => ({ default: m.EvolutionPanel }))
+);
 
 const PanelFallback = () => (
   <div className="p-6 rounded-lg border border-border bg-card/80 animate-pulse">
@@ -291,6 +294,12 @@ const Intelligence: React.FC = () => {
             <FingerprintManager
               currentFingerprint={a.analysis?.styleFingerprint ?? null}
             />
+          </Suspense>
+
+          {/* Evolution Engine */}
+          <ZoneLabel variant="machine">Évolution</ZoneLabel>
+          <Suspense fallback={<PanelFallback />}>
+            <EvolutionPanel />
           </Suspense>
         </div>
       </div>

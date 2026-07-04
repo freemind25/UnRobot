@@ -6,6 +6,7 @@ import {
   Brain,
   Fingerprint,
   FlaskConical,
+  Lightbulb,
   ChevronLeft,
   ChevronRight,
   X,
@@ -28,6 +29,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Intelligence", icon: Brain, href: "/intelligence", zone: "human" },
   { label: "Forensics", icon: Fingerprint, href: "/forensics", zone: "machine" },
   { label: "Labs", icon: FlaskConical, href: "/labs", zone: "human" },
+  { label: "Innovation", icon: Lightbulb, href: "/innovation", zone: "machine" },
 ];
 
 /* ── SidebarContent (shared desktop + mobile) ──────────────────── */

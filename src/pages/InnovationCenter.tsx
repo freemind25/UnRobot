@@ -4,9 +4,10 @@
  * Internal space for research, experiments, feature flags, and roadmap tracking.
  */
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Helmet } from 'react-helmet-async'
 import { getFeatureFlags, toggleFeatureFlag, getInnovationRoadmap, getResearchNotes, saveResearchNote } from '@/lib/innovationCenterStore'
+import type { InnovationRoadmapItem } from '@/lib/innovationCenter'
 import { Header } from '@/components/TextCleaner/Header'
 import { Button } from '@/components/ui/button'
 import { FlaskConical, Flag, BookOpen, Map, ToggleLeft, ToggleRight, Plus, Trash2 } from 'lucide-react'
@@ -24,11 +25,32 @@ const STATUS_COLORS: Record<string, string> = {
   'completed': 'text-success', 'deferred': 'text-warning',
 }
 
+interface JsonRoadmapItem { id: string; title: string; status: string; phase: number }
+
+const STATUS_MAP: Record<string, InnovationRoadmapItem['status']> = {
+  done: 'completed', 'in-progress': 'in-progress', planned: 'planned', deferred: 'deferred',
+}
+
 const InnovationCenter: React.FC = () => {
   const [tab, setTab] = useState<Tab>('roadmap')
   const flags = getFeatureFlags()
-  const roadmap = getInnovationRoadmap()
+  const fallbackRoadmap = getInnovationRoadmap()
+  const [roadmap, setRoadmap] = useState(fallbackRoadmap)
   const notes = getResearchNotes()
+
+  useEffect(() => {
+    fetch('/innovation-roadmap.json')
+      .then(r => r.json())
+      .then((data: { items: JsonRoadmapItem[] }) => {
+        setRoadmap(data.items.map(it => ({
+          id: it.id, title: it.title, description: `Phase ${it.phase}`,
+          status: STATUS_MAP[it.status] ?? 'planned', priority: 'medium' as const,
+          milestone: `P${it.phase}`, estimatedSprint: it.phase,
+          dependencies: [], tags: [],
+        })))
+      })
+      .catch(() => { /* keep fallback */ })
+  }, [])
 
   return (
     <>

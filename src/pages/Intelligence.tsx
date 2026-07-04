@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useState } from "react";
+import React, { Suspense, lazy, useCallback, useRef } from "react";
 import { Helmet } from "react-helmet-async";
 import { toast } from "sonner";
 import { useAnalysis } from "@/contexts/AnalysisContext";
@@ -15,6 +15,10 @@ const HumanizeLog = lazy(() =>
   import("@/components/TextCleaner/HumanizeLog").then((m) => ({ default: m.HumanizeLog }))
 );
 
+const BeforeAfterDiffView = lazy(() =>
+  import("@/components/TextCleaner/BeforeAfterDiffView").then((m) => ({ default: m.BeforeAfterDiffView }))
+);
+
 const PanelFallback = () => (
   <div className="p-6 rounded-lg border border-border bg-card/80 animate-pulse">
     <div className="h-4 w-48 bg-muted rounded mb-3" />
@@ -24,8 +28,10 @@ const PanelFallback = () => (
 
 const Intelligence: React.FC = () => {
   const a = useAnalysis();
+  const originalTextRef = useRef<string>("");
 
   const handleHumanize = useCallback(() => {
+    originalTextRef.current = a.text;
     a.performHumanize();
   }, [a]);
 
@@ -167,6 +173,19 @@ const Intelligence: React.FC = () => {
                 icon={Sparkles}
               />
             </div>
+          )}
+
+          {/* Before/After diff */}
+          {a.isHumanized && a.humanizeStats && originalTextRef.current && (
+            <>
+              <ZoneLabel variant="human">Comparaison avant/après</ZoneLabel>
+              <Suspense fallback={<PanelFallback />}>
+                <BeforeAfterDiffView
+                  original={originalTextRef.current}
+                  humanized={a.text}
+                />
+              </Suspense>
+            </>
           )}
 
           {/* Humanization log */}

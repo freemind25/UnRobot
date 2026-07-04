@@ -76,6 +76,14 @@ export interface AnalysisDetail {
   severity: Severity;
   examples?: string[];
   suggestions?: string[];
+  /* Phase 4 — Explainable AI */
+  confidence?: number;
+  impact?: "high" | "medium" | "low";
+  explanation?: string;
+  recommendation?: string;
+  expectedGain?: string;
+  location?: string;
+  sentenceId?: number;
 }
 
 export interface ChecklistItem {
@@ -87,6 +95,43 @@ export type Severity = "low" | "medium" | "high";
 
 /** Longueur minimale (caractères) pour lancer une analyse significative. */
 export const MIN_ANALYSIS_LENGTH = knowledge.global().minAnalysisLength;
+
+// ── Phase 4 helpers ──────────────────────────────────────────────────
+
+function computeConfidence(score: number, threshold: number): number {
+  return Math.min(0.95, 0.5 + Math.abs(score - threshold) / (threshold * 2));
+}
+
+function severityToImpact(s: Severity): "high" | "medium" | "low" {
+  return s;
+}
+
+const WHAT_IT_INDICATES: Record<string, string> = {
+  burstiness: "une régularité anormale des longueurs de phrases, typique de la génération IA",
+  vocabulary: "une pauvreté lexicale inhabituelle pour un texte humain naturel",
+  transition: "une surutilisation de connecteurs logiques, signature fréquente de l'IA",
+  perfection: "une symétrie et un équilibre excessifs, signes d'un texte généré",
+  voice: "l'absence de marqueurs personnels et de prise de position de l'auteur",
+  perplexity: "un profil de complexité textuelle atypique pour un humain",
+  depth: "un manque de spécificité et de détails concrets dans le contenu",
+  structure: "une structure paragraphique trop régulière et prévisible",
+  semanticRepetition: "une répétition de contenu sémantique entre phrases consécutives",
+  personalization: "un manque d'éléments personnels (opinions, anecdotes, pronoms)",
+  paraphrase: "la présence de tours paraphrasés typiques des réécritures IA",
+  style: "un style d'écriture générique et impersonnel",
+  paragraphBalance: "un équilibre trop parfait entre les paragraphes",
+  entropy: "une distribution de mots anormalement prévisible",
+  compressionRatio: "une compressibilité inhabituelle suggérant un texte généré",
+  zipf: "une distribution des fréquences de mots éloignée de la loi de Zipf naturelle",
+  passiveVoice: "une utilisation excessive de la voix passive",
+  pattern: "la présence de motifs linguistiques typiquement associés à la génération IA",
+};
+
+function buildExplanation(metricId: string, score: number, threshold: number): string {
+  const label = (() => { try { return knowledge.metric(metricId).label; } catch { return metricId; } })();
+  const indicates = WHAT_IT_INDICATES[metricId] ?? "un signal potentiel de génération IA";
+  return `Le score de ${label} est de ${score.toFixed(1)}, dépassant le seuil de ${threshold}. Cela indique ${indicates}.`;
+}
 
 // ── Helpers ───────────────────────────────────────────────────────────
 
@@ -133,7 +178,14 @@ function evaluateDetails(
       issue = `${pairs} paire(s) de phrases consécutives avec contenu trop similaire`;
     }
 
-    const detail: AnalysisDetail = { metricId: rule.metricId, category: rule.category, issue, severity, suggestions: rule.suggestions };
+    const detail: AnalysisDetail = {
+      metricId: rule.metricId, category: rule.category, issue, severity, suggestions: rule.suggestions,
+      confidence: Math.round(computeConfidence(score, rule.minScore) * 100),
+      impact: severityToImpact(severity),
+      explanation: buildExplanation(rule.metricId, score, rule.minScore),
+      recommendation: rule.suggestions?.[0] ?? `Réduisez le score de ${rule.category} en diversifiant votre écriture.`,
+      expectedGain: `-${Math.round(score * (knowledge.weight(rule.metricId) || 0))} pts`,
+    };
 
     if (rule.examplesDataKey && data?.[rule.examplesDataKey]) {
       detail.examples = JSON.parse(String(data[rule.examplesDataKey])).slice(0, rule.maxExamples ?? maxEx);

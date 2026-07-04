@@ -214,6 +214,60 @@ function sectionIssuesAndFixes(r: AIAnalysisResult): ScientificReportSection {
   };
 }
 
+// ── Phase 12: New Sections ────────────────────────────────────────────
+
+function sectionExecutiveSummary(r: AIAnalysisResult, meta: ScientificReportMeta): ScientificReportSection {
+  const verdict = r.score >= 70 ? "probablement généré par IA" : r.score >= 45 ? "partiellement compatible avec une génération IA" : "compatible avec une écriture humaine";
+  const topIssues = r.details.filter(d => d.severity === 'high').slice(0, 3).map(d => d.category).join(', ') || 'aucun problème critique';
+  const content = `<p>Analyse de <strong>${meta.wordCount} mots</strong> (${meta.sentenceCount} phrases, langue ${meta.language}). Le texte est <strong>${verdict}</strong> avec un score composite de <strong>${r.score}%</strong>.</p>
+    <p>Principaux signaux : ${escapeHtml(topIssues)}. ${r.patternCount > 0 ? `${r.patternCount} pattern(s) IA détecté(s).` : 'Aucun pattern IA.'}</p>`;
+  return { title: "Résumé exécutif", content };
+}
+
+function sectionRecommendations(r: AIAnalysisResult): ScientificReportSection {
+  const triggered = r.details.filter(d => d.issue && d.recommendation);
+  if (triggered.length === 0) return { title: "Recommandations", content: "<p>Aucune recommandation.</p>" };
+  const content = triggered.map((d, i) =>
+    `<div style="border-left:3px solid ${d.severity === 'high' ? '#dc2626' : '#f59e0b'};padding:8px 12px;margin-bottom:8px">
+      <div style="font-weight:600;font-size:12px">${i + 1}. ${escapeHtml(d.category)}</div>
+      <div style="font-size:11px;color:#52525b">${escapeHtml(d.recommendation!)}</div>
+      ${d.expectedGain ? `<div style="font-size:10px;color:#16a34a">Gain : ${escapeHtml(d.expectedGain)}</div>` : ''}
+    </div>`
+  ).join('');
+  return { title: "Recommandations", content };
+}
+
+function sectionAppendix(r: AIAnalysisResult, meta: ScientificReportMeta): ScientificReportSection {
+  const modules: [string, number][] = [
+    ['Burstiness', r.burstinessScore], ['Transitions', r.transitionScore], ['Perfection', r.perfectionScore],
+    ['Voix', r.voiceScore], ['Vocabulaire', r.vocabularyScore], ['Profondeur', r.depthScore],
+    ['Structure', r.structureScore], ['Rép. sémantique', r.semanticRepetitionScore],
+    ['Personnalisation', r.personalizationScore], ['Paraphrase', r.paraphraseScore],
+    ['Style', r.styleScore], ['Entropie', r.entropyScore], ['Compression', r.compressionRatioScore],
+    ['Zipf', r.zipfScore], ['Voix passive', r.passiveVoiceScore], ['Forensique', r.forensicsScore],
+  ];
+  const content = `<table style="border-collapse:collapse;width:100%;font-size:11px">
+    <tr style="background:#f4f4f5"><td style="padding:3px 8px">Module</td><td style="padding:3px 8px">Score</td></tr>
+    ${modules.map(([l, s]) => `<tr><td style="padding:3px 8px;border-bottom:1px solid #f0f0f0">${l}</td><td style="padding:3px 8px;border-bottom:1px solid #f0f0f0;text-align:right">${s}</td></tr>`).join('')}
+    </table><p style="font-size:10px;color:#71717a">Généré le ${meta.generatedAt} par UnRobot v${meta.version}</p>`;
+  return { title: "Annexe", content };
+}
+
+// ── Markdown Export ───────────────────────────────────────────────────
+
+function htmlToBasicMd(html: string): string {
+  return html.replace(/<h3>(.*?)<\/h3>/g, '### $1').replace(/<strong>(.*?)<\/strong>/g, '**$1**')
+    .replace(/<p>(.*?)<\/p>/gs, '$1\n\n').replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\n{3,}/g, '\n\n');
+}
+
+export function exportReportMarkdown(analysis: AIAnalysisResult, text: string, humanize?: HumanizeStats | null): string {
+  const report = generateScientificReport(analysis, text, humanize);
+  let md = `# ${report.meta.title}\n\n> ${report.meta.generatedAt} | ${report.meta.wordCount} mots | ${report.meta.language}\n\n`;
+  for (const s of report.sections) { md += `## ${s.title}\n\n${htmlToBasicMd(s.content)}\n\n`; }
+  return md;
+}
+
 // ── API publique ────────────────────────────────────────────────────────
 
 export interface ScientificReportData {
@@ -253,12 +307,15 @@ export function generateScientificReport(
   };
 
   const sections: ScientificReportSection[] = [
+    sectionExecutiveSummary(analysis, meta),
     sectionMethodology(analysis, meta),
     sectionGlobalScores(analysis),
     sectionForensics(analysis),
     sectionHumanizationDetection(analysis),
     sectionStyleFingerprint(analysis),
     sectionIssuesAndFixes(analysis),
+    sectionRecommendations(analysis),
+    sectionAppendix(analysis, meta),
   ];
 
   return { meta, sections };

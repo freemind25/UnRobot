@@ -24,7 +24,7 @@ export class ErrorBoundary extends Component<Props, State> {
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error("[ErrorBoundary]", error?.message, error?.stack, info.componentStack);
     // Expose error globally for debugging
-    (window as Record<string, unknown>).__ERROR__ = { message: error?.message, stack: error?.stack, componentStack: info.componentStack };
+    (window as unknown as Record<string, unknown>).__ERROR__ = { message: error?.message, stack: error?.stack, componentStack: info.componentStack };
   }
 
   private handleReset = () => {

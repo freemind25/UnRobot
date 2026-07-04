@@ -1,0 +1,104 @@
+{
+  "version": "v2.0-alpha",
+  "date": "2026-07-09T05:46:32.188Z",
+  "node": "v24.16.0",
+  "measurements": [
+    {
+      "wordCount": 1008,
+      "style": "ai",
+      "iterations": 20,
+      "totalTimeMs": 105.83,
+      "avgTimeMs": 5.29,
+      "minTimeMs": 5.04,
+      "maxTimeMs": 5.87,
+      "wordsPerSecond": 190493,
+      "memoryDeltaMB": -3.54
+    },
+    {
+      "wordCount": 990,
+      "style": "human",
+      "iterations": 20,
+      "totalTimeMs": 86.41,
+      "avgTimeMs": 4.32,
+      "minTimeMs": 4.08,
+      "maxTimeMs": 4.82,
+      "wordsPerSecond": 229143,
+      "memoryDeltaMB": -8.46
+    },
+    {
+      "wordCount": 9756,
+      "style": "ai",
+      "iterations": 10,
+      "totalTimeMs": 422.14,
+      "avgTimeMs": 42.21,
+      "minTimeMs": 41.61,
+      "maxTimeMs": 42.77,
+      "wordsPerSecond": 231109,
+      "memoryDeltaMB": -49.57
+    },
+    {
+      "wordCount": 9690,
+      "style": "human",
+      "iterations": 10,
+      "totalTimeMs": 342.21,
+      "avgTimeMs": 34.22,
+      "minTimeMs": 33.7,
+      "maxTimeMs": 34.76,
+      "wordsPerSecond": 283163,
+      "memoryDeltaMB": -8.02
+    },
+    {
+      "wordCount": 48672,
+      "style": "ai",
+      "iterations": 5,
+      "totalTimeMs": 1191.59,
+      "avgTimeMs": 238.32,
+      "minTimeMs": 234.07,
+      "maxTimeMs": 240.05,
+      "wordsPerSecond": 204231,
+      "memoryDeltaMB": 77.15
+    },
+    {
+      "wordCount": 48390,
+      "style": "human",
+      "iterations": 5,
+      "totalTimeMs": 987.08,
+      "avgTimeMs": 197.42,
+      "minTimeMs": 193.75,
+      "maxTimeMs": 205.01,
+      "wordsPerSecond": 245116,
+      "memoryDeltaMB": 0.57
+    },
+    {
+      "wordCount": 97308,
+      "style": "ai",
+      "iterations": 3,
+      "totalTimeMs": 1447.18,
+      "avgTimeMs": 482.39,
+      "minTimeMs": 467.19,
+      "maxTimeMs": 500.13,
+      "wordsPerSecond": 201719,
+      "memoryDeltaMB": 104.57
+    },
+    {
+      "wordCount": 96780,
+      "style": "human",
+      "iterations": 3,
+      "totalTimeMs": 1150.32,
+      "avgTimeMs": 383.44,
+      "minTimeMs": 374.45,
+      "maxTimeMs": 396.04,
+      "wordsPerSecond": 252399,
+      "memoryDeltaMB": -9.11
+    }
+  ],
+  "memoryLeak": {
+    "iterations": 20,
+    "memoryStartMB": 62,
+    "memoryEndMB": 93,
+    "growthMB": 31.05,
+    "growthPercent": 50.16,
+    "passed": true
+  },
+  "bundle": null
+}

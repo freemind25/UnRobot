@@ -1,0 +1,29 @@
+{
+  "corpusId": "S-001",
+  "name": "Corpus Académique (HuggingFace)",
+  "description": "Articles académiques français filtrés depuis Wikipedia FR via HuggingFace",
+  "version": "1.0.0",
+  "language": [
+    "fr"
+  ],
+  "targetSize": 500,
+  "currentSize": 200,
+  "checksum": "bc10ed01d8b0844f2726da7664d98f23fe8065aae7a216987228028ddcd744d2",
+  "stats": {
+    "totalWords": 454406,
+    "avgWordCount": 2272.03,
+    "minWordCount": 308,
+    "maxWordCount": 2823,
+    "avgSentenceCount": 93.83,
+    "sourceDistribution": {
+      "human": 200
+    },
+    "domainDistribution": {
+      "academic": 200
+    },
+    "languageDistribution": {
+      "fr": 200
+    }
+  },
+  "lastUpdated": "2026-07-09T05:37:40.510384+00:00"
+}

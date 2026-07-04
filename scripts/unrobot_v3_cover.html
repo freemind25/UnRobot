@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MASTER DEVELOPMENT ROADMAP UNROBOT V3</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+<style>
+@page { size: 794px 1123px; margin: 0; }
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --c-bg: #f5f5f4;
+  --c-accent: #92761f;
+  --c-text: #151513;
+  --c-muted: #7e7c74;
+  --c-mid: #4e4732;
+  --c-surface: #ebeae8;
+}
+
+html, body {
+  width: 794px;
+  height: 1123px;
+  margin: 0;
+  padding: 0;
+  background: var(--c-bg);
+  font-family: 'Inter', sans-serif;
+}
+
+.cover-page {
+  position: relative;
+  width: 794px;
+  height: 1123px;
+  background: var(--c-bg);
+  overflow: hidden;
+}
+
+/* Layer 1 - Background grid */
+.cover-layer-1 {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.grid-bg {
+  width: 100%;
+  height: 100%;
+  background-image:
+    linear-gradient(rgba(78,71,50,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(78,71,50,0.03) 1px, transparent 1px);
+  background-size: 50px 50px;
+}
+
+/* Layer 2 - Structure */
+.cover-layer-2 {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.anchor-line {
+  position: absolute;
+  left: 95px;
+  top: 112px;
+  width: 6px;
+  height: 899px;
+  background: var(--c-mid);
+}
+
+.horiz-line {
+  position: absolute;
+  left: 125px;
+  top: 843px;
+  width: 580px;
+  height: 1px;
+  background: var(--c-muted);
+  opacity: 0.3;
+}
+
+/* Layer 3 - Content */
+.cover-layer-3 {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+
+.kicker {
+  position: absolute;
+  left: 125px;
+  top: 140px;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--c-muted);
+  opacity: 0.6;
+}
+
+.hero-title {
+  position: absolute;
+  left: 125px;
+  top: 260px;
+  max-width: 580px;
+  font-family: 'Playfair Display', serif;
+  font-size: 52pt;
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--c-text);
+}
+
+.hero-title .accent {
+  color: var(--c-accent);
+}
+
+.summary-block {
+  position: absolute;
+  left: 125px;
+  top: 510px;
+  max-width: 540px;
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--c-muted);
+  opacity: 0.85;
+}
+
+.meta-block {
+  position: absolute;
+  left: 125px;
+  top: 680px;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--c-muted);
+  line-height: 1.8;
+}
+
+.meta-block .label {
+  color: var(--c-text);
+  font-weight: 600;
+}
+
+.kpi-row {
+  position: absolute;
+  left: 125px;
+  top: 860px;
+  display: flex;
+  gap: 40px;
+}
+
+.kpi-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.kpi-value {
+  font-family: 'Playfair Display', serif;
+  font-size: 28pt;
+  font-weight: 700;
+  color: var(--c-accent);
+  line-height: 1.1;
+}
+
+.kpi-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--c-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 4px;
+}
+
+.footer-text {
+  position: absolute;
+  left: 125px;
+  bottom: 40px;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--c-muted);
+  opacity: 0.5;
+}
+
+.version-badge {
+  position: absolute;
+  right: 40px;
+  bottom: 40px;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--c-surface);
+  background: var(--c-mid);
+  padding: 4px 12px;
+  border-radius: 3px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+@media screen {
+  html, body {
+    transform: scale(0.5);
+    transform-origin: top left;
+  }
+}
+</style>
+</head>
+<body>
+<div class="cover-page">
+  <!-- Layer 1: Background -->
+  <div class="cover-layer-1">
+    <div class="grid-bg"></div>
+  </div>
+
+  <!-- Layer 2: Structure -->
+  <div class="cover-layer-2">
+    <div class="anchor-line"></div>
+    <div class="horiz-line"></div>
+  </div>
+
+  <!-- Layer 3: Content -->
+  <div class="cover-layer-3">
+    <div class="kicker">Roadmap de developpement revisee</div>
+
+    <div class="hero-title">
+      MASTER<br>DEVELOPMENT<br><span class="accent">ROADMAP</span><br>UNROBOT V3
+    </div>
+
+    <div class="summary-block">
+      Feuille de route definitive pour la maturation du laboratoire
+      d'intelligence linguistique. Quatre vagues paralleles couvrant
+      stabilisation, produit, validation scientifique et innovation,
+      intgrant l'Observatory et les corpus de reference.
+    </div>
+
+    <div class="meta-block">
+      <span class="label">Statut :</span> Revisee avec retour developpeur<br>
+      <span class="label">Evaluation :</span> 9.6 / 10<br>
+      <span class="label">Date :</span> 8 juillet 2026
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi-item">
+        <div class="kpi-value">4</div>
+        <div class="kpi-label">Vagues</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-value">15</div>
+        <div class="kpi-label">UR Tasks</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-value">10</div>
+        <div class="kpi-label">Scientifiques</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-value">6</div>
+        <div class="kpi-label">Phases Observatory</div>
+      </div>
+    </div>
+
+    <div class="footer-text">UnRobot Intelligence Linguistique</div>
+    <div class="version-badge">V3.0</div>
+  </div>
+</div>
+</body>
+</html>

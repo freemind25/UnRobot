@@ -1,0 +1,206 @@
+{
+  "version": "1.0.0",
+  "description": "Prompt templates for controlled AI corpus generation (S-004) and humanization protocols (S-005)",
+  "domains": ["academic", "journalistic", "technical", "creative"],
+  "languages": ["fr", "en"],
+  "models": ["gpt-5", "claude", "gemini", "mistral", "deepseek", "qwen"],
+  "samples_per_model_per_domain": 50,
+  "length_variants": {
+    "short": { "min_words": 80, "max_words": 250, "weight": 0.25 },
+    "medium": { "min_words": 250, "max_words": 600, "weight": 0.45 },
+    "long": { "min_words": 600, "max_words": 1500, "weight": 0.30 }
+  },
+  "prompts": {
+    "academic": {
+      "fr": {
+        "short": [
+          "Rédige un court paragraphe académique (100-200 mots) expliquant le concept de {topic} dans le domaine de {field}. Utilise un registre formel et des références conceptuelles.",
+          "Décris brièvement la méthodologie utilisée dans une étude sur {topic}. Adopte le style d'un article de revue scientifique française.",
+          "Formule une problématique de recherche en {field} portant sur {topic}. Rédige en style académique français."
+        ],
+        "medium": [
+          "Rédige un texte académique de 300-500 mots présentant une revue de littérature sur {topic} en {field}. Inclus des références à des courants théoriques et des débats contemporains.",
+          "Développe une analyse critique de {topic} en {field}. Présente les arguments principaux, les limites identifiées et les perspectives de recherche. Style : article scientifique français.",
+          "Écris la section « Discussion » d'un article de recherche portant sur {topic} en {field}. Analyse les résultats, les compare à la littérature existante et propose des interprétations."
+        ],
+        "long": [
+          "Rédige un article académique complet (800-1200 mots) sur {topic} en {field}. Inclus : introduction avec problématique, cadre théorique, éléments méthodologiques, résultats attendus et discussion. Style : revue scientifique à comité de lecture.",
+          "Produis une synthèse bibliographique approfondie (800-1200 mots) sur l'évolution de {topic} en {field}. Trace les grandes étapes, les controverses et les avancées récentes."
+        ]
+      },
+      "en": {
+        "short": [
+          "Write a brief academic paragraph (100-200 words) explaining the concept of {topic} in {field}. Use formal register and conceptual references.",
+          "Briefly describe the methodology used in a study about {topic}. Adopt the style of a peer-reviewed scientific journal."
+        ],
+        "medium": [
+          "Write an academic text (300-500 words) presenting a literature review on {topic} in {field}. Include references to theoretical frameworks and contemporary debates.",
+          "Develop a critical analysis of {topic} in {field}. Present the main arguments, identified limitations, and research perspectives."
+        ],
+        "long": [
+          "Write a complete academic article (800-1200 words) on {topic} in {field}. Include: introduction with research question, theoretical framework, methodological elements, expected results, and discussion."
+        ]
+      }
+    },
+    "journalistic": {
+      "fr": {
+        "short": [
+          "Rédige un court article d'actualité (100-200 mots) sur {topic}. Style : presse quotidienne française, ton informatif et neutre.",
+          "Écris un flash info de 100-150 mots sur {topic}. Inclue les faits essentiels et une citation fictive d'un expert."
+        ],
+        "medium": [
+          "Rédige un article de magazine (300-500 mots) analysant {topic}. Inclus un titre accrocheur, un chapeau, le développement et une conclusion ouverte. Style : magazine français grand public.",
+          "Écris un reportage de 300-500 mots sur {topic}. Décris le contexte, les enjeux, les acteurs impliqués et les perspectives. Style : journalisme narratif."
+        ],
+        "long": [
+          "Rédige un grand reportage (800-1200 mots) sur {topic}. Inclus : titre, chapô, enquête sur le terrain, témoignages, analyse experte et conclusion. Style : magazine d'investigation français.",
+          "Produis un article d'analyse politique/économique (800-1200 mots) sur {topic}. Présente les différents points de vue, les données chiffrées et les implications futures."
+        ]
+      },
+      "en": {
+        "short": [
+          "Write a short news article (100-200 words) about {topic}. Style: daily newspaper, informative and neutral tone.",
+          "Write a news flash of 100-150 words about {topic}. Include essential facts and a fictional expert quote."
+        ],
+        "medium": [
+          "Write a magazine article (300-500 words) analyzing {topic}. Include a catchy title, lead paragraph, development, and open conclusion."
+        ],
+        "long": [
+          "Write a feature article (800-1200 words) about {topic}. Include: title, lead, field investigation, testimonials, expert analysis, and conclusion."
+        ]
+      }
+    },
+    "technical": {
+      "fr": {
+        "short": [
+          "Rédige une courte documentation technique (100-200 mots) expliquant {topic}. Style : documentation officielle, clair et structuré.",
+          "Écris une entrée de FAQ technique de 100-150 mots sur {topic}. Réponds de manière précise et concrète."
+        ],
+        "medium": [
+          "Rédige un guide technique (300-500 mots) sur {topic}. Inclus : introduction, étapes détaillées, exemples de code ou de configuration si pertinent, et notes de compatibilité.",
+          "Écris une documentation API (300-500 mots) pour une fonctionnalité liée à {topic}. Inclus la description, les paramètres, un exemple d'utilisation et les erreurs possibles."
+        ],
+        "long": [
+          "Rédige un tutoriel technique complet (800-1200 mots) sur {topic}. Inclus : prérequis, installation, configuration pas à pas, exemples pratiques, dépannage et bonnes pratiques.",
+          "Produis un guide d'architecture technique (800-1200 mots) présentant {topic}. Inclus : vue d'ensemble, composants, flux de données, compromis de conception et recommandations."
+        ]
+      },
+      "en": {
+        "short": [
+          "Write a short technical documentation entry (100-200 words) explaining {topic}. Style: official documentation, clear and structured."
+        ],
+        "medium": [
+          "Write a technical guide (300-500 words) on {topic}. Include: introduction, detailed steps, code/configuration examples if relevant, and compatibility notes."
+        ],
+        "long": [
+          "Write a complete technical tutorial (800-1200 words) on {topic}. Include: prerequisites, installation, step-by-step configuration, practical examples, troubleshooting, and best practices."
+        ]
+      }
+    },
+    "creative": {
+      "fr": {
+        "short": [
+          "Rédige un court texte créatif (100-200 mots) inspiré de {topic}. Style littéraire français contemporain.",
+          "Écris un micro-récit de 100-150 mots sur {topic}. Utilise des images fortes et un rythme narratif soutenu."
+        ],
+        "medium": [
+          "Rédige un texte narratif (300-500 mots) sur {topic}. Développe un personnage, un lieu et une ambiance. Style : nouvelle littéraire française.",
+          "Écris un essai créatif (300-500 mots) mêlant réflexion personnelle et observation sur {topic}. Style : essayiste français contemporain."
+        ],
+        "long": [
+          "Rédige une nouvelle littéraire (800-1200 mots) sur {topic}. Inclus : incipit captivant, développement avec retournement, et fin ouverte. Style : littérature française contemporaine.",
+          "Produis un texte hybride (800-1200 mots) mêlant fiction et réflexion sur {topic}. Expérimente avec la forme : fragments, dialogues, descriptions sensorielles."
+        ]
+      },
+      "en": {
+        "short": [
+          "Write a short creative text (100-200 words) inspired by {topic}. Contemporary literary style."
+        ],
+        "medium": [
+          "Write a narrative text (300-500 words) about {topic}. Develop a character, a setting, and an atmosphere. Style: literary short story."
+        ],
+        "long": [
+          "Write a literary short story (800-1200 words) about {topic}. Include: captivating opening, development with a twist, and open ending."
+        ]
+      }
+    }
+  },
+  "topics": {
+    "academic": {
+      "fr": [
+        {"topic": "l'apprentissage profond pour l'analyse du langage naturel", "field": "l'intelligence artificielle"},
+        {"topic": "l'impact du changement climatique sur la biodiversité marine", "field": "l'écologie"},
+        {"topic": "les inégalités sociales dans l'accès à l'éducation supérieure", "field": "la sociologie"},
+        {"topic": "les mécanismes neurobiologiques de la mémoire", "field": "les neurosciences"},
+        {"topic": "la transition énergétique en Europe", "field": "l'économie environnementale"},
+        {"topic": "les enjeux éthiques du CRISPR", "field": "la bioéthique"},
+        {"topic": "l'évolution des modèles de gouvernance urbaine", "field": "les sciences politiques"},
+        {"topic": "la quantification en physique quantique", "field": "la physique fondamentale"},
+        {"topic": "les algorithmes de recommandation et la formation des goûts culturels", "field": "les sciences de l'information"},
+        {"topic": "la résilience psychologique face aux traumatismes", "field": "la psychologie clinique"}
+      ],
+      "en": [
+        {"topic": "deep learning approaches to natural language processing", "field": "artificial intelligence"},
+        {"topic": "climate change impacts on marine biodiversity", "field": "ecology"},
+        {"topic": "social inequalities in access to higher education", "field": "sociology"}
+      ]
+    },
+    "journalistic": {
+      "fr": [
+        {"topic": "la régulation de l'intelligence artificielle en Europe"},
+        {"topic": "la crise du logement dans les métropoles françaises"},
+        {"topic": "les nouveaux modèles de travail hybride post-pandémie"},
+        {"topic": "l'avenir de l'industrie automobile face à la transition électrique"},
+        {"topic": "la cyber-sécurité des entreprises face aux menaces croissantes"},
+        {"topic": "les défis de l'agriculture durable"},
+        {"topic": "la réforme des retraites et ses implications sociales"},
+        {"topic": "l'évolution du paysage médiatique à l'ère du numérique"},
+        {"topic": "les enjeux de la santé mentale chez les jeunes adultes"},
+        {"topic": "la diplomatie climatique et les accords internationaux"}
+      ],
+      "en": [
+        {"topic": "AI regulation in Europe"},
+        {"topic": "the housing crisis in major cities"},
+        {"topic": "the future of hybrid work models"}
+      ]
+    },
+    "technical": {
+      "fr": [
+        {"topic": "l'architecture microservices avec Kubernetes"},
+        {"topic": "les bonnes pratiques de sécurité OAuth 2.0"},
+        {"topic": "l'optimisation des performances React avec les hooks"},
+        {"topic": "la mise en place d'un pipeline CI/CD avec GitHub Actions"},
+        {"topic": "les bases de données temps réel avec Supabase"},
+        {"topic": "le déploiement d'applications serverless"},
+        {"topic": "les principes SOLID en ingénierie logicielle"},
+        {"topic": "le debugging avancé avec les DevTools Chrome"},
+        {"topic": "la gestion d'état avec Zustand dans les applications React"},
+        {"topic": "les tests end-to-end avec Playwright"}
+      ],
+      "en": [
+        {"topic": "microservices architecture with Kubernetes"},
+        {"topic": "OAuth 2.0 security best practices"},
+        {"topic": "React performance optimization with hooks"}
+      ]
+    },
+    "creative": {
+      "fr": [
+        {"topic": "une rencontre dans un café parisien un jour de pluie"},
+        {"topic": "le dernier gardien d'une bibliothèque oubliée"},
+        {"topic": "un voyage en train à travers des paysages changeants"},
+        {"topic": "la découverte d'un objet étrange dans un grenier"},
+        {"topic": "une conversation entre deux inconnus sur un quai de gare"},
+        {"topic": "le souvenir d'un été d'enfance"},
+        {"topic": "une lettre jamais envoyée"},
+        {"topic": "la première neige dans un village de montagne"},
+        {"topic": "un marché nocturne dans une ville inconnue"},
+        {"topic": "la mélodie d'un piano dans un immeuble désert"}
+      ],
+      "en": [
+        {"topic": "a chance encounter in a Parisian café on a rainy day"},
+        {"topic": "the last keeper of a forgotten library"},
+        {"topic": "a train journey through changing landscapes"}
+      ]
+    }
+  }
+}

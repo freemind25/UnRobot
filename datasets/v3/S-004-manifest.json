@@ -1,0 +1,42 @@
+{
+  "corpusId": "S-004",
+  "name": "Corpus IA Générée",
+  "description": "AI-generated text (Mistral Small/Medium/Large/Nemo) for AI detection benchmarking",
+  "version": "2.0.0",
+  "language": [
+    "en",
+    "fr"
+  ],
+  "targetSize": 1000,
+  "currentSize": 168,
+  "checksum": "755da4d371d8b57bd0cdeecc3f3786ad7b7781fed201355bc2d19898f6c95855",
+  "stats": {
+    "totalWords": 66269,
+    "avgWordCount": 394.5,
+    "minWordCount": 166,
+    "maxWordCount": 1097,
+    "domainDistribution": {
+      "academic": 60,
+      "journalistic": 47,
+      "technical": 39,
+      "creative": 22
+    },
+    "languageDistribution": {
+      "fr": 138,
+      "en": 30
+    },
+    "modelDistribution": {
+      "mistral": 139,
+      "gpt-5": 13,
+      "gemini": 11,
+      "claude": 5
+    },
+    "lengthDistribution": {
+      "unknown": 140,
+      "short": 10,
+      "medium": 11,
+      "long": 7
+    }
+  },
+  "lastUpdated": "2026-07-09T08:55:12.722340+00:00"
+}

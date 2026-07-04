@@ -1,0 +1,29 @@
+{
+  "timestamp": "2026-07-08T21:35:50.526Z",
+  "version": "2.2.0",
+  "knowledge": {
+    "totalMetrics": 18,
+    "totalPatterns": 93,
+    "totalRules": 30,
+    "totalForensics": 8,
+    "totalModes": 7,
+    "totalDomains": 6
+  },
+  "benchmark": {
+    "totalSamples": 215,
+    "aiSamples": 119,
+    "humanSamples": 96,
+    "f1": 93.9,
+    "precision": 90.91,
+    "recall": 97.09,
+    "accuracy": 91.28,
+    "confusionMatrix": {
+      "tp": 100,
+      "tn": 36,
+      "fp": 10,
+      "fn": 3
+    },
+    "excludedIndeterminate": 66,
+    "excludedInsufficient": 0
+  }
+}

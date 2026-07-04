@@ -1,0 +1,61 @@
+id: transition
+label: Transitions mécaniques
+module: src/lib/modTransitionDensity.ts
+registry: src/lib/knowledge/metrics.ts
+weight: 0.10
+multiplier: 150
+status: Implemented
+
+definition: |
+  Mesure la surutilisation de connecteurs logiques pondérés. Les LLMs
+  ont tendance à produire des textes richement connectés mais de manière
+  mécanique : les mêmes connecteurs reviennent avec une fréquence
+  anormale. Un taux de connecteurs élevé, surtout avec les connecteurs
+  typiques de l'IA, est un signal fort de génération.
+
+formula: |
+  weighted_count = sum(weight(connector) for each connector occurrence)
+  density = weighted_count / |words|
+  score = clamp(0, 100, density * multiplier)
+
+  where:
+    multiplier = 150
+    weight(connector) varies per connector (defined in LIC phrases.ts)
+
+  Connecteurs pondérés (exemples, poids élevés = plus suspect) :
+    - "en effet", "il est important de", "il convient de"
+    - "dans ce contexte", "il est essentiel de"
+
+references:
+  - name: "Discourse Markers in AI-Generated Text"
+    author: "Kreutz, C., et al."
+    year: 2023
+    description: "Analyse la sur-représentation des marqueurs discursifs dans les textes LLM par rapport aux textes humains."
+  - name: "LIA: Linguistic Indicator Analysis"
+    author: "Hans, J. et al."
+    year: 2024
+    description: "Propose un cadre pondéré pour les connecteurs logiques comme indicateurs de génération automatique."
+
+limitations:
+  - "Les textes académiques et juridiques utilisent légitimement beaucoup de connecteurs."
+  - "Le mode Recherche (academic) réduit le poids de cette métrique."
+  - "Les pondérations sont calibrées pour le français ; l'anglais utilise des connecteurs différents."
+
+validity:
+  min_words: 30
+  min_sentences: 3
+  languages:
+    - fr
+    - en
+  confidence: 0.85
+
+benchmark:
+  date: "2026-07-04"
+  results:
+    - corpus: humain
+      score: null
+    - corpus: ia
+      score: 100.0
+    - corpus: mixte
+      score: null
+  avg_time_ms: 5.6

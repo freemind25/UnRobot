@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --c-bg: #f7f7f6;
+    --c-accent: #8d7324;
+    --c-text: #1d1c1a;
+    --c-muted: #84817a;
+    --c-mid: #7b6e48;
+    --c-surface: #ebe9e4;
+    --W: 794px;
+    --H: 1123px;
+    --U: 39.7px;
+  }
+
+  @page {
+    size: 794px 1123px;
+    margin: 0;
+  }
+
+  *, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html, body {
+    width: 794px;
+    height: 1123px;
+    margin: 0;
+    padding: 0;
+    background: var(--c-bg);
+    font-family: 'Inter', 'FreeSerif', sans-serif;
+  }
+
+  .cover {
+    position: relative;
+    width: 794px;
+    height: 1123px;
+    background: var(--c-bg);
+    overflow: hidden;
+  }
+
+  /* Layer 1 - Background (clipped) */
+  .cover-layer-1 {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  /* Grid pattern */
+  .grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,0,0,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,0,0,0.02) 1px, transparent 1px);
+    background-size: 50px 50px;
+  }
+
+  /* Side giant spine watermark */
+  .spine-watermark {
+    position: absolute;
+    left: 3%;
+    top: 50%;
+    transform: translateY(-50%) rotate(-90deg);
+    transform-origin: center center;
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: 320px;
+    color: rgba(0,0,0,0.04);
+    white-space: nowrap;
+    line-height: 1;
+  }
+
+  /* Layer 2 - Structure */
+  .cover-layer-2 {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+  }
+
+  .anchor-line {
+    position: absolute;
+    left: 0.12 * 794px;
+    top: 0.1 * 1123px;
+    width: 6px;
+    height: 0.8 * 1123px;
+    background: var(--c-mid);
+  }
+
+  /* Layer 3 - Content */
+  .cover-layer-3 {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+  }
+
+  .content-area {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .kicker {
+    position: absolute;
+    top: 0.15 * 1123px;
+    left: calc(0.12 * 794px + 30px);
+    font-family: 'Inter', sans-serif;
+    font-size: 16pt;
+    font-weight: 400;
+    letter-spacing: 3pt;
+    text-transform: uppercase;
+    color: var(--c-muted);
+    opacity: 0.6;
+  }
+
+  .hero-title {
+    position: absolute;
+    top: 0.30 * 1123px;
+    left: calc(0.12 * 794px + 30px);
+    max-width: calc(794px * 0.70);
+    font-family: 'Inter', sans-serif;
+    font-size: 52pt;
+    font-weight: 900;
+    line-height: 1.15;
+    color: var(--c-text);
+  }
+
+  .summary {
+    position: absolute;
+    top: 0.50 * 1123px;
+    left: calc(0.12 * 794px + 30px);
+    max-width: calc(794px * 0.60);
+    font-family: 'Inter', sans-serif;
+    font-size: 16pt;
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--c-text);
+    opacity: 0.85;
+  }
+
+  .meta {
+    position: absolute;
+    top: 0.75 * 1123px;
+    left: calc(0.12 * 794px + 30px);
+    font-family: 'Inter', sans-serif;
+    font-size: 16pt;
+    font-weight: 400;
+    color: var(--c-muted);
+  }
+
+  .footer-line {
+    position: absolute;
+    bottom: 0.06 * 1123px;
+    left: calc(0.12 * 794px + 30px);
+    font-family: 'Inter', sans-serif;
+    font-size: 10pt;
+    font-weight: 400;
+    letter-spacing: 2pt;
+    text-transform: uppercase;
+    color: var(--c-muted);
+    opacity: 0.5;
+  }
+
+  /* No border */
+  .cover {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
+  @media screen {
+    html {
+      height: auto;
+      display: flex;
+      justify-content: center;
+    }
+    body {
+      transform-origin: top center;
+      scale: min(1, calc(100vh / 1123));
+      margin: 0 auto;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="cover">
+  <!-- Layer 1: Background -->
+  <div class="cover-layer-1">
+    <div class="grid-bg"></div>
+    <div class="spine-watermark">2026</div>
+  </div>
+
+  <!-- Layer 2: Structure -->
+  <div class="cover-layer-2">
+    <div class="anchor-line"></div>
+  </div>
+
+  <!-- Layer 3: Content -->
+  <div class="cover-layer-3">
+    <div class="content-area">
+      <div class="kicker">Roadmap de Developpement</div>
+      <div class="hero-title">UnRobot V2<br>Integration Eve.dev</div>
+      <div class="summary">Feuille de route revisee integrant les meilleures architectureles d'Eve.dev dans la strategie de developpement en 4 vagues d'UnRobot V2.</div>
+      <div class="meta">Version 2.0 — Juillet 2026</div>
+      <div class="footer-line">Document Confidentiel</div>
+    </div>
+  </div>
+</div>
+<script>
+  // Adaptive spine watermark: ensure full display within 85% of page height
+  const el = document.querySelector('.spine-watermark');
+  if (el) {
+    const maxH = 1123 * 0.85;
+    const textWidth = el.offsetWidth;
+    if (textWidth > maxH) {
+      const scale = maxH / textWidth;
+      el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * scale) + 'px';
+    }
+  }
+</script>
+</body>
+</html>

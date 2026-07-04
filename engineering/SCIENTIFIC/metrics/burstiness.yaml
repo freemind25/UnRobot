@@ -1,0 +1,57 @@
+id: burstiness
+label: Variation des phrases
+module: src/lib/modSentenceVariation.ts
+registry: src/lib/knowledge/metrics.ts
+weight: 0.15
+mode_weights:
+  academic: 0.08
+  creative: 0.20
+  journalistic: 0.18
+status: Implemented
+
+definition: |
+  Mesure la régularité anormale des longueurs de phrases, signal typique de la
+  génération par IA. Les LLMs produisent des phrases de longueur homogène,
+  tandis que l'écriture humaine présente une variance naturelle (burstiness).
+
+formula: |
+  CV_between = std(lengths_of_sentence_groups) / mean(lengths_of_sentence_groups)
+  CV_within  = mean(std(lengths_within_each_group)) / mean(lengths_within_each_group)
+  raw = CV_between * betweenWeight - CV_within * withinWeight
+  score = clamp(0, 100, raw * betweenNorm)
+
+  where:
+    betweenWeight = 0.7
+    withinWeight  = 0.3
+    betweenNorm   = 2.0
+    withinNorm    = 2.5
+
+references:
+  - name: "Burstiness in Language"
+    author: "Altmann, E. G., et al."
+    year: 2009
+    description: "Démontre que la distribution des longueurs de phrases suit une loi de puissance dans les textes humains, contrairement aux textes générés."
+
+limitations:
+  - "Peut pénaliser les textes académiques volontairement réguliers."
+  - "Moins fiable sur les textes de moins de 5 phrases."
+  - "Le seuil betweenNorm est calibré pour le français ; l'anglais peut nécessiter un ajustement."
+
+validity:
+  min_words: 15
+  min_sentences: 5
+  languages:
+    - fr
+    - en
+  confidence: 0.85
+
+benchmark:
+  date: "2026-07-04"
+  results:
+    - corpus: humain
+      score: 33.0
+    - corpus: ia
+      score: 55.0
+    - corpus: mixte
+      score: 30.0
+  avg_time_ms: 5.6

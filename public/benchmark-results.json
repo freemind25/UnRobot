@@ -1,0 +1,67 @@
+{
+  "timestamp": "2026-07-09T04:58:31.394Z",
+  "runs": [
+    {
+      "benchmarkId": "S-006",
+      "name": "Benchmark GPT-5",
+      "f1": 1,
+      "precision": 1,
+      "recall": 1,
+      "accuracy": 1,
+      "samples": 2,
+      "passed": true,
+      "threshold": 0.85
+    },
+    {
+      "benchmarkId": "S-007",
+      "name": "Benchmark Claude",
+      "f1": 1,
+      "precision": 1,
+      "recall": 1,
+      "accuracy": 1,
+      "samples": 2,
+      "passed": true,
+      "threshold": 0.85
+    },
+    {
+      "benchmarkId": "S-008",
+      "name": "Benchmark Gemini",
+      "f1": 1,
+      "precision": 1,
+      "recall": 1,
+      "accuracy": 1,
+      "samples": 2,
+      "passed": true,
+      "threshold": 0.8
+    },
+    {
+      "benchmarkId": "S-009",
+      "name": "Benchmark Mistral",
+      "f1": 1,
+      "precision": 1,
+      "recall": 1,
+      "accuracy": 1,
+      "samples": 3,
+      "passed": true,
+      "threshold": 0.85
+    },
+    {
+      "benchmarkId": "S-010",
+      "name": "Benchmark Humanizers",
+      "f1": 0.9389671361502346,
+      "precision": 0.9090909090909091,
+      "recall": 0.970873786407767,
+      "accuracy": 0.912751677852349,
+      "samples": 215,
+      "passed": true,
+      "threshold": 0.7
+    }
+  ],
+  "summary": {
+    "totalBenchmarks": 5,
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0,
+    "averageF1": 0.987793427230047
+  }
+}

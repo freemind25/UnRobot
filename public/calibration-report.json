@@ -1,0 +1,638 @@
+{
+  "timestamp": "2026-07-08T21:39:28.747Z",
+  "sampleCount": 215,
+  "aiSampleCount": 119,
+  "humanSampleCount": 96,
+  "metrics": [
+    {
+      "metricId": "voice",
+      "label": "Voix générique",
+      "currentThresholds": {},
+      "recommendedThresholds": {
+        "optThreshold": 0,
+        "aiMean": 31.73,
+        "humanMean": 0
+      },
+      "computedDistribution": {
+        "mean": 31.73,
+        "stdDev": 46.35,
+        "p25": 0,
+        "p50": 0,
+        "p75": 100,
+        "p95": 100,
+        "min": 0,
+        "max": 100
+      },
+      "currentDistribution": {
+        "mean": 10,
+        "stdDev": 6,
+        "p25": 5,
+        "p50": 8,
+        "p75": 14,
+        "p95": 22,
+        "min": 0,
+        "max": 100
+      },
+      "separationQuality": 0.323,
+      "optimalThreshold": 0,
+      "optimalF1": 0.713
+    },
+    {
+      "metricId": "personalization",
+      "label": "Personnalisation",
+      "currentThresholds": {},
+      "recommendedThresholds": {
+        "optThreshold": 87,
+        "aiMean": 88.34,
+        "humanMean": 82.78
+      },
+      "computedDistribution": {
+        "mean": 88.34,
+        "stdDev": 4.68,
+        "p25": 88,
+        "p50": 88,
+        "p75": 92,
+        "p95": 92.8,
+        "min": 75,
+        "max": 100
+      },
+      "currentDistribution": {
+        "mean": 68,
+        "stdDev": 12,
+        "p25": 58,
+        "p50": 68,
+        "p75": 78,
+        "p95": 88,
+        "min": 0,
+        "max": 100
+      },
+      "separationQuality": 0.323,
+      "optimalThreshold": 87,
+      "optimalF1": 0.769
+    },
+    {
+      "metricId": "style",
+      "label": "Style",
+      "currentThresholds": {
+        "sentLenMin": 15,
+        "sentLenMax": 30,
+        "connectorRateMin": 0.01,
+        "personalMarkersMax": 0.05,
+        "vocabDensityMax": 0.65
+      },
+      "recommendedThresholds": {
+        "optThreshold": 1,
+        "aiMean": 40.63,
+        "humanMean": 25.94
+      },
+      "computedDistribution": {
+        "mean": 40.63,
+        "stdDev": 18.56,
+        "p25": 25,
+        "p50": 25,
+        "p75": 55,
+        "p95": 80,
+        "min": 0,
+        "max": 80
+      },
+      "currentDistribution": {
+        "mean": 55,
+        "stdDev": 13,
+        "p25": 44,
+        "p50": 55,
+        "p75": 66,
+        "p95": 78,
+        "min": 0,
+        "max": 100
+      },
+      "separationQuality": 0.275,
+      "optimalThreshold": 1,
+      "optimalF1": 0.754
+    },
+    {
+      "metricId": "compressionRatio",
+      "label": "Ratio de compression",
+      "currentThresholds": {},
+      "recommendedThresholds": {
+        "optThreshold": 0,
+        "aiMean": 0.44,
+        "humanMean": 1.55
+      },
+      "computedDistribution": {
+        "mean": 0.44,
+        "stdDev": 1.04,
+        "p25": 0,
+        "p50": 0,
+        "p75": 0,
+        "p95": 2.2,
+        "min": 0,
+        "max": 4
+      },
+      "currentDistribution": {
+        "mean": 52,
+        "stdDev": 13,
+        "p25": 42,
+        "p50": 52,
+        "p75": 62,
+        "p95": 75,
+        "min": 0,
+        "max": 100
+      },
+      "separationQuality": 0.197,
+      "optimalThreshold": 0,
+      "optimalF1": 0.713
+    },
+    {
+      "metricId": "perfection",
+      "label": "Perfection (oralité)",
+      "currentThresholds": {},
+      "recommendedThresholds": {
+        "optThreshold": 75,
+        "aiMean": 96.68,
+        "humanMean": 84.43
+      },
+      "computedDistribution": {
+        "mean": 96.68,
+        "stdDev": 14.61,
+        "p25": 100,
+        "p50": 100,
+        "p75": 100,
+        "p95": 100,
+        "min": 10,
+        "max": 100
+      },
+      "currentDistribution": {
+        "mean": 88,
+        "stdDev": 8,
+        "p25": 82,
+        "p50": 88,
+        "p75": 94,
+        "p95": 99,
+        "min": 0,
+        "max": 100
+      },
+      "separationQuality": 0.182,
+      "optimalThreshold": 75,
+      "optimalF1": 0.751
+    },
+    {
+      "metricId": "depth",
+      "label": "Profondeur",
+      "currentThresholds": {},
+      "recommendedThresholds": {
+        "optThreshold": 5,
+        "aiMean": 48.46,
+        "humanMean": 32.17
+      },
+      "computedDistribution": {
+        "mean": 48.46,
+        "stdDev": 32.67,
+        "p25": 22,
+        "p50": 36,
+        "p75": 85,
+        "p95": 88.3,
+        "min": 0,
+        "max": 100
+      },
+      "currentDistribution": {
+        "mean": 62,
+        "stdDev": 14,
+        "p25": 50,
+        "p50": 62,
+        "p75": 74,
+        "p95": 85,
+        "min": 0,
+        "max": 100
+      },
+      "separationQuality": 0.181,
+      "optimalThreshold": 5,
+      "optimalF1": 0.734
+    },
+    {
+      "metricId": "burstiness",
+      "label": "Variation des phrases",
+      "currentThresholds": {},
+      "recommendedThresholds": {
+        "optThreshold": 0,
+        "aiMean": 17.68,
+        "humanMean": 10.39
+      },
+      "computedDistribution": {
+        "mean": 17.68,
+        "stdDev": 20.35,
+        "p25": 0,
+        "p50": 5,
+        "p75": 36,
+        "p95": 51.3,
+        "min": 0,
+        "max": 70
+      },
+      "currentDistribution": {
+        "mean": 78,
+        "stdDev": 10,
+        "p25": 72,
+        "p50": 80,
+        "p75": 88,
+        "p95": 95,
+        "min": 0,
+        "max": 100
+      },
+      "separationQuality": 0.143,
+      "optimalThreshold": 0,
+      "optimalF1": 0.713
+    },
+    {
+      "metricId": "forensics",
+      "label": "Analyse forensique",
+      "currentThresholds": {},
+      "recommendedThresholds": {
+        "optThreshold": 0,
+        "aiMean": 39.82,
+        "humanMean": 26
+      },
+      "computedDistribution": {
+        "mean": 39.82,
+        "stdDev": 36.67,
+        "p25": 0,
+        "p50": 56,
+        "p75": 70,
+        "p95": 88.3,
+        "min": 0,
+        "max": 100
+      },
+      "currentDistribution": {
+        "mean": 60,
+        "stdDev": 14,
+        "p25": 48,
+        "p50": 60,
+        "p75": 72,
+        "p95": 85,
+        "min": 0,
+        "max": 100
+      },
+      "separationQuality": 0.124,
+      "optimalThreshold": 0,
+      "optimalF1": 0.713
+    },
+    {
+      "metricId": "vocabulary",
+      "label": "Diversité lexicale",
+      "currentThresholds": {},
+      "recommendedThresholds": {
+        "optThreshold": 0,
+        "aiMean": 9.59,
+        "humanMean": 12.38
+      },
+      "computedDistribution": {
+        "mean": 9.59,
+        "stdDev": 7.41,
+        "p25": 4,
+        "p50": 8,
+        "p75": 15,
+        "p95": 23,
+        "min": 0,
+        "max": 26
+      },
+      "currentDistribution": {
+        "mean": 55,
+        "stdDev": 12,
+        "p25": 45,
+        "p50": 55,
+        "p75": 65,
+        "p95": 75,
+        "min": 0,
+        "max": 100
+      },
+      "separationQuality": 0.109,
+      "optimalThreshold": 0,
+      "optimalF1": 0.713
+    },
+    {
+      "metricId": "perplexity",
+      "label": "Perplexité",
+      "currentThresholds": {},
+      "recommendedThresholds": {
+        "optThreshold": 23,
+        "aiMean": 40.15,
+        "humanMean": 36.29
+      },
+      "computedDistribution": {
+        "mean": 40.15,
+        "stdDev": 12.72,
+        "p25": 30,
+        "p50": 38,
+        "p75": 51,
+        "p95": 60.1,
+        "min": 17,
+        "max": 77
+      },
+      "currentDistribution": {
+        "mean": 52,
+        "stdDev": 15,
+        "p25": 40,
+        "p50": 52,
+        "p75": 64,
+        "p95": 80,
+        "min": 0,
+        "max": 100
+      },
+      "separationQuality": 0.095,
+      "optimalThreshold": 23,
+      "optimalF1": 0.734
+    },
+    {
+      "metricId": "zipf",
+      "label": "Loi de Zipf",
+      "currentThresholds": {},
+      "recommendedThresholds": {
+        "optThreshold": 0,
+        "aiMean": 44.68,
+        "humanMean": 51.03
+      },
+      "computedDistribution": {
+        "mean": 44.68,
+        "stdDev": 24.69,
+        "p25": 34,
+        "p50": 52,
+        "p75": 64.5,
+        "p95": 76,
+        "min": 0,
+        "max": 79
+      },
+      "currentDistribution": {
+        "mean": 46,
+        "stdDev": 14,
+        "p25": 34,
+        "p50": 46,
+        "p75": 58,
+        "p95": 72,
+        "min": 0,
+        "max": 100
+      },
+      "separationQuality": 0.082,
+      "optimalThreshold": 0,
+      "optimalF1": 0.713
+    },
+    {
+      "metricId": "paraphrase",
+      "label": "Paraphrase IA",
+      "currentThresholds": {},
+      "recommendedThresholds": {
+        "optThreshold": 0,
+        "aiMean": 2.09,
+        "humanMean": 0
+      },
+      "computedDistribution": {
+        "mean": 2.09,
+        "stdDev": 13.01,
+        "p25": 0,
+        "p50": 0,
+        "p75": 0,
+        "p95": 0,
+        "min": 0,
+        "max": 83
+      },
+      "currentDistribution": {
+        "mean": 50,
+        "stdDev": 15,
+        "p25": 38,
+        "p50": 50,
+        "p75": 62,
+        "p95": 78,
+        "min": 0,
+        "max": 100
+      },
+      "separationQuality": 0.076,
+      "optimalThreshold": 0,
+      "optimalF1": 0.713
+    },
+    {
+      "metricId": "structure",
+      "label": "Structure IA",
+      "currentThresholds": {
+        "paraCVLow": 0.2,
+        "paraCVMid": 0.3,
+        "connectorHigh": 0.4,
+        "connectorMid": 0.25
+      },
+      "recommendedThresholds": {
+        "optThreshold": 0,
+        "aiMean": 0.57,
+        "humanMean": 0.19
+      },
+      "computedDistribution": {
+        "mean": 0.57,
+        "stdDev": 2.62,
+        "p25": 0,
+        "p50": 0,
+        "p75": 0,
+        "p95": 6,
+        "min": 0,
+        "max": 24
+      },
+      "currentDistribution": {
+        "mean": 65,
+        "stdDev": 12,
+        "p25": 55,
+        "p50": 65,
+        "p75": 75,
+        "p95": 85,
+        "min": 0,
+        "max": 100
+      },
+      "separationQuality": 0.064,
+      "optimalThreshold": 0,
+      "optimalF1": 0.713
+    },
+    {
+      "metricId": "passiveVoice",
+      "label": "Voix passive",
+      "currentThresholds": {},
+      "recommendedThresholds": {
+        "optThreshold": 0,
+        "aiMean": 26.47,
+        "humanMean": 35.15
+      },
+      "computedDistribution": {
+        "mean": 26.47,
+        "stdDev": 43.76,
+        "p25": 0,
+        "p50": 0,
+        "p75": 87.5,
+        "p95": 100,
+        "min": 0,
+        "max": 100
+      },
+      "currentDistribution": {
+        "mean": 48,
+        "stdDev": 15,
+        "p25": 36,
+        "p50": 48,
+        "p75": 60,
+        "p95": 75,
+        "min": 0,
+        "max": 100
+      },
+      "separationQuality": 0.064,
+      "optimalThreshold": 0,
+      "optimalF1": 0.713
+    },
+    {
+      "metricId": "transition",
+      "label": "Transitions mécaniques",
+      "currentThresholds": {},
+      "recommendedThresholds": {
+        "optThreshold": 0,
+        "aiMean": 12.61,
+        "humanMean": 7.98
+      },
+      "computedDistribution": {
+        "mean": 12.61,
+        "stdDev": 29.99,
+        "p25": 0,
+        "p50": 0,
+        "p75": 0,
+        "p95": 100,
+        "min": 0,
+        "max": 100
+      },
+      "currentDistribution": {
+        "mean": 62,
+        "stdDev": 14,
+        "p25": 50,
+        "p50": 62,
+        "p75": 74,
+        "p95": 85,
+        "min": 0,
+        "max": 100
+      },
+      "separationQuality": 0.06,
+      "optimalThreshold": 0,
+      "optimalF1": 0.713
+    },
+    {
+      "metricId": "entropy",
+      "label": "Entropie lexicale",
+      "currentThresholds": {},
+      "recommendedThresholds": {
+        "optThreshold": 0,
+        "aiMean": 1.34,
+        "humanMean": 1.48
+      },
+      "computedDistribution": {
+        "mean": 1.34,
+        "stdDev": 1.22,
+        "p25": 0,
+        "p50": 1,
+        "p75": 2,
+        "p95": 3,
+        "min": 0,
+        "max": 4
+      },
+      "currentDistribution": {
+        "mean": 48,
+        "stdDev": 14,
+        "p25": 36,
+        "p50": 48,
+        "p75": 60,
+        "p95": 72,
+        "min": 0,
+        "max": 100
+      },
+      "separationQuality": 0.036,
+      "optimalThreshold": 0,
+      "optimalF1": 0.713
+    },
+    {
+      "metricId": "semanticRepetition",
+      "label": "Répétition sémantique",
+      "currentThresholds": {
+        "bigramSimilarity": 0.4
+      },
+      "recommendedThresholds": {
+        "optThreshold": 0,
+        "aiMean": 0,
+        "humanMean": 0
+      },
+      "computedDistribution": {
+        "mean": 0,
+        "stdDev": 0,
+        "p25": 0,
+        "p50": 0,
+        "p75": 0,
+        "p95": 0,
+        "min": 0,
+        "max": 0
+      },
+      "currentDistribution": {
+        "mean": 58,
+        "stdDev": 16,
+        "p25": 45,
+        "p50": 58,
+        "p75": 70,
+        "p95": 85,
+        "min": 0,
+        "max": 100
+      },
+      "separationQuality": 0,
+      "optimalThreshold": 0,
+      "optimalF1": 0.713
+    },
+    {
+      "metricId": "paragraphBalance",
+      "label": "Équilibre des paragraphes",
+      "currentThresholds": {
+        "cvCritical": 0.15,
+        "cvWarning": 0.25,
+        "cvNormal": 0.4
+      },
+      "recommendedThresholds": {
+        "optThreshold": 0,
+        "aiMean": 0,
+        "humanMean": 0
+      },
+      "computedDistribution": {
+        "mean": 0,
+        "stdDev": 0,
+        "p25": 0,
+        "p50": 0,
+        "p75": 0,
+        "p95": 0,
+        "min": 0,
+        "max": 0
+      },
+      "currentDistribution": {
+        "mean": 70,
+        "stdDev": 15,
+        "p25": 58,
+        "p50": 70,
+        "p75": 82,
+        "p95": 92,
+        "min": 0,
+        "max": 100
+      },
+      "separationQuality": 0,
+      "optimalThreshold": 0,
+      "optimalF1": 0.713
+    }
+  ],
+  "globalF1": 0,
+  "recommendations": [
+    "⚠️ Variation des phrases: faible séparation IA/Humain (d=0.14). Cette métrique apporte peu de signal discriminant.",
+    "⚠️ Diversité lexicale: faible séparation IA/Humain (d=0.11). Cette métrique apporte peu de signal discriminant.",
+    "⚠️ Transitions mécaniques: faible séparation IA/Humain (d=0.06). Cette métrique apporte peu de signal discriminant.",
+    "⚠️ Perfection (oralité): faible séparation IA/Humain (d=0.18). Cette métrique apporte peu de signal discriminant.",
+    "⚠️ Perplexité: faible séparation IA/Humain (d=0.09). Cette métrique apporte peu de signal discriminant.",
+    "⚠️ Profondeur: faible séparation IA/Humain (d=0.18). Cette métrique apporte peu de signal discriminant.",
+    "⚠️ Structure IA: faible séparation IA/Humain (d=0.06). Cette métrique apporte peu de signal discriminant.",
+    "⚠️ Répétition sémantique: faible séparation IA/Humain (d=0.00). Cette métrique apporte peu de signal discriminant.",
+    "⚠️ Paraphrase IA: faible séparation IA/Humain (d=0.08). Cette métrique apporte peu de signal discriminant.",
+    "⚠️ Style: faible séparation IA/Humain (d=0.27). Cette métrique apporte peu de signal discriminant.",
+    "⚠️ Analyse forensique: faible séparation IA/Humain (d=0.12). Cette métrique apporte peu de signal discriminant.",
+    "⚠️ Équilibre des paragraphes: faible séparation IA/Humain (d=0.00). Cette métrique apporte peu de signal discriminant.",
+    "⚠️ Entropie lexicale: faible séparation IA/Humain (d=0.04). Cette métrique apporte peu de signal discriminant.",
+    "⚠️ Ratio de compression: faible séparation IA/Humain (d=0.20). Cette métrique apporte peu de signal discriminant.",
+    "⚠️ Loi de Zipf: faible séparation IA/Humain (d=0.08). Cette métrique apporte peu de signal discriminant.",
+    "⚠️ Voix passive: faible séparation IA/Humain (d=0.06). Cette métrique apporte peu de signal discriminant."
+  ]
+}

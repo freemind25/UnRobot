@@ -1,0 +1,29 @@
+{
+  "corpusId": "S-003",
+  "name": "Corpus Technique (HuggingFace)",
+  "description": "Textes techniques français filtrés depuis Wikipedia FR via HuggingFace",
+  "version": "1.0.0",
+  "language": [
+    "fr"
+  ],
+  "targetSize": 300,
+  "currentSize": 150,
+  "checksum": "e3cf702659e95fcbdd350372a3127fa763a1b30eff5739a5c179930b5d026a1e",
+  "stats": {
+    "totalWords": 337637,
+    "avgWordCount": 2250.9133333333334,
+    "minWordCount": 341,
+    "maxWordCount": 2977,
+    "avgSentenceCount": 92.86666666666666,
+    "sourceDistribution": {
+      "human": 150
+    },
+    "domainDistribution": {
+      "technical": 150
+    },
+    "languageDistribution": {
+      "fr": 150
+    }
+  },
+  "lastUpdated": "2026-07-09T05:37:51.279145+00:00"
+}

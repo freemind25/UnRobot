@@ -1,0 +1,29 @@
+{
+  "corpusId": "S-002",
+  "name": "Corpus Journalistique (HuggingFace)",
+  "description": "Articles de presse français via gustavecortal/diverse_french_news",
+  "version": "1.0.0",
+  "language": [
+    "fr"
+  ],
+  "targetSize": 500,
+  "currentSize": 300,
+  "checksum": "8574fd2a047f78944cd2ad1fbe12c53fc2795ab0fd3d45a4dffbbf501724f141",
+  "stats": {
+    "totalWords": 145838,
+    "avgWordCount": 486.12666666666667,
+    "minWordCount": 62,
+    "maxWordCount": 2802,
+    "avgSentenceCount": 22.706666666666667,
+    "sourceDistribution": {
+      "human": 300
+    },
+    "domainDistribution": {
+      "journalistic": 300
+    },
+    "languageDistribution": {
+      "fr": 300
+    }
+  },
+  "lastUpdated": "2026-07-09T05:37:21.611953+00:00"
+}

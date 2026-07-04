@@ -187,7 +187,75 @@ function sectionStyleFingerprint(r: AIAnalysisResult): ScientificReportSection {
   return { title: "5. Empreinte de style", content };
 }
 
-// ── Phase 12: Evidence Graph + Heatmap Sections ────────────────────────
+// ── Phase 12: Evidence Graph + Heatmap + DNA Chart Sections ──────────
+
+function radarSvgHtml(scores: { label: string; value: number }[]): string {
+  const n = scores.length;
+  if (n < 3) return "<p>Données insuffisantes pour le graphique radar.</p>";
+  const cx = 120, cy = 120, r = 90;
+  const angleStep = (2 * Math.PI) / n;
+  const startAngle = -Math.PI / 2;
+
+  let grid = "";
+  for (const ring of [0.25, 0.5, 0.75, 1]) {
+    const pts: string[] = [];
+    for (let i = 0; i < n; i++) {
+      const a = startAngle + i * angleStep;
+      pts.push(`${cx + r * ring * Math.cos(a)},${cy + r * ring * Math.sin(a)}`);
+    }
+    grid += `<polygon points="${pts.join(" ")}" fill="none" stroke="#e4e4e7" stroke-width="0.8"/>`;
+  }
+
+  let axes = "";
+  for (let i = 0; i < n; i++) {
+    const a = startAngle + i * angleStep;
+    axes += `<line x1="${cx}" y1="${cy}" x2="${cx + r * Math.cos(a)}" y2="${cy + r * Math.sin(a)}" stroke="#e4e4e7" stroke-width="0.5"/>`;
+  }
+
+  const dataPts: string[] = [];
+  let dots = "";
+  for (let i = 0; i < n; i++) {
+    const a = startAngle + i * angleStep;
+    const v = Math.max(0, Math.min(100, scores[i].value)) / 100;
+    dataPts.push(`${cx + r * v * Math.cos(a)},${cy + r * v * Math.sin(a)}`);
+    dots += `<circle cx="${cx + r * v * Math.cos(a)}" cy="${cy + r * v * Math.sin(a)}" r="3" fill="#6B4FBB" stroke="#fff" stroke-width="1.5"/>`;
+  }
+
+  let labels = "";
+  for (let i = 0; i < n; i++) {
+    const a = startAngle + i * angleStep;
+    const lx = cx + (r + 18) * Math.cos(a);
+    const ly = cy + (r + 18) * Math.sin(a);
+    const anchor = Math.abs(Math.cos(a)) < 0.1 ? "middle" : Math.cos(a) > 0 ? "start" : "end";
+    const dy = Math.abs(Math.sin(a)) < 0.1 ? 4 : Math.sin(a) > 0 ? 14 : -4;
+    labels += `<text x="${lx}" y="${ly + dy}" text-anchor="${anchor}" font-size="9" fill="#52525b" font-family="system-ui">${scores[i].label}</text>`;
+  }
+
+  return `<svg viewBox="0 0 240 240" width="240" height="240" style="display:block;margin:0 auto">
+    ${grid}${axes}
+    <polygon points="${dataPts.join(" ")}" fill="rgba(107,79,187,0.15)" stroke="#6B4FBB" stroke-width="2"/>
+    ${dots}${labels}
+  </svg>`;
+}
+
+function sectionDnaChart(r: AIAnalysisResult): ScientificReportSection {
+  const fp = r.styleFingerprint;
+  const scores = [
+    { label: "TTR", value: Math.round(fp.vocabularyDensity * 100) },
+    { label: "Rythme", value: Math.min(100, Math.round((fp.sentenceLength / 30) * 100)) },
+    { label: "Connecteurs", value: Math.min(100, Math.round(fp.connectorRate * 1000)) },
+    { label: "Répétition", value: Math.min(100, Math.round(fp.repetitionRate * 500)) },
+    { label: "Complexité", value: Math.min(100, Math.round((fp.complexity / 10) * 100)) },
+    { label: "Personnel", value: Math.min(100, Math.round(fp.personalMarkers * 200)) },
+  ];
+
+  return {
+    title: "5b. ADN stylistique (Radar)",
+    content: `<p>Visualisation radar de l'empreinte de style. Chaque axe représente un signal stylistique distinct.</p>
+    ${radarSvgHtml(scores)}
+    <p style="font-size:11px;color:#71717a;text-align:center;margin-top:4px">6 dimensions du profil stylistique — plus le polygone est grand et irrégulier, plus le style est distinctif.</p>`,
+  };
+}
 
 function sectionEvidenceGraph(r: AIAnalysisResult): ScientificReportSection {
   // Build a lightweight evidence graph from analysis details
@@ -410,6 +478,7 @@ export function generateScientificReport(
     sectionForensics(analysis),
     sectionHumanizationDetection(analysis),
     sectionStyleFingerprint(analysis),
+    sectionDnaChart(analysis),
     sectionEvidenceGraph(analysis),
     sectionHeatmap(analysis),
     sectionIssuesAndFixes(analysis),

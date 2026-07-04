@@ -7,6 +7,9 @@
 import React, { useState, useCallback } from 'react'
 import { Download, Upload, AlertCircle, CheckCircle, RotateCcw } from 'lucide-react'
 import { Dialog, DialogHeader } from '@/components/ui/dialog'
+import JSZip from 'jszip'
+import { importPack } from '@/lib/knowledgeEngine'
+import type { KnowledgePackBundle } from '@/lib/knowledgePack'
 
 interface KnowledgeUpdateState {
   status: 'idle' | 'checking' | 'importing' | 'success' | 'error'
@@ -28,13 +31,29 @@ export const KnowledgeUpdateButton: React.FC = () => {
     const input = document.createElement('input')
     input.type = 'file'
     input.accept = '.zip,.json'
-    input.onchange = () => {
+    input.onchange = async () => {
       const file = input.files?.[0]
       if (!file) return
-      setState({ status: 'importing', message: `Import de ${file.name}...` })
-      setTimeout(() => {
-        setState({ status: 'success', message: 'Knowledge Pack importé avec succès.' })
-      }, 2000)
+      setState({ status: 'importing', message: `Lecture de ${file.name}...` })
+      try {
+        let bundle: KnowledgePackBundle
+        if (file.name.endsWith('.zip')) {
+          const zip = await JSZip.loadAsync(file)
+          const manifestFile = zip.file('manifest.json') || zip.file('knowledge-pack.json')
+          if (!manifestFile) throw new Error('Aucun manifest.json trouvé dans le zip')
+          const manifestJson = await manifestFile.async('string')
+          bundle = JSON.parse(manifestJson)
+        } else {
+          const text = await file.text()
+          bundle = JSON.parse(text)
+        }
+        const report = importPack(bundle)
+        const c = report.report?.changes
+        const changes = c ? `${c.metricsCount}m/${c.rulesCount}r` : '0'
+        setState({ status: 'success', message: `Pack v${report.version} importé. ${changes}. Rollback ${report.canRollback ? 'disponible' : 'non disponible'}.` })
+      } catch (err) {
+        setState({ status: 'error', message: `Erreur d'import : ${err instanceof Error ? err.message : String(err)}` })
+      }
     }
     input.click()
   }, [])

@@ -2,7 +2,7 @@ import React from "react";
 import { AIAnalysisResult } from "@/hooks/useAIDetector";
 import { HybridAnalysis, ModelInfo, ModelState } from "@/lib/ml/types";
 import { MLStatus } from "./MLStatus";
-import { AlertTriangle, CheckCircle, XCircle, Bot, Brain, Sparkles, MessageSquare, Gauge, BookOpen, Layers, Wand2, Check, X, Shield, Eye, Fingerprint } from "lucide-react";
+import { AlertTriangle, CheckCircle, XCircle, Bot, Brain, Sparkles, MessageSquare, Gauge, BookOpen, Layers, Wand2, Check, X, Shield, Eye, Fingerprint, TrendingUp, Activity, BarChart3 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MetricCard, EvidenceCard } from "@/components/ui/cards";
 import { ZoneLabel } from "./Header";
@@ -275,6 +275,42 @@ export const AIAnalysis: React.FC<AIAnalysisProps> = ({ result, isAnalyzing, hyb
         <ScoreBar label="Compression" score={result.compressionRatioScore} icon={<Gauge className="w-3 h-3" />} />
         <ScoreBar label="Zipf R²" score={result.zipfScore} icon={<BookOpen className="w-3 h-3" />} />
         <ScoreBar label="Voix passive" score={result.passiveVoiceScore} icon={<MessageSquare className="w-3 h-3" />} />
+      </div>
+
+      {/* Métriques d'observation (poids 0 — aucun impact sur le score composite) */}
+      <div className="space-y-3 pt-2">
+        <h4 className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+          <Activity className="w-3 h-3" /> Métriques d'observation
+        </h4>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <ScoreBar label="Stabilité de style" score={result.styleStabilityScore} icon={<BarChart3 className="w-3 h-3" />} />
+          {result.identityConfidenceScore >= 0 ? (
+            <ScoreBar label="Confiance identitaire" score={result.identityConfidenceScore} icon={<Fingerprint className="w-3 h-3" />} />
+          ) : (
+            <div className="space-y-1">
+              <div className="flex items-center justify-between text-xs">
+                <span className="flex items-center gap-1.5 text-muted-foreground">
+                  <Fingerprint className="w-3 h-3" /> Confiance identitaire
+                </span>
+                <span className="text-xs text-muted-foreground/60">—</span>
+              </div>
+              <p className="text-[10px] text-muted-foreground/50">Enregistrez une empreinte pour activer</p>
+            </div>
+          )}
+          {result.styleDriftScore >= 0 ? (
+            <ScoreBar label="Dérive de style" score={result.styleDriftScore} icon={<TrendingUp className="w-3 h-3" />} />
+          ) : (
+            <div className="space-y-1">
+              <div className="flex items-center justify-between text-xs">
+                <span className="flex items-center gap-1.5 text-muted-foreground">
+                  <TrendingUp className="w-3 h-3" /> Dérive de style
+                </span>
+                <span className="text-xs text-muted-foreground/60">—</span>
+              </div>
+              <p className="text-[10px] text-muted-foreground/50">Plusieurs empreintes requises</p>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Humanization & SUCKS overview — MetricCards */}

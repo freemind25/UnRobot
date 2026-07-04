@@ -54,6 +54,10 @@ export interface AIAnalysisResult {
   compressionRatioScore: number;
   zipfScore: number;
   passiveVoiceScore: number;
+  /* ── Observation (poids 0 — aucun impact sur le score composite) ── */
+  styleStabilityScore: number;
+  identityConfidenceScore: number;
+  styleDriftScore: number;
   humanizationScore: number;
   sucksScore: number;
   patternCount: number;
@@ -222,6 +226,9 @@ export function analyzeText(text: string): AIAnalysisResult {
       compressionRatioScore: 0,
       zipfScore: 0,
       passiveVoiceScore: 0,
+      styleStabilityScore: 0,
+      identityConfidenceScore: -1,
+      styleDriftScore: -1,
       humanizationScore: 100,
       sucksScore: 0,
       patternCount: 0,
@@ -320,6 +327,16 @@ export function analyzeText(text: string): AIAnalysisResult {
   const passiveVoiceScore = pvResult?.score ?? 0;
   details.push(...evaluateDetails("passiveVoice", passiveVoiceScore, pvResult?.data));
 
+  // ── Modules d'observation (poids 0) ──────────────────────────────
+  const stabilityResult = runModule("styleStability", text, ctx);
+  const styleStabilityScore = stabilityResult?.score ?? 0;
+
+  const icResult = runModule("identityConfidence", text, ctx);
+  const identityConfidenceScore = icResult?.score ?? -1;
+
+  const driftResult = runModule("styleDrift", text, ctx);
+  const styleDriftScore = driftResult?.score ?? -1;
+
   // ── Pattern Engine ────────────────────────────────────────────────
   const { patternCount, patternPoints, patternHits, details: patternDetails } = runPatternEngine(text, sentences);
   details.push(...patternDetails);
@@ -404,6 +421,9 @@ export function analyzeText(text: string): AIAnalysisResult {
     compressionRatioScore,
     zipfScore,
     passiveVoiceScore,
+    styleStabilityScore,
+    identityConfidenceScore,
+    styleDriftScore,
     humanizationScore,
     sucksScore,
     patternCount,

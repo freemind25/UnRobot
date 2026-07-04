@@ -1,0 +1,11 @@
+{
+  "version": "2.1.0",
+  "lastUpdated": "2026-07-04",
+  "items": [
+    { "id": "ir-1", "title": "Forensics V2 UI", "status": "done", "phase": 7 },
+    { "id": "ir-2", "title": "Detection Simulation", "status": "done", "phase": 8 },
+    { "id": "ir-3", "title": "Humanization Heatmap", "status": "done", "phase": 8 },
+    { "id": "ir-4", "title": "Full Benchmark Pipeline", "status": "done", "phase": 13 },
+    { "id": "ir-5", "title": "WCAG 2.1 AA Compliance", "status": "in-progress", "phase": 15 }
+  ]
+}

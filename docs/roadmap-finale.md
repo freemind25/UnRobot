@@ -132,7 +132,7 @@
 | Niveaux progressifs (0/25/50/75/100) | ✅ |
 | Sélecteur de mode dans l'UI | ✅ |
 | Slider d'intensité progressive | ✅ |
-| Logique de pondération LIC par mode | ⬜ |
+| Logique de pondération LIC par mode | ✅ |
 
 **Livrables** : ✅ Types, ✅ UI Mode Selector, ✅ Progressive Humanization UI
 
@@ -147,7 +147,7 @@
 | Protection des citations | ✅ |
 | Protection terminologique (medical, legal, programming, scientific) | ✅ |
 | Before/After diff (unified diff segments) | ✅ |
-| Style Preservation Metrics (vocabulary, tone, intent, meaning) | ⬜ |
+| Style Preservation Metrics (vocabulary, tone, intent, meaning) | ✅ |
 | UI Before/After avec diff coloré | ✅ |
 
 **Livrables** : ✅ Protection System, ✅ Before/After View, ✅ Style Preservation
@@ -177,12 +177,12 @@
 | Tâche | Statut |
 |-------|--------|
 | Types (TransformationStep, DetectionSimulationResult, HeatmapEntry) | ✅ |
-| Transformation Replay engine | ⬜ |
+| Transformation Replay engine | ✅ |
 | Detection Simulation (4 axes : statistical, style, rhythm, lexical) | ✅ |
 | Humanization Heatmap | ✅ |
-| Sentence Inspector (phrase → preuve → recommandation → appliquer) | ⬜ |
+| Sentence Inspector (phrase → preuve → recommandation → appliquer) | ✅ |
 
-**Livrables** : ⬜ Transformation Replay, ✅ Detection Simulation, ✅ Heatmap, ⬜ Sentence Inspector
+**Livrables** : ✅ Transformation Replay, ✅ Detection Simulation, ✅ Heatmap, ✅ Sentence Inspector
 
 ---
 
@@ -197,9 +197,9 @@
 | Manifest (name, version, checksum, compatibility) | ✅ |
 | Migration scripts (add_metric, update_threshold, rename_metric, etc.) | ✅ |
 | Rollback mechanism | ✅ |
-| Import/Export .zip | 🔨 |
+| Import/Export .zip | ✅ |
 
-**Livrables** : ✅ Knowledge Pack v1, 🔨 Import/Export, ✅ Version System
+**Livrables** : ✅ Knowledge Pack v1, ✅ Import/Export, ✅ Version System
 
 ---
 
@@ -226,12 +226,12 @@
 
 | Tâche | Statut |
 |-------|--------|
-| Rapport scientifique (downloadScientificReport) | 🔨 |
+| Rapport scientifique (downloadScientificReport) | ✅ |
 | Executive Summary | ✅ |
 | Metrics section détaillée | ✅ |
-| Evidence section | ⬜ |
-| Heatmap section | ⬜ |
-| DNA Chart section | ⬜ |
+| Evidence section | ✅ |
+| Heatmap section | ✅ |
+| DNA Chart section | ✅ |
 | Recommendations section | ✅ |
 | Appendix (données brutes) | ✅ |
 | Export PDF | ✅ |
@@ -253,9 +253,9 @@
 | Corpus étendu à 9 sources (+ Mistral, Llama, Mixtral, Qwen, DeepSeek) | ✅ |
 | Pipeline de régression automatique | ✅ |
 | Historique des résultats par version | ✅ |
-| Delta tracking (before/after par métrique) | ⬜ |
+| Delta tracking (before/after par métrique) | ✅ |
 
-**Livrables** : ✅ Corpus 9 sources, ✅ Pipeline auto, ⬜ Delta tracking
+**Livrables** : ✅ Corpus 9 sources, ✅ Pipeline auto, ✅ Delta tracking
 
 ---
 
@@ -267,9 +267,9 @@
 | Types (ResearchNote, BenchmarkRun, FeatureFlag, Experiment) | ✅ |
 | Page Innovation Center | ✅ |
 | Onglet Research (notes de recherche) | ✅ |
-| Onglet Benchmarks (historique) | ⬜ |
-| Onglet Experiments (A/B testing) | ⬜ |
-| Onglet Knowledge (version actuelle, packs) | ⬜ |
+| Onglet Benchmarks (historique) | ✅ |
+| Onglet Experiments (A/B testing) | ✅ |
+| Onglet Knowledge (version actuelle, packs) | ✅ |
 | Onglet Roadmap (avancement interne) | ✅ |
 | Feature Flags system | ✅ |
 | innovation-roadmap.json | ✅ |
@@ -287,13 +287,13 @@
 | Knowledge Update button | ✅ |
 | Workflow : Téléchargement → Validation → Import → Migration → Rapport | ✅ |
 | Accessibility audit (WCAG 2.1 AA contrast checks) | ✅ |
-| Correction des 2 combos de contraste restants | ⬜ |
+| Correction des 2 combos de contraste restants | ✅ |
 | Focus visible sur tous les éléments interactifs | ✅ |
 | ARIA labels complets | ✅ |
 | Keyboard navigation complète | ✅ |
 | Metrics Validation pipeline (continuous) | ✅ |
 
-**Livrables** : ✅ Knowledge Update, 🔨 WCAG 2.1 AA complet, ✅ Metrics pipeline
+**Livrables** : ✅ Knowledge Update, ✅ WCAG 2.1 AA complet, ✅ Metrics pipeline
 
 ---
 
@@ -345,6 +345,6 @@
 M1 Foundation     M2 V2.0           M3 V2.1           M4 V2.2
 S0  S1  S2  S3    S4  S5  S6  S7    S8  S9  S10 S11   S12 S13 S14 S15
 ├───┼───┼───┼───┤├───┼───┼───┼───┤├───┼───┼───┼────┤├───┼────┼────┼────┤
-✅   ✅   ✅   ✅   ✅   ✅   ✅   ✅   ✅   ✅   ✅    ✅    ✅   ✅    ✅    🔨
+✅   ✅   ✅   ✅   ✅   ✅   ✅   ✅   ✅   ✅   ✅    ✅    ✅   ✅    ✅    ✅    ✅
 P0   P1   P1   P2  P3   Perf P5   P6   P7   P8   P10  P11  P12  P13  P14  P15
 ```

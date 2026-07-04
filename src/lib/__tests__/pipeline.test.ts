@@ -227,16 +227,20 @@ describe("runAllModules : cohérence", () => {
     "En effet, il convient de souligner l'importance de cette démarche. " +
     "Par ailleurs, les résultats sont remarquables.";
 
-  it("retourne 17 scores", () => {
+  it("retourne 19 scores", () => {
     const { scores } = runAllModules(text, buildCtx(text));
-    expect(scores.size).toBe(17);
+    expect(scores.size).toBe(19);
   });
 
-  it("chaque score est dans [0, 100]", () => {
+  it("chaque score est dans [0, 100] ou -1 (identityConfidence sans profil)", () => {
     const { scores } = runAllModules(text, buildCtx(text));
-    for (const [, s] of scores) {
-      expect(s).toBeGreaterThanOrEqual(0);
-      expect(s).toBeLessThanOrEqual(100);
+    for (const [id, s] of scores) {
+      if (id === "identityConfidence") {
+        expect([-1, 0, 100] as number[]).toContain(s);
+      } else {
+        expect(s).toBeGreaterThanOrEqual(0);
+        expect(s).toBeLessThanOrEqual(100);
+      }
     }
   });
 

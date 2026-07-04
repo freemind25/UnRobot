@@ -13,8 +13,8 @@ import { splitSentences } from "../utils";
 describe("LIC: métriques", () => {
   const allMetrics = knowledge.allMetrics();
 
-  it("17 métriques sont enregistrées", () => {
-    expect(Object.keys(allMetrics)).toHaveLength(17);
+  it("19 métriques sont enregistrées", () => {
+    expect(Object.keys(allMetrics)).toHaveLength(19);
   });
 
   it("toutes les métriques composites ont un poids > 0", () => {

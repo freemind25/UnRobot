@@ -19,14 +19,14 @@ const queryClient = new QueryClient();
 
 const App = () => (
   <HelmetProvider>
-    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
-      <QueryClientProvider client={queryClient}>
-        <TooltipProvider>
-          <Sonner position="top-center" richColors closeButton />
-          <ErrorBoundary>
-            <AnalysisProvider>
-              <AppShell>
-                <BrowserRouter>
+    <BrowserRouter>
+      <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
+        <QueryClientProvider client={queryClient}>
+          <TooltipProvider>
+            <Sonner position="top-center" richColors closeButton />
+            <ErrorBoundary>
+              <AnalysisProvider>
+                <AppShell>
                   <Routes>
                     <Route path="/" element={<Index />} />
                     <Route path="/analyse" element={<Analyse />} />
@@ -36,13 +36,13 @@ const App = () => (
                     <Route path="/innovation" element={<InnovationCenter />} />
                     <Route path="*" element={<NotFound />} />
                   </Routes>
-                </BrowserRouter>
-              </AppShell>
-            </AnalysisProvider>
-          </ErrorBoundary>
-        </TooltipProvider>
-      </QueryClientProvider>
-    </ThemeProvider>
+                </AppShell>
+              </AnalysisProvider>
+            </ErrorBoundary>
+          </TooltipProvider>
+        </QueryClientProvider>
+      </ThemeProvider>
+    </BrowserRouter>
   </HelmetProvider>
 );
 

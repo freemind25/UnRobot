@@ -16,6 +16,8 @@ export interface MetricConfig {
   label: string;
   /** Poids dans le score composite (0-1). */
   weight: number;
+  /** Mode-specific weight overrides (e.g. { academic: 0.20, creative: 0.05 }). */
+  modeWeights?: Record<string, number>;
   /** Multiplicateur pour convertir une valeur brute en score 0-100. */
   multiplier?: number;
   /** Nombre minimum de mots pour exécuter la métrique. */

@@ -6,7 +6,7 @@ import { usePlagiarism } from "@/hooks/usePlagiarism";
 import { Header, ZoneLabel } from "@/components/TextCleaner/Header";
 import { TextEditor } from "@/components/TextCleaner/TextEditor";
 import { Button } from "@/components/ui/button";
-import { Wrench, ShieldCheck, FileText, Copy, Clock, Radar, Flame, GitCompareArrows, FlaskConical } from "lucide-react";
+import { Wrench, ShieldCheck, FileText, Copy, Clock, Radar, Flame, GitCompareArrows, FlaskConical, TrendingUp } from "lucide-react";
 import {
   buildSentenceTimeline,
   buildEvidenceGraph,
@@ -41,6 +41,9 @@ const StyleDistancePanel = lazy(() =>
 const ConsistencyLabPanel = lazy(() =>
   import("@/components/TextCleaner/ConsistencyLabPanel").then((m) => ({ default: m.ConsistencyLabPanel }))
 );
+const SignatureDriftPanel = lazy(() =>
+  import("@/components/TextCleaner/SignatureDriftPanel").then((m) => ({ default: m.SignatureDriftPanel }))
+);
 
 const PanelFallback = () => (
   <div className="p-6 rounded-lg border border-border bg-card/80 animate-pulse">
@@ -49,7 +52,7 @@ const PanelFallback = () => (
   </div>
 );
 
-type TabId = "fixes" | "plagiarism" | "timeline" | "simulation" | "heatmap" | "distance" | "consistency";
+type TabId = "fixes" | "plagiarism" | "timeline" | "simulation" | "heatmap" | "distance" | "consistency" | "drift";
 
 const Forensics: React.FC = () => {
   const a = useAnalysis();
@@ -97,6 +100,7 @@ const Forensics: React.FC = () => {
     { id: "heatmap", label: "Heatmap", icon: <Flame className="w-3.5 h-3.5 inline mr-1.5" /> },
     { id: "distance", label: "Distance de style", icon: <GitCompareArrows className="w-3.5 h-3.5 inline mr-1.5" /> },
     { id: "consistency", label: "Cohérence", icon: <FlaskConical className="w-3.5 h-3.5 inline mr-1.5" /> },
+    { id: "drift", label: "Dérive", icon: <TrendingUp className="w-3.5 h-3.5 inline mr-1.5" /> },
   ];
 
   const tabColors: Record<TabId, { active: string; inactive: string }> = {
@@ -107,6 +111,7 @@ const Forensics: React.FC = () => {
     heatmap: { active: "bg-signal/10 text-signal", inactive: "text-muted-foreground hover:text-foreground" },
     distance: { active: "bg-ambre/10 text-ambre", inactive: "text-muted-foreground hover:text-foreground" },
     consistency: { active: "bg-signal/10 text-signal", inactive: "text-muted-foreground hover:text-foreground" },
+    drift: { active: "bg-ambre/10 text-ambre", inactive: "text-muted-foreground hover:text-foreground" },
   };
 
   return (
@@ -267,6 +272,16 @@ const Forensics: React.FC = () => {
             <Suspense fallback={<PanelFallback />}>
               <div className="p-4 sm:p-6 space-y-4">
                 <ConsistencyLabPanel text={a.text} />
+              </div>
+            </Suspense>
+          )}
+
+          {activeTab === "drift" && (
+            <Suspense fallback={<PanelFallback />}>
+              <div className="p-4 sm:p-6 space-y-4">
+                <SignatureDriftPanel
+                  currentFingerprint={a.analysis?.styleFingerprint ?? null}
+                />
               </div>
             </Suspense>
           )}

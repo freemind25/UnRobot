@@ -32,6 +32,9 @@ const DetectionSimulation = lazy(() =>
 const HumanizationHeatmap = lazy(() =>
   import("@/components/TextCleaner/HumanizationHeatmap").then((m) => ({ default: m.HumanizationHeatmap }))
 );
+const SentenceInspector = lazy(() =>
+  import("@/components/TextCleaner/SentenceInspector").then((m) => ({ default: m.SentenceInspector }))
+);
 
 const PanelFallback = () => (
   <div className="p-6 rounded-lg border border-border bg-card/80 animate-pulse">
@@ -47,6 +50,7 @@ const Forensics: React.FC = () => {
   const plag = usePlagiarism();
   const [activeTab, setActiveTab] = useState<TabId>("fixes");
   const [isCopied, setIsCopied] = useState(false);
+  const [inspectorId, setInspectorId] = useState<number | null>(null);
 
   const v2 = useMemo(() => {
     if (!a.analysis) return null;
@@ -198,7 +202,15 @@ const Forensics: React.FC = () => {
             <Suspense fallback={<PanelFallback />}>
               {v2 ? (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  <SentenceTimeline entries={v2.timeline} />
+                  <div className="space-y-3">
+                    <SentenceTimeline entries={v2.timeline} onSentenceClick={(id) => setInspectorId(id)} />
+                    {inspectorId != null && (
+                      <SentenceInspector
+                        entry={v2.timeline.find(e => e.sentenceId === inspectorId) ?? null}
+                        allDetails={a.analysis?.details ?? []}
+                      />
+                    )}
+                  </div>
                   <EvidenceGraphComp graph={v2.graph} />
                 </div>
               ) : (

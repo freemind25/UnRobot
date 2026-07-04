@@ -39,8 +39,12 @@ export const knowledge = {
   },
 
   /** Retourne le poids d'une métrique dans le score composite. */
-  weight(id: string): number {
-    return this.metric(id).weight;
+  weight(id: string, mode?: string): number {
+    const cfg = this.metric(id);
+    if (mode && cfg.modeWeights && mode in cfg.modeWeights) {
+      return cfg.modeWeights[mode];
+    }
+    return cfg.weight;
   },
 
   /** Retourne un seuil nommé d'une métrique. */

@@ -23,6 +23,7 @@ export const METRIC_CONFIGS: Record<string, MetricConfig> = {
     id: "burstiness",
     label: "Variation des phrases",
     weight: 0.15,
+    modeWeights: { academic: 0.08, creative: 0.20, journalistic: 0.18 },
     params: {
       betweenWeight: 0.7,
       withinWeight: 0.3,
@@ -37,6 +38,7 @@ export const METRIC_CONFIGS: Record<string, MetricConfig> = {
     id: "vocabulary",
     label: "Diversité lexicale",
     weight: 0.10,
+    modeWeights: { academic: 0.18, creative: 0.15, technical: 0.12 },
   },
 
   transition: {

@@ -72,6 +72,7 @@ export const BeforeAfterDiffView: React.FC<BeforeAfterDiffViewProps> = ({
               </span>
             );
           }
+          // replace
           return (
             <span key={i}>
               <span className="text-red-500 dark:text-red-400 bg-red-500/10 line-through rounded-sm px-0.5">

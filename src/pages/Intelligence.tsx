@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useRef } from "react";
+import React, { Suspense, lazy, useCallback, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { toast } from "sonner";
 import { useAnalysis } from "@/contexts/AnalysisContext";
@@ -9,7 +9,8 @@ import { IntensitySlider } from "@/components/TextCleaner/IntensitySlider";
 import { WriterProfilePanel } from "@/components/TextCleaner/WriterProfilePanel";
 import { MetricCard } from "@/components/ui/cards";
 import { Button } from "@/components/ui/button";
-import { CheckCircle, Sparkles, AlertTriangle, UserRound, Download, Undo2 } from "lucide-react";
+import type { HumanizeModeV2, HumanizationLevel } from "@/lib/humanizationV2";
+import { CheckCircle, Sparkles, AlertTriangle, UserRound, Download, Undo2, ChevronDown } from "lucide-react";
 
 const HumanizeLog = lazy(() =>
   import("@/components/TextCleaner/HumanizeLog").then((m) => ({ default: m.HumanizeLog }))
@@ -19,6 +20,13 @@ const BeforeAfterDiffView = lazy(() =>
   import("@/components/TextCleaner/BeforeAfterDiffView").then((m) => ({ default: m.BeforeAfterDiffView }))
 );
 
+const HumanizationModeSelector = lazy(() =>
+  import("@/components/TextCleaner/HumanizationModeSelector").then((m) => ({ default: m.HumanizationModeSelector }))
+);
+const ProgressiveHumanizationSlider = lazy(() =>
+  import("@/components/TextCleaner/ProgressiveHumanizationSlider").then((m) => ({ default: m.ProgressiveHumanizationSlider }))
+);
+
 const PanelFallback = () => (
   <div className="p-6 rounded-lg border border-border bg-card/80 animate-pulse">
     <div className="h-4 w-48 bg-muted rounded mb-3" />
@@ -26,14 +34,27 @@ const PanelFallback = () => (
   </div>
 );
 
+const V2_TO_OLD_MODE: Record<HumanizeModeV2, import("@/lib/humanizer").HumanizeMode> = {
+  natural: "naturel", academic: "academique", business: "professionnel",
+  journalistic: "naturel", creative: "naturel", seo: "professionnel", technical: "expert",
+};
+const V2_TO_OLD_INTENSITY: Record<HumanizationLevel, import("@/lib/humanizer").HumanizeIntensity> = {
+  0: "light", 25: "light", 50: "moderate", 75: "aggressive", 100: "aggressive",
+};
+
 const Intelligence: React.FC = () => {
   const a = useAnalysis();
+  const [v2Mode, setV2Mode] = useState<HumanizeModeV2>("natural");
+  const [v2Level, setV2Level] = useState<HumanizationLevel>(50);
+  const [showClassic, setShowClassic] = useState(false);
   const originalTextRef = useRef<string>("");
 
   const handleHumanize = useCallback(() => {
     originalTextRef.current = a.text;
+    a.setMode(V2_TO_OLD_MODE[v2Mode]);
+    a.setIntensity(V2_TO_OLD_INTENSITY[v2Level]);
     a.performHumanize();
-  }, [a]);
+  }, [a, v2Mode, v2Level]);
 
   const handleCopy = useCallback(async () => {
     if (!a.text.trim()) return;
@@ -77,15 +98,41 @@ const Intelligence: React.FC = () => {
           <ZoneLabel variant="machine">Texte source</ZoneLabel>
           <TextEditor value={a.text} onChange={a.setText} />
 
-          {/* Mode + Intensity */}
+          {/* V2 Mode + Progressive Slider */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <ModeSelector
-              mode={a.mode}
-              onModeChange={a.setMode}
-              untilNatural={a.untilNatural}
-              onUntilNaturalChange={a.setUntilNatural}
-            />
-            <IntensitySlider value={a.intensity} onChange={a.setIntensity} />
+            <Suspense fallback={<PanelFallback />}>
+              <div className="p-4 rounded-lg border border-border bg-card/50">
+                <HumanizationModeSelector selectedMode={v2Mode} onModeChange={setV2Mode} />
+              </div>
+            </Suspense>
+            <Suspense fallback={<PanelFallback />}>
+              <div className="p-4 rounded-lg border border-border bg-card/50">
+                <ProgressiveHumanizationSlider level={v2Level} onLevelChange={setV2Level} />
+              </div>
+            </Suspense>
+          </div>
+
+          {/* Classic modes (collapsible) */}
+          <div className="rounded-lg border border-border">
+            <button
+              type="button"
+              onClick={() => setShowClassic((v) => !v)}
+              className="w-full flex items-center justify-between p-3 text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <span>Modes classiques</span>
+              <ChevronDown className={"w-4 h-4 transition-transform" + (showClassic ? " rotate-180" : "")} />
+            </button>
+            {showClassic && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 px-3 pb-3">
+                <ModeSelector
+                  mode={a.mode}
+                  onModeChange={a.setMode}
+                  untilNatural={a.untilNatural}
+                  onUntilNaturalChange={a.setUntilNatural}
+                />
+                <IntensitySlider value={a.intensity} onChange={a.setIntensity} />
+              </div>
+            )}
           </div>
 
           {/* Writer profile */}

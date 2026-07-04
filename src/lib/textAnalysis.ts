@@ -17,6 +17,7 @@ import { AI_PATTERNS, type PatternDef } from "./patterns";
 import { knowledge } from "./knowledge/registry";
 import { runPatternEngine } from "./patternEngine";
 import { runForensics, type ForensicsResult } from "./forensicsEngine";
+import { getResearchWeights } from "./researchMode";
 
 // ── Ré-exports pour compatibilité ────────────────────────────────────
 export type { PatternDef } from "./patterns";
@@ -343,19 +344,21 @@ export function analyzeText(text: string): AIAnalysisResult {
 
   // ── Score composite (poids via LIC) ────────────────────────────────
   const W = knowledge.compositeWeights();
+  const RW = getResearchWeights();
+  const effectiveWeights = RW ?? W;
   const weightedSubScores =
-    burstinessScore * W.burstiness +
-    transitionScore * W.transition +
-    perfectionScore * W.perfection +
-    voiceScore * W.voice +
-    perplexityScore * W.perplexity +
-    vocabularyScore * W.vocabulary +
-    depthScore * W.depth +
-    structureScore * W.structure +
-    semanticRepetitionScore * W.semanticRepetition +
-    personalizationScore * W.personalization +
-    paraphraseScore * W.paraphrase +
-    styleScore * W.style;
+    burstinessScore * (effectiveWeights.burstiness ?? W.burstiness) +
+    transitionScore * (effectiveWeights.transition ?? W.transition) +
+    perfectionScore * (effectiveWeights.perfection ?? W.perfection) +
+    voiceScore * (effectiveWeights.voice ?? W.voice) +
+    perplexityScore * (effectiveWeights.perplexity ?? W.perplexity) +
+    vocabularyScore * (effectiveWeights.vocabulary ?? W.vocabulary) +
+    depthScore * (effectiveWeights.depth ?? W.depth) +
+    structureScore * (effectiveWeights.structure ?? W.structure) +
+    semanticRepetitionScore * (effectiveWeights.semanticRepetition ?? W.semanticRepetition) +
+    personalizationScore * (effectiveWeights.personalization ?? W.personalization) +
+    paraphraseScore * (effectiveWeights.paraphrase ?? W.paraphrase) +
+    styleScore * (effectiveWeights.style ?? W.style);
 
   const maxPP = knowledge.global().maxPatternPoints;
   const score = clamp(weightedSubScores + Math.min(maxPP, patternPoints));

@@ -453,3 +453,68 @@ ${report.sections.map((s) => `<h2>${escapeHtml(s.title)}</h2>${s.content}`).join
   }
   toast.success("Rapport scientifique prêt");
 }
+
+/** Rapport DOCX via HTML-in-Word (aucune dépendance externe). */
+export function downloadReportDOCX(data: ReportData): void {
+  const a = data.analysis;
+  const h = data.humanize;
+  const wc = data.text.split(/\s+/).filter(Boolean).length;
+  const sc = data.text.split(/[.!?]+/).filter(s => s.trim()).length;
+
+  const metricsRows = a ? [
+    ["Détection IA", `${a.score}%`], ["Humanisation", `${a.humanizationScore}%`],
+    ["Burstiness", `${a.burstinessScore}%`], ["Transitions", `${a.transitionScore}%`],
+    ["Vocabulaire", `${a.vocabularyScore}%`], ["Style", `${a.styleScore}%`],
+    ["Mots", `${wc}`], ["Phrases", `${sc}`],
+    ["Motifs IA", `${a.patternCount}`],
+  ].map(([k, v]) => `<tr><td>${k}</td><td style="text-align:right;font-weight:600">${v}</td></tr>`).join("") : "<tr><td colspan=\"2\">Aucune analyse disponible</td></tr>";
+
+  const humanRows = h ? [
+    ["Avant", `${h.scoreBefore}%`], ["Après", `${h.scoreAfter}%`],
+    ["Mode", h.mode], ["Intensité", h.intensity], ["Passes", `${h.passes}`],
+  ].map(([k, v]) => `<tr><td>${k}</td><td style="text-align:right;font-weight:600">${v}</td></tr>`).join("") : "";
+
+  const detailsItems = a?.details.slice(0, 10).map(d =>
+    `<li><strong>${escapeHtml(d.category)}</strong> — ${escapeHtml(d.issue)}</li>`
+  ).join("") || "<li>Aucun détail disponible</li>";
+
+  const html = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="utf-8">
+<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View></w:WordDocument></xml><![endif]-->
+<style>
+  body { font-family: Calibri, sans-serif; font-size: 11pt; color: #333; }
+  h1 { color: #6B4FBB; font-size: 18pt; }
+  h2 { color: #333; font-size: 14pt; margin-top: 18pt; border-bottom: 1pt solid #ddd; }
+  .score { font-size: 24pt; font-weight: bold; color: #6B4FBB; }
+  table { border-collapse: collapse; width: 100%; margin-top: 6pt; }
+  td, th { border: 1px solid #ddd; padding: 6px 8px; font-size: 10pt; }
+  th { background: #6B4FBB; color: white; }
+  .muted { color: #888; font-size: 9pt; }
+</style>
+</head>
+<body>
+  <h1>Rapport UnRobot — Analyse IA</h1>
+  <p class="muted">Date : ${new Date(data.generatedAt).toLocaleString("fr-FR")} — Traitement 100% local</p>
+
+  <h2>Score global</h2>
+  <p>Score IA : <span class="score">${a?.score ?? "—"}%</span></p>
+
+  <h2>Métriques clés</h2>
+  <table>${metricsRows}</table>
+
+  ${humanRows ? `<h2>Humanisation</h2><table>${humanRows}</table>` : ""}
+
+  <h2>Résumé des détails</h2>
+  <ol>${detailsItems}</ol>
+
+  <p class="muted" style="margin-top:18pt">Généré par UnRobot — Détection d'IA 100% locale</p>
+</body></html>`;
+
+  const blob = new Blob([html], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+  downloadBlob(blob, `rapport-unrobot-${Date.now()}.docx`);
+  toast.success("Rapport DOCX téléchargé");
+}

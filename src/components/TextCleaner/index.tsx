@@ -14,7 +14,7 @@ import { ModeSelector } from "./ModeSelector";
 import { WriterProfilePanel } from "./WriterProfilePanel";
 import { EXAMPLE_TEXTS } from "@/data/exampleTexts";
 import { Button } from "@/components/ui/button";
-import { FileText, FileJson, FileDown, ShieldCheck, Brain, FlaskConical, Wrench } from "lucide-react";
+import { FileText, FileJson, FileDown, FileCode, ShieldCheck, Brain, FlaskConical, Wrench } from "lucide-react";
 import { downloadBlob } from "@/lib/utils";
 import type { HybridAnalysis } from "@/lib/ml/types";
 import type { CustomModel } from "@/lib/transfer";
@@ -129,6 +129,21 @@ export const TextCleaner: React.FC = () => {
     downloadScientificReport({ generatedAt: new Date().toISOString(), text, analysis, humanize: humanizeStats });
   }, [hasText, text, analysis, humanizeStats]);
 
+  const handleReportMarkdown = useCallback(async () => {
+    if (!hasText || !analysis) return;
+    const { exportReportMarkdown } = await import("@/lib/scientificReport");
+    const md = exportReportMarkdown(analysis, text, humanizeStats);
+    const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+    downloadBlob(blob, `rapport-unrobot-${Date.now()}.md`);
+    toast.success("Rapport Markdown téléchargé");
+  }, [hasText, text, analysis, humanizeStats]);
+
+  const handleReportDOCX = useCallback(async () => {
+    if (!hasText) return;
+    const { downloadReportDOCX } = await getReport();
+    downloadReportDOCX({ generatedAt: new Date().toISOString(), text, analysis, humanize: humanizeStats });
+  }, [hasText, text, analysis, humanizeStats]);
+
   const handleExportFixesJSON = useCallback(async () => {
     if (!analysis) return;
     const { generateFixes } = await import("@/lib/fixEngine");
@@ -194,6 +209,12 @@ export const TextCleaner: React.FC = () => {
         </Button>
         <Button variant="outline" size="sm" onClick={handleScientificReport} disabled={!hasText}>
           <FlaskConical className="w-3.5 h-3.5" /> Scientifique
+        </Button>
+        <Button variant="outline" size="sm" onClick={handleReportDOCX} disabled={!hasText}>
+          <FileText className="w-3.5 h-3.5" /> DOCX
+        </Button>
+        <Button variant="outline" size="sm" onClick={handleReportMarkdown} disabled={!analysis}>
+          <FileCode className="w-3.5 h-3.5" /> Markdown
         </Button>
         <Button variant="outline" size="sm" onClick={handleExportFixesJSON} disabled={!analysis}>
           <Wrench className="w-3.5 h-3.5" /> Fixes JSON

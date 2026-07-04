@@ -15,6 +15,9 @@ import type { CustomModel } from "@/lib/transfer";
 const AIAnalysis = lazy(() =>
   import("@/components/TextCleaner/AIAnalysis").then((m) => ({ default: m.AIAnalysis }))
 );
+const RuleInspector = lazy(() =>
+  import("@/components/TextCleaner/RuleInspector").then((m) => ({ default: m.RuleInspector }))
+);
 const TransferLearningPanel = lazy(() =>
   import("@/components/TextCleaner/TransferLearningPanel").then((m) => ({ default: m.TransferLearningPanel }))
 );
@@ -168,6 +171,13 @@ const Analyse: React.FC = () => {
               isMLInitializing={a.isMLInitializing}
             />
           </Suspense>
+
+          {/* Rule Inspector */}
+          {a.analysis && a.analysis.details.length > 0 && (
+            <Suspense fallback={<PanelFallback />}>
+              <RuleInspector details={a.analysis.details} />
+            </Suspense>
+          )}
 
           {/* Transfer learning panel */}
           {showTransferLearning && (

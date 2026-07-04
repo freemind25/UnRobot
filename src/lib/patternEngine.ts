@@ -60,6 +60,11 @@ export function runPatternEngine(
       severity: p.severity,
       examples,
       suggestions: [p.suggestion],
+      confidence: Math.min(95, 60 + matches.length * 10),
+      impact: p.severity,
+      explanation: `Motif « ${p.category} » détecté ${matches.length} fois. ${p.issue}`,
+      recommendation: p.suggestion,
+      expectedGain: `-${matches.length * p.points} pts`,
     });
   });
 
@@ -74,6 +79,11 @@ export function runPatternEngine(
       issue: "Suite de fragments courts et dramatiques (« No fluff. No filler. »).",
       severity: "medium",
       suggestions: ["Combinez les fragments en phrases complètes."],
+      confidence: Math.min(95, 50 + staccatoHits * 15),
+      impact: "medium",
+      explanation: `Phrasé staccato détecté ${staccatoHits} fois, indiquant des fragments courts inhabituels.`,
+      recommendation: "Combinez les fragments en phrases complètes.",
+      expectedGain: `-${staccatoHits * knowledge.global().patternEngine.staccatoPointsPerHit} pts`,
     });
   }
 

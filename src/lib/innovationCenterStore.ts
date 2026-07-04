@@ -5,10 +5,12 @@
  * Uses localStorage for persistence.
  */
 
-import type { ResearchNote, FeatureFlag, Experiment, InnovationRoadmapItem } from './innovationCenter'
+import type { ResearchNote, FeatureFlag, Experiment, InnovationRoadmapItem, BenchmarkRun } from './innovationCenter'
 
 const RESEARCH_KEY = 'unrobot-research-notes'
 const FLAGS_KEY = 'unrobot-feature-flags'
+const BENCHMARKS_KEY = 'unrobot-benchmark-runs'
+const EXPERIMENTS_KEY = 'unrobot-experiments'
 
 function loadJSON<T>(key: string, fallback: T): T {
   try {
@@ -77,4 +79,36 @@ export function getInnovationRoadmap(): InnovationRoadmapItem[] {
     { id: 'ir-4', title: 'Full Benchmark Pipeline', description: 'Pipeline de régression automatisé sur 9 sources', status: 'planned', priority: 'medium', milestone: 'M4', estimatedSprint: 14, dependencies: [], tags: ['benchmark', 'ci'] },
     { id: 'ir-5', title: 'WCAG 2.1 AA Compliance', description: 'Corriger les 2 combos de contraste restants + focus visible', status: 'planned', priority: 'low', milestone: 'M4', estimatedSprint: 15, dependencies: [], tags: ['accessibility'] },
   ]
+}
+
+// ── Benchmarks ───────────────────────────────────────────────────
+
+export function getBenchmarkRuns(): BenchmarkRun[] {
+  return loadJSON<BenchmarkRun[]>(BENCHMARKS_KEY, [])
+}
+
+export function saveBenchmarkRun(run: BenchmarkRun): void {
+  const runs = getBenchmarkRuns()
+  runs.unshift(run)
+  if (runs.length > 50) runs.length = 50
+  saveJSON(BENCHMARKS_KEY, runs)
+}
+
+// ── Experiments ──────────────────────────────────────────────────
+
+export function getExperiments(): Experiment[] {
+  return loadJSON<Experiment[]>(EXPERIMENTS_KEY, [])
+}
+
+export function saveExperiment(exp: Experiment): void {
+  const exps = getExperiments()
+  const idx = exps.findIndex(e => e.id === exp.id)
+  if (idx >= 0) exps[idx] = exp
+  else exps.unshift(exp)
+  saveJSON(EXPERIMENTS_KEY, exps)
+}
+
+export function deleteExperiment(id: string): void {
+  const exps = getExperiments().filter(e => e.id !== id)
+  saveJSON(EXPERIMENTS_KEY, exps)
 }

@@ -80,7 +80,7 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
               to={item.href}
               onClick={onNavClick}
               className={cn(
-                "flex items-center gap-2.5 px-2 py-2 rounded-lg text-[12px] no-underline transition-colors font-machine",
+                "flex items-center gap-2.5 px-2 py-2 rounded-lg text-[12px] no-underline transition-colors font-machine focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-signal)] focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                 active
                   ? item.zone === "human"
                     ? "bg-ambre/10 text-ambre"
@@ -88,6 +88,7 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
                   : "text-white/40 hover:text-white/70 hover:bg-white/[0.04]",
               )}
               title={collapsed ? item.label : undefined}
+              aria-current={active ? "page" : undefined}
             >
               <Icon className="w-4 h-4 shrink-0" />
               {!collapsed && <span>{item.label}</span>}
@@ -115,7 +116,7 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
         <button
           type="button"
           onClick={onToggle}
-          className="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg text-[10px] text-white/20 hover:text-white/40 hover:bg-white/[0.04] transition-colors font-machine"
+          className="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg text-[10px] text-white/20 hover:text-white/40 hover:bg-white/[0.04] transition-colors font-machine focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-signal)] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           aria-label={collapsed ? "Ouvrir la sidebar" : "Réduire la sidebar"}
         >
           {collapsed ? (
@@ -148,6 +149,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       "hidden lg:flex sticky top-0 h-screen flex-col bg-encre border-r border-white/[0.06] transition-all duration-200 z-40",
       collapsed ? "w-14" : "w-52",
     )}
+    aria-label="Sidebar de navigation"
   >
     <SidebarContent collapsed={collapsed} onToggle={onToggle} />
   </aside>
@@ -159,7 +161,7 @@ export const MobileMenuButton: React.FC<{ onClick: () => void }> = ({ onClick })
   <button
     type="button"
     onClick={onClick}
-    className="lg:hidden fixed top-3 left-3 z-50 p-2 rounded-lg bg-encre/90 backdrop-blur-sm border border-white/[0.06] text-white/60 hover:text-white transition-colors"
+    className="lg:hidden fixed top-3 left-3 z-50 p-2 rounded-lg bg-encre/90 backdrop-blur-sm border border-white/[0.06] text-white/60 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-signal)] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     aria-label="Ouvrir le menu"
   >
     <Menu className="w-5 h-5" />
@@ -210,13 +212,16 @@ export const MobileSidebar: React.FC<{
           "absolute top-0 left-0 h-full w-64 flex flex-col bg-encre border-r border-white/[0.06] z-50",
           "animate-slide-in-right",
         )}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu de navigation"
       >
         {/* Close button */}
         <div className="absolute top-2.5 right-2.5">
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-md text-white/30 hover:text-white/60 hover:bg-white/[0.06] transition-colors"
+            className="p-1.5 rounded-md text-white/30 hover:text-white/60 hover:bg-white/[0.06] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-signal)] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             aria-label="Fermer le menu"
           >
             <X className="w-4 h-4" />

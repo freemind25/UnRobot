@@ -4,6 +4,7 @@ import { useAnalysis } from "@/contexts/AnalysisContext";
 import { Header, ZoneLabel } from "@/components/TextCleaner/Header";
 import { TextEditor } from "@/components/TextCleaner/TextEditor";
 import { ActionBar } from "@/components/TextCleaner/ActionBar";
+import { ResearchModeToggle } from "@/components/TextCleaner/ResearchModeToggle";
 import { FileDropZone } from "@/components/TextCleaner/FileDropZone";
 import { FileText, Brain, ScanSearch, Copy, Download, Trash2, Check } from "lucide-react";
 import { MetricCard } from "@/components/ui/cards";
@@ -11,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { EXAMPLE_TEXTS } from "@/data/exampleTexts";
 import { toast } from "sonner";
 import type { CustomModel } from "@/lib/transfer";
+import { isResearchModeActive, setResearchMode } from "@/lib/researchMode";
 
 const AIAnalysis = lazy(() =>
   import("@/components/TextCleaner/AIAnalysis").then((m) => ({ default: m.AIAnalysis }))
@@ -36,6 +38,7 @@ const Analyse: React.FC = () => {
   const a = useAnalysis();
   const [showTransferLearning, setShowTransferLearning] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
+  const [researchMode, setResearchModeState] = useState(isResearchModeActive());
 
   const hasText = a.text.trim().length > 0;
 
@@ -59,6 +62,12 @@ const Analyse: React.FC = () => {
       toast.error("Impossible de copier");
     }
   }, [a.text, hasText]);
+
+  const handleResearchToggle = useCallback((active: boolean) => {
+    setResearchMode(active);
+    setResearchModeState(active);
+    a.setAnalysis(null);
+  }, [a]);
 
   const handleDownload = useCallback(() => {
     if (!hasText) return;
@@ -141,6 +150,11 @@ const Analyse: React.FC = () => {
             isHumanizing={a.isHumanizing}
             isAnalyzing={a.isAnalyzing}
           />
+
+          {/* Research mode toggle */}
+          <div className="flex flex-wrap items-center gap-4">
+            <ResearchModeToggle active={researchMode} onToggle={handleResearchToggle} />
+          </div>
 
           {/* Secondary tools */}
           <div className="flex flex-wrap items-center gap-2">

@@ -1,7 +1,8 @@
-import React, { Suspense, lazy, useCallback, useRef, useState } from "react";
+import React, { Suspense, lazy, useCallback, useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { toast } from "sonner";
 import { useAnalysis } from "@/contexts/AnalysisContext";
+import { buildTransformationReplay } from "@/lib/transformationReplayEngine";
 import { Header, ZoneLabel } from "@/components/TextCleaner/Header";
 import { TextEditor } from "@/components/TextCleaner/TextEditor";
 import { ModeSelector } from "@/components/TextCleaner/ModeSelector";
@@ -18,6 +19,9 @@ const HumanizeLog = lazy(() =>
 
 const BeforeAfterDiffView = lazy(() =>
   import("@/components/TextCleaner/BeforeAfterDiffView").then((m) => ({ default: m.BeforeAfterDiffView }))
+);
+const TransformationReplayView = lazy(() =>
+  import("@/components/TextCleaner/TransformationReplay").then((m) => ({ default: m.TransformationReplayView }))
 );
 
 const HumanizationModeSelector = lazy(() =>
@@ -247,6 +251,21 @@ const Intelligence: React.FC = () => {
                   mode: a.humanizeStats.mode,
                   intensity: a.humanizeStats.intensity,
                 }}
+              />
+            </Suspense>
+          )}
+
+          {/* Transformation Replay */}
+          {a.humanizeStats && a.humanizeStats.changeLog.length > 0 && (
+            <Suspense fallback={<PanelFallback />}>
+              <TransformationReplayView
+                replay={useMemo(() => buildTransformationReplay(
+                  originalTextRef.current,
+                  a.humanizeStats.humanizedText,
+                  a.humanizeStats.changeLog,
+                  a.humanizeStats.scoreBefore,
+                  a.humanizeStats.scoreAfter,
+                ), [a.humanizeStats])}
               />
             </Suspense>
           )}

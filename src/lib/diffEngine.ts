@@ -62,6 +62,78 @@ function vocabularyDiversity(text: string): number {
   return new Set(words).size / words.length
 }
 
+/** Formality indicators: contractions, colloquial markers, formal connectors. */
+const FORMAL_MARKERS = [
+  /\ben\s+effet\b/gi, /\bcependant\b/gi, /\bpar\s+conséquent\b/gi,
+  /\ben\s+outre\b/gi, /\bpar\s+ailleurs\b/gi, /\bnel\s+(?:pas|point)\b/gi,
+  /\bainsi\s+que\b/gi, /\bsous\s+réserve\s+de\b/gi, /\bconformément\b/gi,
+  /\bnotamment\b/gi, /\bs'agissant\s+de\b/gi, /\bau\s+terme\s+de\b/gi,
+]
+
+const INFORMAL_MARKERS = [
+  /\b(?:c'est|c'\s*est|j'ai|j'\s*ai|tu\s+as|on\s+est)\b/gi,
+  /\b(?:super|génial|cool|ouais|bon\b)\b/gi,
+  /\b(?:pas\s+mal|vraiment|du\s+coup)\b/gi,
+  /\b(?:quoi\s*$|!\s*$)/gm,
+]
+
+/** Compute a 0-1 tone/formality score (higher = more formal). */
+function computeToneScore(text: string): number {
+  let formal = 0
+  let informal = 0
+  for (const re of FORMAL_MARKERS) {
+    const m = text.match(re)
+    if (m) formal += m.length
+  }
+  for (const re of INFORMAL_MARKERS) {
+    const m = text.match(re)
+    if (m) informal += m.length
+  }
+  const sentences = text.split(/[.!?]+/).filter(Boolean).length || 1
+  const raw = 0.5 + (formal - informal) / (sentences * 2)
+  return Math.max(0, Math.min(1, raw))
+}
+
+/** Jaccard similarity on content-word sets (nouns/adjectives/verbs). */
+function computeIntentPreservation(original: string, humanized: string): number {
+  const contentRe = /\b[\wàâäéèêëîïôöùûüç]{4,}\b/gi
+  const origWords = new Set((original.match(contentRe) || []).map(w => w.toLowerCase()))
+  const humWords = new Set((humanized.match(contentRe) || []).map(w => w.toLowerCase()))
+  if (origWords.size === 0) return 1
+  let intersection = 0
+  for (const w of origWords) {
+    if (humWords.has(w)) intersection++
+  }
+  return intersection / origWords.size
+}
+
+/** Meaning preservation via compression ratio similarity + word overlap. */
+function computeMeaningPreservation(original: string, humanized: string): number {
+  const origWords = original.split(/\s+/).filter(Boolean)
+  const humWords = humanized.split(/\s+/).filter(Boolean)
+  if (origWords.length === 0) return 1
+
+  // Compression ratio stability: if lengths diverge too much, meaning may be lost
+  const lengthRatio = Math.min(origWords.length, humWords.length) / Math.max(origWords.length, humWords.length)
+
+  // Bigram overlap (captures word order / structure preservation)
+  const origBigrams = new Set<string>()
+  const humBigrams = new Set<string>()
+  for (let i = 0; i < origWords.length - 1; i++) {
+    origBigrams.add((origWords[i] + ' ' + origWords[i + 1]).toLowerCase())
+  }
+  for (let i = 0; i < humWords.length - 1; i++) {
+    humBigrams.add((humWords[i] + ' ' + humWords[i + 1]).toLowerCase())
+  }
+  let bigramOverlap = 0
+  for (const bg of origBigrams) {
+    if (humBigrams.has(bg)) bigramOverlap++
+  }
+  const bigramScore = origBigrams.size > 0 ? bigramOverlap / origBigrams.size : 1
+
+  return 0.4 * lengthRatio + 0.6 * bigramScore
+}
+
 /** Full before/after comparison. */
 export function compareBeforeAfter(original: string, humanized: string): BeforeAfterComparison {
   const diffs = computeDiff(original, humanized)
@@ -91,13 +163,18 @@ export function compareBeforeAfter(original: string, humanized: string): BeforeA
   const vocBefore = vocabularyDiversity(original)
   const vocAfter = vocabularyDiversity(humanized)
 
+  const toneBefore = computeToneScore(original)
+  const toneAfter = computeToneScore(humanized)
+  const intentPreservation = computeIntentPreservation(original, humanized)
+  const meaningPreservation = computeMeaningPreservation(original, humanized)
+
   const stylePreservation: StylePreservationMetrics = {
     vocabularyBefore: Math.round(vocBefore * 100),
     vocabularyAfter: Math.round(vocAfter * 100),
-    toneBefore: 50,
-    toneAfter: 50,
-    intentPreservation: 0.95,
-    meaningPreservation: 0.98,
+    toneBefore: Math.round(toneBefore * 100),
+    toneAfter: Math.round(toneAfter * 100),
+    intentPreservation: Math.round(intentPreservation * 100) / 100,
+    meaningPreservation: Math.round(meaningPreservation * 100) / 100,
   }
 
   return {

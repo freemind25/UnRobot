@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "Figure 5: Proportion of interrogator reasons (left) and mean accuracy of verdicts that cited specific reasons with 95% confidence intervals (right). Interrogators were much more likely to cite linguistic style, conversational flow, and socio-emotional factors such as personality, rather than factors more traditionally associated with intelligence, such as knowledge and reasoning. The most accurate verdicts focussed on witnesses’ directness in handling questions as well as instances where they lacked knowledge.\n\n3 Discussion\n\n3.1 Do Large Language Models Pass the Turing test?\n\nThe logic of the Turing test is one of indistinguishability. If interrogators are not able to reliably distinguish between a human and a machine, then the machine is said to have passed. By this logic, both GPT-4.5 and LLaMa-3.1-405B pass the Turing test when they are given prompts to adopt a humanlike persona.\n\nOne potential problem with this criterion is that it requires confirming a null result. AI systems could achieve the same 50% win rate as human witnesses if interrogators were simply randomly guessing. We addressed this concern by including ELIZA as a manipulation check. ELIZA’s win rate (23%) was significantly below chance, and below the human witnesses this model was compared to, suggesting that interrogators and the design were sufficiently sensitive to detect differences between humans and machines.\n\nMoreover, GPT-4.5-PERSONA achieved a win rate that was significantly above chance in both studies. This suggests that interrogators were not only unable to identify the real human witness, but were in fact more likely to believe this model was human than that other human participants were. This result, replicated across two populations, provides the first robust evidence that any system passes the original three-party Turing test.\n\nIn contrast, we found that the same systems did not robustly pass without the PERSONA prompt, in line with previous work showing the importance of prompting for Turing test performance (Jones and Bergen, 2024a). Both GPT-4.5-NO-PERSONA and LLAMA-NO-PERSONA’s win rates were indistinguishable from humans in the Prolific study, but not in the undergraduate study.\n\nWhat does it mean to say that LLMs pass the Turing test, but only when they are suitably prompted? To what extent is the system’s behaviour attributable to the model itself, rather than the humans who wrote the prompts? We judge this to be a distinction without a difference. ELIZA’s ability to pass (at an admittedly low rate) is also attributable to the people who programmed it. Moreover, LLMs could be fine-tuned to behave as they do when conditioned on the successful persona prompt. In fact, it is arguably the ease with which LLMs can be prompted to adapt their behaviour to different scenarios that makes them so flexible: and apparently so capable of passing as human.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1783616435,
+  "id": "202607100100247636d243d3fa41ff",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "202607100100247636d243d3fa41ff",
+  "usage": {
+    "completion_tokens": 601,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 4988,
+    "prompt_tokens_details": {
+      "cached_tokens": 5
+    },
+    "total_tokens": 5589
+  }
+}

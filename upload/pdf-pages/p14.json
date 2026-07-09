@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "make waiting for a message more engaging, we added a ’typing’ animation. This would be triggered automatically after 2 + U(0, 3)s regardless of whether the witness was human or AI, or how long witnesses actually took to start typing. The site was built using the Django python library (Django Software Foundation, 2025a) and used django-channels (Django Software Foundation, 2025b) to allow users to communicate with each other and with AI witnesses through websockets.  \n\nGames had a time limit of 5 minutes after which no more messages could be sent and the interrogator had to give a verdict. The interrogator could also give their verdict early using the button in the bottom left corner. The verdict interface included a binary selection about which witness was a human, a confidence slider from 100% confident in witness A to 0% confident (total guess) to 100% confident in witness B, and a free-text input for the interrogator’s reasoning (Figure 8).  \n\n\n### 4.3 Participants  \n\nWe conducted two studies on separate populations. The first study recruited from the UCSD Psychology undergraduate subject pool, and participants were compensated with course credit. We aimed to recruit at least 100 participants and up to 200 participants depending on availability. We recruited 138 participants before exclusions. 12 participants were excluded for indicating that they had participated in a similar experiment and 7 games were excluded because the interrogator did not exchange at least 2 messages with each witness. We retained 445 games from 126 participants with a mean age of 20.9 (σ = 1.57), 88 female, 32 male, 2 non-binary, 6 prefer not to say.  \n\nWe conducted the second study after analysing results from the first. Participants for the second study were recruited via Prolific (prolific.com). Participants were paid $13.75 for a study expected to last 50 minutes (an effective rate of $16.50 per hour). We recruited 169 participants with the goal of retaining 150 after exclusions. 11 participants were excluded for indicating that they had participated in a similar experiment and 24 games were excluded because the interrogator did not exchange at least 2 messages with each witness. We retained 576 games from 158 participants with a mean age of 39.1 (σ = 12.1), 82 female, 68 male, 2 non-binary, 6 prefer not to say. For more information about the distribution of demographic factors see Figure 10.  \n\n\n### 4.4 Procedure  \n\nAll research was approved by the UC San Diego IRB. Participants first read a set of instructions that informed them they would participate in 8 conversations where they would be randomly matched with either a human or an AI, in which the interrogator would attempt to uncover the identity of the witness. They provided consent for their anonymized data (including the conversation transcripts) to be used for analysis and shared publicly to facilitate future analysis.  \n\nIn each of 8 rounds, participants entered a lobby where they were matched up with other participants online. The matching algorithm was designed to ensure that each participant completed 4 games as the interrogator and 4 as the human witness, and that no two human participants were matched more than once. If no valid match was found after 5 minutes, participants were forwarded to the exit survey. 76% of participants (213) completed 4 interrogator games, 16% (44) completed 3 interrogator games, 6% (17) completed 2, and 2% (5) completed just one interrogator game.  \n\nOnce a pair of participants were matched, an AI witness was selected. AI Witnesses were divided into 4 categories: Control ( ELIZA, GPT-4o-NO-PERSONA), No-Persona (GPT-4.5-NO-PERSONA, LLAMA-NO-PERSONA), LLama-Persona (LLAMA-PERSONA), and GPT-4.5 Persona (GPT-4.5-PERSONA). Across the 4 rounds in which a participant served as the interrogator, they interacted with one model from each group. This means our expected number of observations from each participant was 1 for the two PERSONA witnesses, and 0.5 for other witnesses. This was by design, to ensure the best estimates for the models which we expected to perform best. Within these constraints, participants were randomly assigned to the interrogator and witness role and AI witnesses were sampled in a random order.  \n\nBecause participants interacted with both of the PERSONA witnesses, there was a risk that they would notice similarities between the behaviour of these witnesses. In our pre-registrations, we specified that we would test whether there was a positive effect of PERSONA trial order on accuracy (i.e. whether participants were on average more accurate on their second exposure to a PERSONA witness). In this case, we would exclude participants’ second games with a PERSONA model from analysis. In fact, there was no effect of PERSONA trial order (Undergraduate: z = 1.60, p = 0.109; Prolific:",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1783616692,
+  "id": "20260710010418e4a1f4ae715b412e",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "20260710010418e4a1f4ae715b412e",
+  "usage": {
+    "completion_tokens": 1088,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 4990,
+    "prompt_tokens_details": {
+      "cached_tokens": 27
+    },
+    "total_tokens": 6078
+  }
+}

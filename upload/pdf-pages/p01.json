@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "Large Language Models Pass the Turing Test\n\nCameron R. Jones\nDepartment of Cognitive Science\nUC San Diego\nSan Diego, CA 92119\ncameron@ucsd.edu\n\nBenjamin K. Bergen\nDepartment of Cognitive Science\nUC San Diego\nSan Diego, CA 92119\nbkbergen@ucsd.edu\n\nAbstract\nWe evaluated 4 systems (ELIZA, GPT-4o, LLaMa-3.1-405B, and GPT-4.5) in two randomised, controlled, and pre-registered Turing tests on independent populations. Participants had 5 minute conversations simultaneously with another human participant and one of these systems before judging which conversational partner they thought was human. When prompted to adopt a humanlike persona, GPT-4.5 was judged to be the human 73% of the time: significantly more often than interrogators selected the real human participant. LLaMa-3.1, with the same prompt, was judged to be the human 56% of the time—not significantly more or less often than the humans they were being compared to—while baseline models (ELIZA and GPT-4o) achieved win rates significantly below chance (23% and 21% respectively). The results constitute the first empirical evidence that any artificial system passes a standard three-party Turing test. The results have implications for debates about what kind of intelligence is exhibited by Large Language Models (LLMs), and the social and economic impacts these systems are likely to have.\n\n1 Introduction\n\n1.1 The Turing test\n75 years ago, Alan Turing (1950) proposed the imitation game as a method of determining whether machines could be said to be intelligent. In the game—now widely known as the Turing test—a human interrogator speaks simultaneously to two witnesses (one human and one machine) via a text-only interface. Both witnesses attempt to persuade the interrogator that they are the real human. If the interrogator cannot reliably identify the human, the machine is said to have passed: an indication of its ability to imitate humanlike intelligence.\n\nTuring’s article “has unquestionably generated more commentary and controversy than any other article in the field of artificial intelligence” (French, 2000, p. 116). Turing originally proposed the test as a very general measure of intelligence, in that the machine would have to be able to imitate human behaviour on “almost any one of the fields of human endeavour” (Turing, 1950, p. 436) that are available in natural language. However, others have argued that the test might be too easy—because human judges are fallible (Gunderson, 1964; Hayes and Ford, 1995)—or too hard in that the machine must deceive while humans need only be honest (French, 2000; Saygin et al., 2000).\n\nTuring’s test has taken on new value in recent years as a complement to the kinds of evaluations that are typically used to evaluate AI systems (Neufeld and Finnestad, 2020a,b). Contemporary AI benchmarks are mostly narrowly-scoped and static, leading to concerns that high performance on these tests reflects memorization or shortcut learning, rather than genuine reasoning abilities (Raji et al., 2021; Mitchell and Krakauer, 2023; Ivanova, 2025). The Turing test, by contrast, is inherently flexible, interactive, and adversarial, allowing diverse interrogators to probe open-ended capacities and drill down on perceived weaknesses.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1783616335,
+  "id": "20260710005838dd191515cff04662",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "20260710005838dd191515cff04662",
+  "usage": {
+    "completion_tokens": 731,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 4997,
+    "prompt_tokens_details": {
+      "cached_tokens": 4
+    },
+    "total_tokens": 5728
+  }
+}

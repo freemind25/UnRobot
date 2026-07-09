@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "and cultural aspects of intelligence: such as whether the witness used language in a humanlike way or had a compelling personality. This could indicate that more traditional notions of intelligence are no longer viewed as diagnostic of humanity. Notably, one of the reasons most predictive of accurate verdicts was that a witness was human because they lacked knowledge. In the time since the test’s invention, computers have come to excel at the logical and numerical tasks that typify traditional notions of intelligence (Neisser et al., 1996; Campbell et al., 2002; Newell and Simon, 1961). As a result, people may have come to see social intelligence as the aspect of humanity that is hardest for machines to imitate.  \n\nFinally, GPT-4.5 and LLaMa were only able to pass the test with the PERSONA prompt. To what extent does this suggest that the models are passing due to cheap tricks, like using grammar and vocabulary that interrogators would not associate with an AI system? Participants’ focus on linguistic style in their reasons provides partial support for this point. But it cannot be the whole story. In the three-person formulation of the test, every data point represents a direct comparison between a model and a human. To succeed, the machine must do more than appear plausibly human: it must appear more human than each real person it is compared to. Thus, while models might fail for superficial reasons, they cannot succeed on the basis of these tricks alone.  \n\nFundamentally, the Turing test is not a direct test of intelligence, but a test of humanlikeness. For Turing, intelligence may have appeared to be the biggest barrier for appearing humanlike, and hence to passing the Turing test. But as machines become more similar to us, other contrasts have fallen into sharper relief (Christian, 2011), to the point where intelligence alone is not sufficient to appear convincingly human.  \n\nUltimately, intelligence is complex and multifaceted. No single test of intelligence could be decisive (Block, 1981; Harnad, 1989), and to the extent that the Turing test does index intelligence, it ought to be considered among other kinds of evidence (Oppy and Dowe, 2021). Contemporary debates around whether or not LLMs are intelligent increasingly focus on the validity of the benchmarks typically used to evaluate them, and risks that these tests are too narrow and formulaic (Srivastava et al., 2022; Raji et al., 2021; Mitchell and Krakauer, 2023). The evidence provided by the Turing test is complementary to these metrics, being tied to interactive evaluation by human beings themselves, rather than a static, apriori conception of what human intelligence is.  \n\n\n### 3.4 Counterfeit People  \n\nIrrespective of whether passing the Turing test entails that LLMs have humanlike intelligence, the findings reported here have immediate social and economic relevance. Contemporary, openly-accessible LLMs can substitute for a real person in a short conversation, without an interlocutor being able to tell the difference. This suggests that these systems could supplement or substitute undetectably for aspects of economic roles that require short conversations with others (Eloundou et al., 2023; Soni, 2023). More broadly, these systems could become indiscriminable substitutes for other social interactions, from conversations with strangers online to those with friends, colleagues, and even romantic companions (Burtell and Woodside, 2023; Chaturvedi et al., 2023; Wang and Topalli, 2024).  \n\nSuch “counterfeit people” (Dennett, 2023)—systems that can robustly imitate humans—might have widespread secondary consequences (Lehman, 2023; Kirk et al., 2025). People might come to spend more and more time with these simulacra of human social interaction, in the same way that social media has become a substitute for the interactions that it simulates (Turkle, 2011). Such interactions will provide whichever entities that control these counterfeit people with power to influence the opinions and behaviour of human users (El-Sayed et al., 2024; Carroll et al., 2023). Finally, just as counterfeit money debases real currency, these simulated interactions might come to undermine the value of real human interaction (Dennett, 2023).  \n\nSome of the worst harms from LLMs might occur where people are unaware that they are interacting with an AI rather than a human. What can our results say about practical strategies to detect this kind of deception? Our demographic analyses suggest that discriminative accuracy is relatively homogeneous among the population—including among people who conduct research with LLMs or interact with chatbots every day (Figure 3). Nevertheless, some strategies (such as attempting to jailbreak models) were more effective than others, and future work could explore whether these",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1783616563,
+  "id": "20260710010220ec718ba2e55a4115",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "20260710010220ec718ba2e55a4115",
+  "usage": {
+    "completion_tokens": 1010,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 4990,
+    "prompt_tokens_details": {
+      "cached_tokens": 5
+    },
+    "total_tokens": 6000
+  }
+}

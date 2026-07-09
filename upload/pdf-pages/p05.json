@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "Figure 2: Left: Win rates for each AI witness: the proportion of the time that the interrogator judged the AI system to be human rather than the actual human witness. Error bars represent 95% bootstrap confidence intervals. Asterisks next to each bar indicate whether the win rate was significantly different from chance (50%). Right: Confidence in verdicts where the interrogator selected the actual human or the AI model for each witness type. Each point represents a single game. Points further toward the left and right indicate higher confidence that the AI is the AI versus the human respectively. Error bars indicate 95% bootstrap confidence intervals around the mean.\n\nthis as a requirement for passing the Turing test, it provides a much stronger test of model ability and a more robust way to test results statistically. GPT-4.5-PERSONA’s win rate was significantly above chance in both the Undergraduate (z = −3.86, p < 0.001) and Prolific (z = −5.87, p < 0.001) studies. While LLAMA-PERSONA’s win rate was significantly above chance in the Prolific study (z = −3.42, p < 0.001), it was not in the Undergraduate study (z = −0.193, p = 0.83).\n\nWe conducted the same set of analyses for the NO-PERSONA witnesses. While neither witness’s win rate was significantly below chance in the Prolific study (GPT-4.5: z = −1.37, p = 0.09, LLaMa: z = 0.48, p = 0.32), both were significantly below chance in the Undergraduate study (both p ≤ 0.001). PERSONA-prompted models performed better than NO-PERSONA witnesses overall (all p < 0.001).\n\nIn order to test the extent to which model performance could be attributable to the ELIZA effect, we tested whether each witness’s win rate was significantly greater than ELIZA’s. Both PERSONA witnesses performed significantly better than ELIZA in both studies (all p < 0.001). LLAMA-NO-PERSONA outperformed ELIZA in the Prolific study (z = 2.42, p = 0.016), but not the Undergraduate study (z = −1.02, p = 0.304). Neither GPT-4o-NO-PERSONA nor GPT-4.5-NO-PERSONA performed significantly better than ELIZA in either population (all p > 0.06).\n\nWe also conducted a series of exploratory analyses on the extent to which participants’ responses in the exit survey questions predicted their responses. Although there were some attributes which predicted accuracy in one study or the other, there were no consistent effects of any variable on participant accuracy across both studies, including including age, level of knowledge about LLMs, and frequency of interaction with chatbots (see Figure 3).",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1783616442,
+  "id": "2026071001002472b017715017479d",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "2026071001002472b017715017479d",
+  "usage": {
+    "completion_tokens": 636,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 4988,
+    "prompt_tokens_details": {
+      "cached_tokens": 4
+    },
+    "total_tokens": 5624
+  }
+}

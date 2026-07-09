@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "Figure 3: Interrogator accuracy against exit survey responses. Accuracy is the proportion of the time that interrogators correctly identified the human witness. In the Undergraduate study, participants’ self-report of their accuracy was positively correlated with their real accuracy, but this was not true in the Prolific study. In the Prolific group, there were significant effects of gender, the number of games an interrogator had completed, and the interrogator’s self-reported estimate of how intelligent AI is, but none of these effects were significant in the Undergraduate study. There were no significant effects of any of the remaining variables in either group.\n\nTable 1: Win rates by AI witness and study.\n\n| AI Witness       | Study          | Win Rate | Wins | Losses | Total |\n|------------------|----------------|----------|------|--------|-------|\n| GPT-4.5-PERSONA  | Prolific       | 75.5%    | 111  | 36     | 147   |\n|                  | Undergraduates | 69.2%    | 74   | 33     | 107   |\n| LLAMA-PERSONA    | Prolific       | 64.7%    | 90   | 49     | 139   |\n|                  | Undergraduates | 45.4%    | 49   | 59     | 108   |\n| LLAMA-NO-PERSONA | Prolific       | 47.1%    | 33   | 37     | 70    |\n|                  | Undergraduates | 26.4%    | 14   | 39     | 53    |\n| GPT-4.5-NO-PERSONA| Prolific       | 42.1%    | 32   | 44     | 76    |\n|                  | Undergraduates | 27.7%    | 18   | 47     | 65    |\n| ELIZA            | Prolific       | 27.4%    | 20   | 53     | 73    |\n|                  | Undergraduates | 18.3%    | 11   | 49     | 60    |\n| GPT-4o-NO-PERSONA| Prolific       | 25.4%    | 18   | 53     | 71    |\n|                  | Undergraduates | 16.7%    | 9    | 45     | 54    |",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1783616483,
+  "id": "20260710010109c63194de08e04fbe",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "20260710010109c63194de08e04fbe",
+  "usage": {
+    "completion_tokens": 540,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 4988,
+    "prompt_tokens_details": {
+      "cached_tokens": 4
+    },
+    "total_tokens": 5528
+  }
+}

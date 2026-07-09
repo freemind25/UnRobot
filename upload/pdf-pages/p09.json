@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "3.2 Beyond the Turing test  \n\nTuring’s seminal paper is famously vague with respect to exactly how a Turing test ought to be implemented, leaving in its wake a substantial body of scholarship dedicated to interpreting him (French, 2000; Saygin et al., 2000; Epstein et al., 2009; Loebner, 2009; Bayne and Williams, 2023; Gonçalves, 2023). Turing suggests a length of 5 minutes for the test, but provides no details on the population the participants should be drawn from—should they be laypeople or experts? How much should they know about one another in advance?—or on how the participants should be incentivised. At some points in the paper he suggests that both a man and a machine should in fact be attempting to masquerade as women—a possible mechanism to ensure that both witnesses are being deceptive, which would likely make the test harder for the interrogator (Saygin et al., 2000).  \n\nAs such, there are many possible variations of the test (Giunti, 2025; Temtsin et al., 2025; Kurzweil and Kapor, 2009; Harnad, 1989). In the present work, we implemented what is most widely regarded to be the standard or original Turing test: a three-party setup, with a 5 minute time limit, where a layperson and machine witness both compete to appear human to a lay interrogator (Turing, 1950; French, 2000; Oppy and Dowe, 2021; Saygin et al., 2000).  \n\nHaving established that contemporary systems pass this classical operationalization of the test, future work exploring alternative implementations could provide purchase on other theoretically and practically important questions. Longer tests might be more exacting, and provide a better estimate of how capable models would be at long-running social engineering operations. Future work could also vary the populations that participants are drawn from. Although our demographic analysis suggests that accuracy was not tied to participants’ knowledge or background, specifically recruiting experts in AI or psychology could reveal whether there exist any participants who can reliably distinguish people from AI. Offering incentives to participants could determine whether they would be more discriminative with higher stakes.  \n\nMoreover, different populations share different assumptions and experiences with their partners. The UCSD undergraduate participants may have been more accurate than Prolific participants because they could rely on cultural, social, and linguistic common ground: evaluating whether witnesses knew the latest slang or lunch spots on campus. In spite of these advantages, undergraduates were still fooled into selecting the persona-prompted GPT-4.5 model over their fellow students the majority of the time. Whether and to what degree common ground serves as a prophylaxis against AIs posing as humans remains to be determined.  \n\n\n3.3 What does the Turing test measure?  \n\nWhile much has been written about how a Turing test might be implemented, far more discussion has focused on whether a machine could ever pass the test, and what it might mean if one did (Oppy and Dowe, 2021; Epstein et al., 2009; Searle, 1980; Block, 1981; Gunderson, 1964; Hayes and Ford, 1995), with more than 800 separate claims and counter-arguments having been made (Horn, 2009). While we cannot do justice to this discussion, here we briefly consider ways in which our results connect to these debates.  \n\nThe most controversial question is the extent to which the Turing test measures intelligence. Turing (1950) suggested that if people could not distinguish between a human and a machine, then we would have no grounds to claim that the human is intelligent but the machine is not. The primary objection to this claim is that people might be poor judges of what constitutes intelligent behaviour because of their tendency to anthropomorphise simple systems (Gunderson, 1964; Hayes and Ford, 1995), often referred to as the ELIZA effect. Our results provide partial confirmation of this concern. The eponymous ELIZA was judged to be human 23% of the time—as often as the LLM GPT-4o-NO-PERSONA (21%). This could suggest that some interrogators were indeed gullible or inattentive. But a closer look at these conversations suggests that many participants selected ELIZA because it did not meet their expectations of an AI system (e.g. “they were sarcastic” or “I don’t think AI would be so rude”, see Figure 11 for more examples). These cases suggest that interrogators’ decisions incorporate complex assumptions about how humans and AI systems might be likely to behave in these contexts, beyond simply selecting the most intelligent-seeming agent.  \n\nParticipants’ strategies and reasons provide further empirical evidence for what the Turing test measures. Only 12% of participants quizzed witnesses on knowledge and reasoning questions of the kind Turing envisioned (e.g. about chess or mathematics). Far more focussed on the social, emotional,",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1783616538,
+  "id": "202607100101493d051e9d0d8e4e18",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "202607100101493d051e9d0d8e4e18",
+  "usage": {
+    "completion_tokens": 1049,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 4990,
+    "prompt_tokens_details": {
+      "cached_tokens": 9
+    },
+    "total_tokens": 6039
+  }
+}

@@ -30,7 +30,7 @@ describe("QAF-1-E : Explicabilité — règles générales sur 50 textes", () =>
     expect(sample.length).toBeGreaterThanOrEqual(SAMPLE_SIZE);
   });
 
-  let orphanedScores = 0;
+  const _orphanedScores = 0;
   let totalTexts = 0;
 
   for (const corpusText of sample) {

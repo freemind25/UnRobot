@@ -268,13 +268,16 @@ const Intelligence: React.FC = () => {
           {a.humanizeStats && a.humanizeStats.changeLog.length > 0 && (
             <Suspense fallback={<PanelFallback />}>
               <TransformationReplayView
-                replay={useMemo(() => buildTransformationReplay(
-                  originalTextRef.current,
-                  a.humanizeStats.humanizedText,
-                  a.humanizeStats.changeLog,
-                  a.humanizeStats.scoreBefore,
-                  a.humanizeStats.scoreAfter,
-                ), [a.humanizeStats])}
+                replay={(() => {
+                  const hs = a.humanizeStats!;
+                  return buildTransformationReplay(
+                    originalTextRef.current,
+                    hs.humanizedText,
+                    hs.changeLog,
+                    hs.scoreBefore,
+                    hs.scoreAfter,
+                  );
+                })()}
               />
             </Suspense>
           )}

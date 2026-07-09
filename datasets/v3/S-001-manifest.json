@@ -1,40 +1,30 @@
 {
   "corpusId": "S-001",
-  "name": "Corpus Académique",
-  "description": "Articles académiques français — archive.org + Wikipedia FR (HuggingFace)",
-  "version": "2.0.0",
+  "currentSize": 500,
+  "targetSize": 500,
   "language": [
     "fr",
     "en"
   ],
-  "targetSize": 500,
-  "currentSize": 462,
-  "checksum": "55e1f318349433ec4475e7f5ba25b8c7602a302c1841a5dad0c82896fda83364",
   "stats": {
-    "totalWords": 706361,
-    "avgWordCount": 1528.9199134199134,
-    "minWordCount": 27,
-    "maxWordCount": 2823,
-    "avgSentenceCount": 71.93506493506493,
-    "sourceDistribution": {
-      "human": 462
-    },
-    "domainDistribution": {
-      "academic": 462
-    },
+    "totalWords": 715239,
+    "avgWordCount": 1430.5,
     "languageDistribution": {
       "fr": 322,
-      "en": 140
+      "en": 178
+    },
+    "domainDistribution": {
+      "academic": 500
+    },
+    "sourceDistribution": {
+      "human": 500
     },
     "qualityDistribution": {
-      "estimated": 462
-    },
-    "collectedByDistribution": {
-      "archive.org-ingest": 122,
-      "huggingface-wikipedia": 200,
-      "huggingface-wikitext": 80,
-      "huggingface-ag_news": 60
+      "estimated": 462,
+      "synthetic": 38
     }
   },
-  "lastUpdated": "2026-07-09T07:41:20.106819+00:00"
+  "name": "Corpus Académique",
+  "description": "Articles académiques français — archive.org + Wikipedia FR (HuggingFace)",
+  "version": "2.0.0"
 }

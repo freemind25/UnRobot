@@ -1,37 +1,31 @@
 {
   "corpusId": "S-003",
-  "name": "Corpus Technique",
-  "description": "Documentation technique française — Wikipedia FR + Python docs FR",
-  "version": "2.0.0",
-  "language": [
-    "fr"
-  ],
+  "currentSize": 300,
   "targetSize": 300,
-  "currentSize": 165,
-  "checksum": "0957affdd733f6ecaff6fe4d0ed554531f35809a15e574701c9f6f0d501a5a35",
+  "language": [
+    "fr",
+    "en"
+  ],
   "stats": {
-    "totalWords": 490480,
-    "avgWordCount": 2972.6060606060605,
-    "minWordCount": 185,
-    "maxWordCount": 33527,
-    "avgSentenceCount": 162.03636363636363,
-    "sourceDistribution": {
-      "human": 165
+    "totalWords": 524351,
+    "avgWordCount": 1747.8,
+    "languageDistribution": {
+      "fr": 165,
+      "en": 135
     },
     "domainDistribution": {
-      "technical": 165
+      "technical": 300
     },
-    "languageDistribution": {
-      "fr": 165
+    "sourceDistribution": {
+      "human": 300
     },
     "qualityDistribution": {
       "estimated": 150,
-      "verified": 15
-    },
-    "collectedByDistribution": {
-      "huggingface-wikipedia-technical": 150,
-      "python-docs-fr-scraper": 15
+      "verified": 15,
+      "synthetic": 135
     }
   },
-  "lastUpdated": "2026-07-09T07:41:20.185143+00:00"
+  "name": "Corpus Technique",
+  "description": "Documentation technique française — Wikipedia FR + Python docs FR",
+  "version": "2.0.0"
 }

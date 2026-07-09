@@ -1,86 +1,30 @@
 {
   "corpusId": "S-002",
-  "name": "Corpus Journalistique",
-  "description": "Articles de presse français — archive.org + diverse_french_news (HuggingFace)",
-  "version": "2.0.0",
+  "currentSize": 500,
+  "targetSize": 500,
   "language": [
     "fr",
     "en"
   ],
-  "targetSize": 500,
-  "currentSize": 452,
-  "checksum": "fc1d1e1ed6130126a409013a54a9a5aa844212ea65fa2256e9d07ecd0a7c2d2f",
   "stats": {
-    "totalWords": 249230,
-    "avgWordCount": 551.3938053097345,
-    "minWordCount": 25,
-    "maxWordCount": 2802,
-    "avgSentenceCount": 30.721238938053098,
-    "sourceDistribution": {
-      "human": 452
-    },
-    "domainDistribution": {
-      "journalistic": 452
-    },
+    "totalWords": 262415,
+    "avgWordCount": 524.8,
     "languageDistribution": {
       "fr": 351,
-      "en": 101
+      "en": 149
+    },
+    "domainDistribution": {
+      "journalistic": 500
+    },
+    "sourceDistribution": {
+      "human": 500
     },
     "qualityDistribution": {
-      "estimated": 452
-    },
-    "collectedByDistribution": {
-      "archive.org-ingest": 51,
-      "huggingface-diverse-french-news(lemonde.fr)": 18,
-      "huggingface-diverse-french-news(liberation.fr)": 5,
-      "huggingface-diverse-french-news(francetvinfo.fr)": 32,
-      "huggingface-diverse-french-news(boursorama.com)": 8,
-      "huggingface-diverse-french-news(lci.fr)": 12,
-      "huggingface-diverse-french-news(lequipe.fr)": 4,
-      "huggingface-diverse-french-news(femmeactuelle.fr)": 8,
-      "huggingface-diverse-french-news(lalibre.be)": 15,
-      "huggingface-diverse-french-news(marianne.net)": 4,
-      "huggingface-diverse-french-news(franceinter.fr)": 8,
-      "huggingface-diverse-french-news(voici.fr)": 8,
-      "huggingface-diverse-french-news(lesechos.fr)": 2,
-      "huggingface-diverse-french-news(huffingtonpost.fr)": 4,
-      "huggingface-diverse-french-news(la-croix.com)": 23,
-      "huggingface-diverse-french-news(laprovence.com)": 4,
-      "huggingface-diverse-french-news(dhnet.be)": 22,
-      "huggingface-diverse-french-news(sciencesetavenir.fr)": 3,
-      "huggingface-diverse-french-news(lesoir.be)": 3,
-      "huggingface-diverse-french-news(elle.fr)": 2,
-      "huggingface-diverse-french-news(rtl.fr)": 10,
-      "huggingface-diverse-french-news(slate.fr)": 2,
-      "huggingface-diverse-french-news(capital.fr)": 5,
-      "huggingface-diverse-french-news(letemps.ch)": 5,
-      "huggingface-diverse-french-news(lepetitjournal.com)": 6,
-      "huggingface-diverse-french-news(courrierinternational.com)": 6,
-      "huggingface-diverse-french-news(linternaute.com)": 3,
-      "huggingface-diverse-french-news(clubic.com)": 10,
-      "huggingface-diverse-french-news(europe1.fr)": 7,
-      "huggingface-diverse-french-news(lexpress.fr)": 3,
-      "huggingface-diverse-french-news(futura-sciences.com)": 6,
-      "huggingface-diverse-french-news(lactualite.com)": 3,
-      "huggingface-diverse-french-news(nouvelobs.com)": 2,
-      "huggingface-diverse-french-news(latribune.fr)": 4,
-      "huggingface-diverse-french-news(rtbf.be)": 2,
-      "huggingface-diverse-french-news(lefigaro.fr)": 6,
-      "huggingface-diverse-french-news(lejdd.fr)": 3,
-      "huggingface-diverse-french-news(demotivateur.fr)": 6,
-      "huggingface-diverse-french-news(numerama.com)": 1,
-      "huggingface-diverse-french-news(journalmetro.com)": 3,
-      "huggingface-diverse-french-news(bfmtv.com)": 10,
-      "huggingface-diverse-french-news(caminteresse.fr)": 1,
-      "huggingface-diverse-french-news(parismatch.com)": 2,
-      "huggingface-diverse-french-news(science-et-vie.com)": 1,
-      "huggingface-diverse-french-news(politis.fr)": 1,
-      "huggingface-diverse-french-news(nationalgeographic.fr)": 2,
-      "huggingface-diverse-french-news(regards.fr)": 1,
-      "huggingface-diverse-french-news(melty.fr)": 3,
-      "huggingface-diverse-french-news(lematin.ch)": 1,
-      "huggingface-ag_news": 101
+      "estimated": 452,
+      "synthetic": 48
     }
   },
-  "lastUpdated": "2026-07-09T07:41:20.140131+00:00"
+  "name": "Corpus Journalistique",
+  "description": "Articles de presse français — archive.org + diverse_french_news (HuggingFace)",
+  "version": "2.0.0"
 }

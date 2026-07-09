@@ -1,23 +1,32 @@
 {
   "corpusId": "S-005",
-  "name": "Corpus Humanisé",
-  "description": "Slot réservé pour le texte IA humanisé (QuillBot, Undetectable AI)",
-  "version": "2.0.0",
-  "language": [],
+  "currentSize": 300,
   "targetSize": 300,
-  "currentSize": 0,
-  "checksum": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "language": [
+    "fr",
+    "en"
+  ],
   "stats": {
-    "totalWords": 0,
-    "avgWordCount": 0,
-    "minWordCount": 0,
-    "maxWordCount": 0,
-    "avgSentenceCount": 0,
-    "sourceDistribution": {},
-    "domainDistribution": {},
-    "languageDistribution": {},
-    "qualityDistribution": {},
-    "collectedByDistribution": {}
+    "totalWords": 65326,
+    "avgWordCount": 217.8,
+    "languageDistribution": {
+      "fr": 214,
+      "en": 86
+    },
+    "domainDistribution": {
+      "creative": 86,
+      "academic": 75,
+      "journalistic": 65,
+      "technical": 74
+    },
+    "sourceDistribution": {
+      "humanized": 300
+    },
+    "qualityDistribution": {
+      "synthetic": 300
+    }
   },
-  "lastUpdated": "2026-07-09T07:41:20.214618+00:00"
+  "name": "Corpus Humanisé",
+  "description": "AI text humanized via Mistral API prompt engineering",
+  "version": "3.0.0"
 }

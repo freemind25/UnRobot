@@ -151,6 +151,12 @@ def main():
                     })
                     total += 1
                     gen += 1
+                    if total % 10 == 0:
+                        # Incremental save
+                        tmp = OUT.with_suffix(".tmp")
+                        with open(tmp, "w", encoding="utf-8") as f:
+                            json.dump(entries, f, ensure_ascii=False)
+                        tmp.replace(OUT)
                     if gen % 5 == 0:
                         print(f"    +{gen}/{count} {wc}w (total:{len(entries)}/{target})")
                 else:
@@ -164,8 +170,18 @@ def main():
     # Trim to target
     entries = entries[:target]
 
-    # Save
+    # Final save
     tmp = OUT.with_suffix(".tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(entries, f, ensure_ascii=False)
+    tmp.replace(OUT)
+
+    # Reindex all IDs
+    for i, e in enumerate(entries):
+        parts = e["id"].rsplit("-", 1)
+        e["id"] = f"{'-'.join(parts[:-1])}-{i:04d}"
+
+    # Final save with reindexed IDs
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(entries, f, ensure_ascii=False)
     tmp.replace(OUT)

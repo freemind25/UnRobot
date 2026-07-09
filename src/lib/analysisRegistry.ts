@@ -32,6 +32,8 @@ import { styleModule } from "./modStyle";
 import { modStyleStability } from "./modStyleStability";
 import { modIdentityConfidence } from "./modIdentityConfidence";
 import { modStyleDrift } from "./modStyleDrift";
+import { questionAvoidanceModule } from "./modQuestionAvoidance";
+import { orthographicPerfectionModule } from "./modOrthographicPerfection";
 
 /**
  * Registre ordonné des modules d'analyse.
@@ -59,6 +61,8 @@ export const analysisModules: AnalysisModule[] = [
   modStyleStability,
   modIdentityConfidence,
   modStyleDrift,
+  questionAvoidanceModule,
+  orthographicPerfectionModule,
 ];
 
 /**

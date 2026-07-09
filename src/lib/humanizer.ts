@@ -3,7 +3,7 @@ import type { WriterProfile } from "./writerProfile";
 import { applyProfile } from "./writerProfile";
 
 export type HumanizeIntensity = "light" | "moderate" | "aggressive";
-export type HumanizeMode = "naturel" | "professionnel" | "academique" | "expert" | "personnel";
+export type HumanizeMode = "naturel" | "professionnel" | "academique" | "expert" | "personnel" | "persona";
 
 export interface ChangeLog {
   type: string;
@@ -832,6 +832,147 @@ const RULES: Rule[] = [
     regex: /\bembod(?:y|ies|ied|ying)\b/gi,
     to: ["represent", "show", "express", "demonstrate"],
     minIntensity: "light",
+  },
+
+  // ── MODULE PERSONA (Turing Test Insights — Jones & Bergen 2025) ────
+
+  // Persona: inject controlled informality and human personality traits.
+  // Based on the PERSONA prompt that achieved 73% human-judged rate.
+
+  // P1: Shorten overly long sentences by splitting at weak points (persona mode)
+  {
+    type: "persona-split",
+    reason: "Découpage d'une phrase longue en deux phrases courtes (persona #P1)",
+    regex: /([.!?])\s+([A-ZÀÂÉÈÊÏÔÙÛÜŒ][a-zàâéèêëîïôöùûüçÿæœ]{20,60},\s+)([A-ZÀÂÉÈÊÏÔÙÛÜŒ])/g,
+    to: (m, _p, mid, after) => `${mid.charAt(0).toUpperCase() + mid.slice(1)}${after}`,
+    minIntensity: "aggressive",
+    modes: ["persona"],
+  },
+
+  // P2: Add hedging markers (humans express uncertainty)
+  {
+    type: "persona-hedge",
+    reason: "Ajout d'un marqueur d'incertitude (persona #P2)",
+    regex: /\best\s+(certain|vrai|sûr|évident|clair)\s+que\s/gi,
+    to: ["je pense que ", "en gros, ", "j'ai l'impression que ", "à vue de nez, "],
+    minIntensity: "moderate",
+    modes: ["persona"],
+  },
+
+  // P3: Add dry humor / personality
+  {
+    type: "persona-humor",
+    reason: "Ajout d'un ton sec/personnel (persona #P3)",
+    regex: /\best (?:intéressant|important|notable) de (noter|souligner|constater)\b/gi,
+    to: ["le truc amusant c'est que ", "ce qui est pas mal, c'est que ", "bon, faut admettre que "],
+    minIntensity: "moderate",
+    modes: ["persona"],
+  },
+
+  // P4: Add casual opinion markers
+  {
+    type: "persona-opinion",
+    reason: "Ajout d'une marque d'opinion personnelle (persona #P4)",
+    regex: /\ben effet,\s*/gi,
+    to: ["en vrai, ", "franchement, ", "pour moi, "],
+    minIntensity: "light",
+    modes: ["persona"],
+  },
+
+  // P5: EN — Add hedging/informality
+  {
+    type: "persona-en-hedge",
+    reason: "Adding hedging marker (persona #P5-EN)",
+    regex: /\b(it is (?:clear|obvious|evident) that)\b/gi,
+    to: ["I think ", "from what I can tell, ", "I'd say "],
+    minIntensity: "moderate",
+    modes: ["persona"],
+  },
+
+  // P6: EN — Casual opinion insertion
+  {
+    type: "persona-en-opinion",
+    reason: "Adding casual opinion (persona #P6-EN)",
+    regex: /\b(Furthermore|Moreover|Additionally),\s*/gi,
+    to: ["Also, ", "Plus, ", "And tbh, "],
+    minIntensity: "light",
+    modes: ["persona"],
+  },
+
+  // P7: EN — Dry humor marker
+  {
+    type: "persona-en-humor",
+    reason: "Adding dry humor (persona #P7-EN)",
+    regex: /\bIt (?:is worth|should be) (?:noting|mentioned) that\b/gi,
+    to: ["Funny thing is, ", "The thing is, ", "Here's the thing — "],
+    minIntensity: "moderate",
+    modes: ["persona"],
+  },
+
+  // P8: FR — Contractions informelles (missing apostrophes, like the paper)
+  {
+    type: "persona-fr-contraction",
+    reason: "Contractions informelles (persona #P8-FR)",
+    regex: /\bje ne\s/gi,
+    to: "j'pas ",
+    minIntensity: "aggressive",
+    modes: ["persona"],
+  },
+  {
+    type: "persona-fr-contraction",
+    reason: "Contractions informelles (persona #P8b-FR)",
+    regex: /\btu ne\s/gi,
+    to: "tu ",
+    minIntensity: "aggressive",
+    modes: ["persona"],
+  },
+
+  // P9: FR — Add "enfin" / "bon" for casual tone
+  {
+    type: "persona-fr-casual",
+    reason: "Ajout d'un marqueur casual (persona #P9-FR)",
+    regex: /\bEn conclusion,\s*/gi,
+    to: ["Bon pour finir, ", "Enfin bref, ", "Bref, "],
+    minIntensity: "moderate",
+    modes: ["persona"],
+  },
+
+  // P10: FR — "il faut" → "faut"
+  {
+    type: "persona-fr-drop",
+    reason: "Suppression du pronom sujet (persona #P10-FR)",
+    regex: /\bil faut\b/gi,
+    to: "faut",
+    minIntensity: "light",
+    modes: ["persona"],
+  },
+
+  // P11: EN — "I do not" → "I don't" (ensure contractions exist)
+  {
+    type: "persona-en-contract",
+    reason: "Ensuring contractions are used (persona #P11-EN)",
+    regex: /\b(I|you|we|they) (do not|can not|are not|is not|have not|has not|would not|could not|should not|will not|did not)\b/gi,
+    to: (m, subj, phrase) => {
+      const contractions: Record<string, string> = {
+        "do not": "don't", "can not": "can't", "are not": "aren't",
+        "is not": "isn't", "have not": "haven't", "has not": "hasn't",
+        "would not": "wouldn't", "could not": "couldn't",
+        "should not": "shouldn't", "will not": "won't", "did not": "didn't",
+      };
+      return `${subj} ${contractions[phrase.toLowerCase()] || phrase}`;
+    },
+    minIntensity: "light",
+    modes: ["persona"],
+  },
+
+  // P12: Counter "knowledge breadth" — add "I'm not sure about this but..."
+  {
+    type: "persona-uncertainty",
+    reason: "Ajout d'incertitude pour simuler l'ignorance humaine (persona #P12)",
+    regex: /\bIl est (?:évident|certain|indéniable|incontestable) que\b/gi,
+    to: ["Je crois que ", "Si j'ai bien compris, ", "Enfin si j'me trompe pas, "],
+    minIntensity: "moderate",
+    modes: ["persona"],
   },
 
   // ── MODULE 5 : PHRASES GÉNÉRIQUES (AI_PHRASES) ─────────────────

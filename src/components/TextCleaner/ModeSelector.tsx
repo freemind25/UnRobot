@@ -18,6 +18,7 @@ const MODES: { value: HumanizeMode; label: string; hint: string }[] = [
   { value: "academique", label: "Académique", hint: "Registre soutenu et précis" },
   { value: "expert", label: "Expert", hint: "Direct, technique, sans hésitation" },
   { value: "personnel", label: "Personnel", hint: "Première personne, oralité" },
+  { value: "persona", label: "Persona", hint: "Style Turing — 73% de taux humain (Jones & Bergen 2025)" },
 ];
 
 export const ModeSelector: React.FC<ModeSelectorProps> = ({

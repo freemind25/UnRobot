@@ -223,4 +223,23 @@ export const METRIC_CONFIGS: Record<string, MetricConfig> = {
     label: "Confiance identitaire",
     weight: 0.0,
   },
+
+  // ── Métriques Turing Test Insights (Sprint T) ────────────────
+
+  questionAvoidance: {
+    id: "questionAvoidance",
+    label: "Évitement des questions",
+    weight: 0.04,
+    multiplier: 1200,
+    params: {
+      minSentences: 5,
+    },
+  },
+
+  orthographicPerfection: {
+    id: "orthographicPerfection",
+    label: "Perfection orthographique",
+    weight: 0.03,
+    multiplier: 1.0,
+  },
 } as const;

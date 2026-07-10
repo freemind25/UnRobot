@@ -13,8 +13,8 @@ import { splitSentences } from "../utils";
 describe("LIC: métriques", () => {
   const allMetrics = knowledge.allMetrics();
 
-  it("19 métriques sont enregistrées", () => {
-    expect(Object.keys(allMetrics)).toHaveLength(19);
+  it("21 métriques sont enregistrées", () => {
+    expect(Object.keys(allMetrics)).toHaveLength(21);
   });
 
   it("toutes les métriques composites ont un poids > 0", () => {
@@ -197,6 +197,7 @@ describe("modules: plages de score", () => {
     "transition", "entropy", "compressionRatio", "zipf", "passiveVoice",
     "perfection", "voice", "perplexity", "depth", "structure",
     "personalization", "paraphrase", "style",
+    "questionAvoidance", "orthographicPerfection",
   ];
 
   for (const id of moduleIds) {

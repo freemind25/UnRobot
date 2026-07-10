@@ -994,7 +994,7 @@ const RULES: Rule[] = [
   {
     type: "persona-fr-casual",
     reason: "Formulation plus fluide (persona #P14-FR)",
-    regex: /\bpermet (?:de|d'|aux?|la|les?|l')\s/gi,
+    regex: /\bpermet (?:de|d'|aux?|la|les?|l')/gi,
     to: ["ça permet de ", "du coup on peut ", "ça fait qu'on peut ", "avec ça on peut "],
     minIntensity: "light",
     modes: ["persona"],

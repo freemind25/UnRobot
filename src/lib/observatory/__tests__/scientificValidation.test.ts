@@ -34,11 +34,11 @@ describe("generateScientificValidationReport", () => {
     expect(typeof report.summary).toBe("object");
   });
 
-  it("3. corpusOverview has exactly 6 entries", () => {
-    expect(report.corpusOverview).toHaveLength(6);
+  it("3. corpusOverview has exactly 7 entries", () => {
+    expect(report.corpusOverview).toHaveLength(7);
 
     const ids = report.corpusOverview.map((c) => c.corpusId).sort();
-    expect(ids).toEqual(["S-001", "S-002", "S-003", "S-004", "S-005", "S-006"]);
+    expect(ids).toEqual(["S-001", "S-002", "S-003", "S-004", "S-005", "S-006", "S-007"]);
 
     // Each entry should have required fields
     for (const entry of report.corpusOverview) {
@@ -87,7 +87,7 @@ describe("generateScientificValidationReport", () => {
 
   it("6. moduleAverages has entries for each corpus", () => {
     const corpusIds = Object.keys(report.moduleAverages);
-    expect(corpusIds.sort()).toEqual(["S-001", "S-002", "S-003", "S-004", "S-005", "S-006"]);
+    expect(corpusIds.sort()).toEqual(["S-001", "S-002", "S-003", "S-004", "S-005", "S-006", "S-007"]);
 
     for (const corpusId of corpusIds) {
       const metrics = report.moduleAverages[corpusId];
@@ -103,7 +103,7 @@ describe("generateScientificValidationReport", () => {
 
   it("7. classificationDistribution has entries for each corpus", () => {
     const corpusIds = Object.keys(report.classificationDistribution);
-    expect(corpusIds.sort()).toEqual(["S-001", "S-002", "S-003", "S-004", "S-005", "S-006"]);
+    expect(corpusIds.sort()).toEqual(["S-001", "S-002", "S-003", "S-004", "S-005", "S-006", "S-007"]);
 
     for (const corpusId of corpusIds) {
       const dist = report.classificationDistribution[corpusId];

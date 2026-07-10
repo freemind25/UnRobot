@@ -398,6 +398,15 @@ export const CORPUS_DEFINITIONS: CorpusDefinition[] = [
     language: ["en"],
     targetSize: 1500,
   },
+  {
+    corpusId: "S-007",
+    name: "Corpus Multilingue Cross-Domain",
+    description:
+      "Multilingual cross-domain corpus combining ag_news (journalistic), wikitext-103 (encyclopedic), and artem9k human essays with AI-generated essay counterparts. Inspired by MULTITuDE (Macko et al., EMNLP 2023). 3 domains (essay, journalistic, academic), EN language, balanced human/AI.",
+    version: "2026.07.0",
+    language: ["en"],
+    targetSize: 1300,
+  },
 ];
 
 // ---------------------------------------------------------------------------

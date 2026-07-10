@@ -324,13 +324,13 @@ describe("computeManifest", () => {
 // ===========================================================================
 
 describe("CORPUS_DEFINITIONS", () => {
-  it("has exactly 6 definitions", () => {
-    expect(CORPUS_DEFINITIONS).toHaveLength(6);
+  it("has exactly 7 definitions", () => {
+    expect(CORPUS_DEFINITIONS).toHaveLength(7);
   });
 
-  it("covers S-001 through S-006", () => {
+  it("covers S-001 through S-007", () => {
     const ids = CORPUS_DEFINITIONS.map((d) => d.corpusId);
-    expect(ids).toEqual(["S-001", "S-002", "S-003", "S-004", "S-005", "S-006"]);
+    expect(ids).toEqual(["S-001", "S-002", "S-003", "S-004", "S-005", "S-006", "S-007"]);
   });
 
   it("S-001 targets 500 academic texts", () => {
@@ -376,14 +376,22 @@ describe("CORPUS_DEFINITIONS", () => {
     expect(s006.description).toContain("artem9k");
   });
 
+  it("S-007 targets 1300 cross-domain texts", () => {
+    const s007 = CORPUS_DEFINITIONS[6];
+    expect(s007.name).toBe("Corpus Multilingue Cross-Domain");
+    expect(s007.targetSize).toBe(1300);
+    expect(s007.language).toEqual(["en"]);
+    expect(s007.description).toContain("MULTITuDE");
+  });
+
   it("all definitions share the same version", () => {
     const versions = new Set(CORPUS_DEFINITIONS.map((d) => d.version));
     expect(versions.size).toBe(1);
   });
 
-  it("all definitions include both fr and en (except S-006 which is en-only)", () => {
+  it("all definitions include both fr and en (except S-006 and S-007 which are en-only)", () => {
     for (const def of CORPUS_DEFINITIONS) {
-      if (def.corpusId === "S-006") {
+      if (def.corpusId === "S-006" || def.corpusId === "S-007") {
         expect(def.language).toEqual(["en"]);
       } else {
         expect(def.language).toContain("fr");

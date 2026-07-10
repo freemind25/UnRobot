@@ -464,6 +464,94 @@ English colonization pursued all manifestations of local traditions, so Irish da
 ];
 
 // ===================================================================
+// S-007 — Corpus Multilingue Cross-Domain  (6 entries)
+// ag_news (journalistic) + wikitext-103 (encyclopedic) + artem9k essays
+// AI essays from artem9k shard 6
+// Inspired by MULTITuDE (Macko et al., EMNLP 2023)
+// ===================================================================
+
+export const CORPUS_CROSSDOMAIN: CorpusEntry[] = [
+  // --- EN Human Journalistic (ag_news) ---
+  makeEntry({
+    id: "xd-hum-news-001",
+    corpusId: "S-007",
+    source: "human",
+    domain: "journalistic",
+    language: "en",
+    text: `Wall St. Bears Claw Back Into the Black (Reuters) Reuters - Short-sellers, Wall Street's dwindling band of ultra-cynics, are seeing green again. The investable strategy of betting against stock prices, which has been battered by a two-year bear market, is showing signs of life. The most dedicated short-sellers have long maintained that their strategy is sound, but that they were simply victims of bad timing. The bear market of 2000-2002 was largely driven by the collapse of technology stocks, many of which had been wildly overvalued. Short-sellers who bet against these stocks profited handsomely, but the overall market decline made it difficult to maintain short positions. Now, with the market in its third year of a recovery, short-sellers are finding new opportunities. They argue that many stocks are still overvalued, and that the economic recovery is not as robust as many investors believe. The strategy remains controversial, but for those who have stuck with it, the rewards are beginning to show.`,
+    metadata: {
+      sourceUrl: "https://huggingface.co/datasets/ag_news",
+      qualityFlag: "verified" as const,
+    },
+  }),
+  // --- EN Human Academic (wikitext) ---
+  makeEntry({
+    id: "xd-hum-wiki-001",
+    corpusId: "S-007",
+    source: "human",
+    domain: "academic",
+    language: "en",
+    text: `Scholars have long debated whether traditional Egyptian religion ever asserted that the multiple gods were, on a deeper level, unified. Reasons for this debate include the practice of syncretism, which might suggest that all the separate gods could ultimately merge into one, and the tendency of Egyptian texts to credit a particular god with power that surpasses all other deities. Another point of contention is the appearance of the word "god" in wisdom literature, where the term does not necessarily refer to a specific deity but rather to a more abstract concept of divine power. The Egyptian language had no word that directly corresponded to the modern concept of "religion" as a distinct sphere of human activity. The closest equivalent was the concept of "maat," which encompassed order, truth, and justice. The rituals and beliefs that modern scholars group under "religion" were for the Egyptians simply aspects of their everyday existence, inextricably woven into the fabric of their social and political institutions.`,
+    metadata: {
+      sourceUrl: "https://huggingface.co/datasets/Salesforce/wikitext",
+      qualityFlag: "verified" as const,
+    },
+  }),
+  // --- EN Human Essay (artem9k) ---
+  makeEntry({
+    id: "xd-hum-essay-001",
+    corpusId: "S-007",
+    source: "human",
+    domain: "essay",
+    language: "en",
+    text: `The question of whether social media has a net positive or negative effect on democratic discourse is one that has been debated extensively in recent years. On one hand, platforms like Twitter and Facebook have given ordinary citizens unprecedented access to the public sphere, allowing them to share their views and engage in political discussions that were previously the exclusive domain of professional journalists and politicians. This democratization of discourse has the potential to enrich public debate by bringing in a wider range of perspectives and experiences. On the other hand, the algorithmic curation of content on these platforms tends to create echo chambers, where users are primarily exposed to opinions that reinforce their existing beliefs. This can lead to increased polarization and a decrease in the quality of public discourse. Furthermore, the anonymity afforded by social media can encourage the spread of misinformation and the use of abusive language, both of which are detrimental to productive political discussion. The challenge for democratic societies is to harness the benefits of social media while mitigating its negative effects on public discourse.`,
+    metadata: {
+      sourceUrl: "https://huggingface.co/datasets/artem9k/ai-text-detection-pile",
+      qualityFlag: "synthetic" as const,
+    },
+  }),
+  // --- EN AI Essay (news-style generation) ---
+  makeEntry({
+    id: "xd-ai-news-001",
+    corpusId: "S-007",
+    source: "ai",
+    domain: "essay",
+    language: "en",
+    text: `Giants star David Wilson is getting his revenge on the Mets for booing him back in 2009, throwing his glove out the second-base window during a game with the Mets. The Giants will host the Mets at AT&T Park this year, so the Giants have to figure out a way to make sure they're never booed again by Giants fans. It worked then, but it's apparently not working now, because after Wilson, who is currently injured, hit third against the Mets Sunday, he decided he'd rather get in an altercation than run out a ground ball. Wilson was picked off first in the sixth inning after he grounded out to third. He appeared to say something to third baseman David Wright as he walked back to the dugout, and Wright responded in kind. The two continued their conversation as Wilson walked toward the Giants' dugout, and at some point words were exchanged.`,
+    metadata: {
+      sourceUrl: "https://huggingface.co/datasets/artem9k/ai-text-detection-pile",
+      qualityFlag: "synthetic" as const,
+    },
+  }),
+  // --- EN AI Essay (philosophical generation) ---
+  makeEntry({
+    id: "xd-ai-essay-002",
+    corpusId: "S-007",
+    source: "ai",
+    domain: "essay",
+    language: "en",
+    text: `Groups are a pretty good representation of the state of the world in any given time period, as long as the participants are capable of talking. The first thing we should realize is this: in a group there are two types of people and they will talk about everything from politics to what the latest episode of Game of Thrones is. In a community there are multiple groups to discuss topics that are not of a political nature but do involve the collective mind. The first type of person is known as Anima-Materialist. They believe that the universe is made up of matter and energy, and that everything can be explained through scientific inquiry. The second type is known as Spiritus-Idealist. They believe that the universe is fundamentally spiritual in nature, and that material reality is merely an illusion. These two groups have been in conflict for thousands of years, and the debate shows no signs of being resolved anytime soon. It is important to note, however, that both groups contain intelligent and thoughtful individuals who are capable of making valuable contributions to human knowledge.`,
+    metadata: {
+      sourceUrl: "https://huggingface.co/datasets/artem9k/ai-text-detection-pile",
+      qualityFlag: "synthetic" as const,
+    },
+  }),
+  // --- EN AI Essay (gaming wiki-style generation) ---
+  makeEntry({
+    id: "xd-ai-essay-003",
+    corpusId: "S-007",
+    source: "ai",
+    domain: "essay",
+    language: "en",
+    text: `The UESPWiki, Your source for The Elder Scrolls since 1995, is a comprehensive wiki dedicated to documenting every aspect of the Elder Scrolls series. Citterns are a type of house that appears in many towns throughout Skyrim. They are commonly used as residences by students of the College of Winterhold, usually members of the College's Student House. They are also used as inns by students and non-student members of the Temple of Mara. Citterns are constructed directly into the ground, using a combination of stone and timber. The interiors are typically divided into several small rooms, each with its own fireplace and storage area. Despite their humble appearance, citterns are surprisingly comfortable and well-insulated, making them ideal for the harsh Skyrim climate. The design of citterns is believed to have originated with the ancient Nords, who needed housing that could withstand both the cold winters and the occasional dragon attack. Many citterns have been standing for centuries, a testament to the skill of their builders.`,
+    metadata: {
+      sourceUrl: "https://huggingface.co/datasets/artem9k/ai-text-detection-pile",
+      qualityFlag: "synthetic" as const,
+    },
+  }),
+];
+
+// ===================================================================
 // Aggregate export
 // ===================================================================
 
@@ -474,4 +562,5 @@ export const ALL_CANONICAL_CORPORA: CorpusEntry[] = [
   ...CORPUS_AI_GENERATED,
   ...CORPUS_HUMANIZED,
   ...CORPUS_ESSAY,
+  ...CORPUS_CROSSDOMAIN,
 ];

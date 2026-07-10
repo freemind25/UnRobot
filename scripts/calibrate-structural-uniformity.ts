@@ -101,9 +101,9 @@ function main() {
       const sig = extractSignals(e.text);
       if (!sig) continue;
       // S-001/S-002/S-003 = human; S-004/S-005 = AI/humanized;
-      // S-006 = mixed: use source field for classification
+      // S-006/S-007 = mixed: use source field for classification
       const isAI = e.corpusId?.startsWith('S-004') || e.corpusId?.startsWith('S-005')
-        || (e.corpusId?.startsWith('S-006') && e.source === 'ai');
+        || ((e.corpusId?.startsWith('S-006') || e.corpusId?.startsWith('S-007')) && e.source === 'ai');
       if (isAI) aiSigs.push(sig); else huSigs.push(sig);
     }
   }
@@ -144,7 +144,7 @@ function main() {
     for (const e of items) {
       if (!e.text || e.text.length < 150) continue;
       const isAI = e.corpusId?.startsWith('S-004') || e.corpusId?.startsWith('S-005')
-        || (e.corpusId?.startsWith('S-006') && e.source === 'ai');
+        || ((e.corpusId?.startsWith('S-006') || e.corpusId?.startsWith('S-007')) && e.source === 'ai');
       if (!isAI) continue;
       const sig = extractSignals(e.text);
       if (!sig) continue;

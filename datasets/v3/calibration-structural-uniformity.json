@@ -1,19 +1,19 @@
 {
-  "timestamp": "2026-07-10T16:00:08.016Z",
+  "timestamp": "2026-07-10T17:16:27.040Z",
   "corrected": true,
-  "aiCount": 2565,
-  "humanCount": 2599,
-  "aiMean": 42.30409356725146,
-  "humanMean": 25.411696806464025,
-  "cohensD": 0.8919767205346038,
+  "aiCount": 3065,
+  "humanCount": 3398,
+  "aiMean": 42.79836867862969,
+  "humanMean": 27.27310182460271,
+  "cohensD": 0.8226957525557034,
   "bestThreshold": 20,
-  "bestF1": 0.7895093062605752,
-  "bestPrecision": 0.6974588938714499,
-  "bestRecall": 0.909551656920078,
+  "bestF1": 0.7612183845526244,
+  "bestPrecision": 0.652599673583586,
+  "bestRecall": 0.9132137030995106,
   "rawSignals": {
-    "aiParaCV": 0.5884951128590719,
-    "huParaCV": 0.3152345516021323,
-    "aiSentCV": 0.45164454426682493,
-    "huSentCV": 0.5268959366955364
+    "aiParaCV": 0.5856754467294015,
+    "huParaCV": 0.33553985128392316,
+    "aiSentCV": 0.4613714533101269,
+    "huSentCV": 0.5169046130564136
   }
 }

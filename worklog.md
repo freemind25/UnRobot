@@ -1,49 +1,56 @@
 ---
 Task ID: 1
 Agent: main
-Task: Intégration OpenDataLoader — mode URL + arXiv/HAL support
+Task: Exécuter le pipeline corpus ODL sur de vrais PDFs
 
 Work Log:
-- Analysé l'état existant : fetch-pdf-opendataloader.py (835 lignes) déjà fonctionnel en mode local
-- Ajouté le mode --urls (mutuellement exclusif avec --input) pour télécharger des PDFs distants
-- Implémenté download_pdf() : téléchargement chunk par chunk, validation content-type, limite 50MB
-- Implémenté resolve_arxiv_pdf_url() : conversion arxiv.org/abs/ → arxiv.org/pdf/
-- Implémenté resolve_hal_pdf_url() : conversion hal.science/hal-XXXXX → hal.science/hal-XXXXX/file/
-- Implémenté process_urls() : pipeline complet URL → download → ODL extract → V3 CorpusEntry
-- Mis à jour merge-corpora.py pour inclure les sources opendataloader-url
-- Créé arxiv-urls-example.txt comme template
-- Syntaxe Python vérifiée, 41 tests Vitest passent
+- Vérifié Java 21 (+) et opendataloader-pdf (installé via pip)
+- Créé arxiv-pdfs-urls.txt avec 20 URLs de papers arXiv
+- Exécuté: fetch-pdf-opendataloader.py --corpus S-001 --urls ... --max 10 --language en
+- Résultat: 10/10 PDFs extraits avec succès, 0 erreurs
+- Total: 106,773 mots, avg AI structure signal: 0.5038
+- Fichiers produits: S-001-opendataloader-url.json + manifest + structure
+- Ajouté .gitignore pour exclure les PDFs téléchargés
 
 Stage Summary:
-- fetch-pdf-opendataloader.py : +200 lignes (mode URL + résolveurs arXiv/HAL)
-- merge-corpora.py : 2 lignes ajoutées (sources URL pour S-001 et S-003)
-- Nouveau fichier : arxiv-urls-example.txt
-- Commit : a208d89 "feat: OpenDataLoader URL mode + arXiv/HAL support + merge integration"
+- 10 entrées corpus académiques EN ajoutées via OpenDataLoader URL mode
+- Structural metadata collectée pour calibration future
+- Fichiers: datasets/v3/S-001-opendataloader-url.json (+manifest, +structure)
 
 ---
 Task ID: 2
 Agent: main
-Task: Tests unitaires modQuestionAvoidance et modOrthographicPerfection
+Task: Améliorer la couverture de tests pour les modules anciens
 
 Work Log:
-- Vérifié que le fichier src/lib/__tests__/turing-modules.test.ts existe (déjà créé session précédente)
-- Exécuté les 41 tests : tous passent (47ms)
-- Aucun changement nécessaire
+- Analyse exploratoire: 26 modules, 23 enregistrés, 3 PLI non-enregistrés
+- modStructuralRichness = SEUL module sans aucun test dédié (0 tests)
+- Créé src/lib/__tests__/modStructuralRichness.test.ts (18 tests)
+  - Guard clause, texte plat, texte riche, heading depth, listes, tableaux,
+    formules LaTeX, paragraph CV, données retournées, score bounds
+- Ajouté 5 tests edge-case pour modStyleStability (1 chunk, vide, 2 chunks variés, 2 chunks identiques, données CV)
+- Corrigé qaf1-unit-modules.test.ts: assertions 20→23 modules
+- Tous les tests passent (qaf1: 212/212, structuralRichness: 18/18)
 
 Stage Summary:
-- 41 tests existants et passants (QA: 9 tests, OP: 6 tests, composite: 5 tests, persona P13-P22: 21 tests)
-- Fichier : src/lib/__tests__/turing-modules.test.ts
+- 23 nouveaux tests créés (18 structuralRichness + 5 styleStability)
+- 2 assertions qaf1 corrigées pour refléter les 23 modules actuels
+- Fichiers: src/lib/__tests__/modStructuralRichness.test.ts, tests/unit/modules/qaf1-unit-modules.test.ts
 
 ---
 Task ID: 3
 Agent: main
-Task: Git push des commits en attente
+Task: Créer le module modStructuralUniformity
 
 Work Log:
-- Vérifié git status : 3 commits ahead of origin/main
-- Tentative de git push origin main : échec (token GitHub redacté/masqué dans l'environnement)
-- Le commit ODL URL mode est bien créé localement (a208d89)
+- Créé src/lib/modStructuralUniformity.ts
+- 5 signaux d'analyse: paragraph CV, heading gap CV, sentence length CV,
+  flat structure bonus, element diversity penalty
+- Observation-only (weight=0) en attente de calibration
+- Complémentaire à structuralRichness (absence vs régularité)
+- Pushé sur GitHub
 
 Stage Summary:
-- 3 commits locaux non poussés (token GitHub inaccessible dans cet environnement)
-- L'utilisateur doit lancer `git push origin main` manuellement depuis son terminal
+- Nouveau module: src/lib/modStructuralUniformity.ts
+- Pas encore enregistré dans analysisRegistry.ts (observation-only, pas nécessaire)
+- Prêt pour calibration sur le corpus ODL étendu

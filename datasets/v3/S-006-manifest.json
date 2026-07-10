@@ -1,0 +1,37 @@
+{
+  "corpusId": "S-006",
+  "currentSize": 1500,
+  "targetSize": 1500,
+  "language": [
+    "en"
+  ],
+  "stats": {
+    "totalWords": 1040550,
+    "avgWordCount": 693.7,
+    "languageDistribution": {
+      "en": 1500
+    },
+    "domainDistribution": {
+      "essay": 1500
+    },
+    "sourceDistribution": {
+      "human": 750,
+      "ai": 750
+    },
+    "qualityDistribution": {
+      "synthetic": 1500
+    },
+    "aiModelDistribution": {
+      "ai": 750
+    }
+  },
+  "name": "Corpus AI Text Detection Pile (artem9k)",
+  "description": "AI text detection dataset (HuggingFace artem9k/ai-text-detection-pile, MIT). Human essays + AI essays (GPT2, GPT3, ChatGPT, GPTJ).",
+  "version": "1.0.0",
+  "provenance": {
+    "sourceUrl": "https://huggingface.co/datasets/artem9k/ai-text-detection-pile",
+    "license": "MIT",
+    "ingestedAt": "2026-07-10T14:29:28.814033+00:00",
+    "ingestScript": "scripts/ingest-artem9k.py"
+  }
+}

@@ -1,13 +1,13 @@
 {
   "version": "v1",
-  "date": "2026-07-10T08:36:10.099Z",
+  "date": "2026-07-10T12:21:08.327Z",
   "results": [
     {
       "id": "human-01",
       "source": "human",
       "wordCount": 337,
-      "score": 35,
-      "humanizationScore": 65,
+      "score": 34,
+      "humanizationScore": 66,
       "classification": "human",
       "forensicsScore": 0,
       "patternCount": 5,
@@ -36,8 +36,8 @@
       "id": "gpt4-01",
       "source": "gpt4",
       "wordCount": 324,
-      "score": 57,
-      "humanizationScore": 43,
+      "score": 55,
+      "humanizationScore": 45,
       "classification": "human",
       "forensicsScore": 0,
       "patternCount": 3,
@@ -66,8 +66,8 @@
       "id": "claude-01",
       "source": "claude",
       "wordCount": 335,
-      "score": 38,
-      "humanizationScore": 62,
+      "score": 37,
+      "humanizationScore": 63,
       "classification": "human",
       "forensicsScore": 0,
       "patternCount": 4,
@@ -96,8 +96,8 @@
       "id": "gemini-01",
       "source": "gemini",
       "wordCount": 289,
-      "score": 40,
-      "humanizationScore": 60,
+      "score": 39,
+      "humanizationScore": 61,
       "classification": "human",
       "forensicsScore": 0,
       "patternCount": 2,
@@ -124,8 +124,8 @@
     }
   ],
   "summary": {
-    "humanAvgScore": 35,
-    "aiAvgScore": 45,
-    "separation": 10
+    "humanAvgScore": 34,
+    "aiAvgScore": 43.67,
+    "separation": 9.67
   }
 }

@@ -10,6 +10,7 @@ import {
   CORPUS_TECHNICAL,
   CORPUS_AI_GENERATED,
   CORPUS_HUMANIZED,
+  CORPUS_ESSAY,
   ALL_CANONICAL_CORPORA,
 } from "../canonicalCorpus";
 import {
@@ -45,8 +46,12 @@ describe("corpus entry counts", () => {
     expect(CORPUS_HUMANIZED).toHaveLength(4);
   });
 
-  it("total is 30 entries", () => {
-    expect(ALL_CANONICAL_CORPORA).toHaveLength(30);
+  it("S-006 (Essay) has 6 entries", () => {
+    expect(CORPUS_ESSAY).toHaveLength(6);
+  });
+
+  it("total is 36 entries", () => {
+    expect(ALL_CANONICAL_CORPORA).toHaveLength(36);
   });
 });
 

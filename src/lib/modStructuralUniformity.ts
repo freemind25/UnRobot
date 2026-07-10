@@ -10,14 +10,21 @@
  * - structuralRichness = ABSENCE d'éléments structurels (pas de listes, tableaux…)
  * - structuralUniformity = RÉGULARITÉ de la structure existante (CV bas, espacement régulier)
  *
- * Ce module est observation-only (weight=0) en attente de calibration sur le
- * corpus étendu avec métadonnées ODL.
+ * Calibré sur 3 665 entrées (1 815 IA + 1 849 humain) du corpus v3.
+ * Cohen's d = 1.817, F1 = 0.878 au seuil 20.
+ * Les seuils sont configurés dans METRIC_CONFIGS (metrics.ts).
  *
  * Sprint T+1 — Structural Analysis
  */
 
 import type { AnalysisModule, AnalysisContext, AnalysisModuleResult } from "./AnalysisModule";
 import { clampScore as clamp } from "./utils";
+import { METRIC_CONFIGS } from "./knowledge/metrics";
+
+// ── Seuils calibrés (source de vérité = METRIC_CONFIGS) ──
+const CFG = METRIC_CONFIGS.structuralUniformity;
+const THR = CFG?.thresholds ?? {};
+const PAR = CFG?.params ?? {};
 
 // ── Patterns ──
 
@@ -32,7 +39,7 @@ const PARAGRAPH_SPLIT_RE = /\n\s*\n/;
 export const structuralUniformityModule: AnalysisModule = {
   id: "structuralUniformity",
   label: "Uniformité structurelle",
-  weight: 0, // observation-only — activer après calibration
+  weight: 0.04, // calibré — Cohen's d=1.817, F1=0.878
 
   execute(text: string, ctx: AnalysisContext): AnalysisModuleResult {
     const { words } = ctx;
@@ -108,34 +115,41 @@ export const structuralUniformityModule: AnalysisModule = {
     const formulaCount = (text.match(LATEX_RE) || []).length;
 
     // ── 5. Compute AI signal ──
-    // Calibrated on 3,665 entries (1,815 AI + 1,849 human).
-    // Key finding: paraCV is INVERTED — AI text has HIGHER CV (0.595)
-    // than human text (0.071) because human corpus comes from digitized
-    // books/PDFs with very uniform paragraph lengths.
-    // sentCV direction is correct: AI (0.424) < Human (0.546).
+    // Seuils calibrés sur 3 665 entrées — voir METRIC_CONFIGS.structuralUniformity
     let aiPoints = 0;
 
-    // Paragraph CV (main signal — HIGH paraCV = AI)
+    // Paragraph CV (signal principal — CV ÉLEVÉ = IA)
     // AI mean=0.595, Human mean=0.071, Cohen's d=1.720
-    if (paraCV > 0 && paraCV > 0.5) aiPoints += 30;      // Very high CV = AI
-    else if (paraCV > 0.3) aiPoints += 15;               // Moderately high = somewhat AI
-    else if (paraCV > 0 && paraCV < 0.1) aiPoints -= 10;  // Very uniform = human (digitized text)
+    const paraCVHigh = (THR.paraCVHigh as number) ?? 0.5;
+    const paraCVMid = (THR.paraCVMid as number) ?? 0.3;
+    const paraCVLow = (THR.paraCVLow as number) ?? 0.1;
+    if (paraCV > 0 && paraCV > paraCVHigh) aiPoints += 30;
+    else if (paraCV > paraCVMid) aiPoints += 15;
+    else if (paraCV > 0 && paraCV < paraCVLow) aiPoints -= 10;
 
-    // Heading gap CV (keep original direction — uniform gaps = AI)
-    if (headingGapCV > 0 && headingGapCV < 0.2) aiPoints += 15;
-    else if (headingGapCV < 0.4) aiPoints += 8;
+    // Heading gap CV (gaps uniformes = IA)
+    const hGapLow = (THR.headingGapCVLow as number) ?? 0.2;
+    const hGapMid = (THR.headingGapCVMid as number) ?? 0.4;
+    if (headingGapCV > 0 && headingGapCV < hGapLow) aiPoints += 15;
+    else if (headingGapCV < hGapMid) aiPoints += 8;
 
-    // Sentence length CV (correct direction: LOW CV = AI)
+    // Sentence length CV (CV FAIBLE = IA)
     // AI mean=0.424, Human mean=0.546, Cohen's d=0.648
-    if (avgSentenceCV > 0 && avgSentenceCV < 0.3) aiPoints += 20;
-    else if (avgSentenceCV < 0.45) aiPoints += 10;
+    const sCVLow = (THR.sentCVLow as number) ?? 0.3;
+    const sCVMid = (THR.sentCVMid as number) ?? 0.45;
+    if (avgSentenceCV > 0 && avgSentenceCV < sCVLow) aiPoints += 20;
+    else if (avgSentenceCV < sCVMid) aiPoints += 10;
 
-    // Bonus: completely flat structure (no headings, no lists, no tables, no formulas)
+    // Bonus : structure plate (pas de titres, listes, tableaux, formules)
+    const flatMin = (PAR.flatStructureMinParas as number) ?? 4;
+    const flatBonus = (PAR.flatStructureBonus as number) ?? 15;
     const hasStructure = headingMatches.length > 0 || bulletCount > 0 ||
       numberedListCount > 0 || tableRows > 0 || formulaCount > 0;
-    if (!hasStructure && paraCount > 4) aiPoints += 15;
+    if (!hasStructure && paraCount > flatMin) aiPoints += flatBonus;
 
-    // Penalty: diverse structural elements reduce AI signal
+    // Pénalité : éléments structurels diversifiés réduisent le signal IA
+    const diversePenalty = (PAR.diverseElementPenalty as number) ?? 10;
+    const minTypes = (PAR.minElementTypesForPenalty as number) ?? 3;
     const elementTypes = [
       headingMatches.length > 0 ? 1 : 0,
       bulletCount > 0 ? 1 : 0,
@@ -143,7 +157,7 @@ export const structuralUniformityModule: AnalysisModule = {
       (tableRows - tableSepRows) > 2 ? 1 : 0,
       formulaCount > 0 ? 1 : 0,
     ].reduce((a, b) => a + b, 0);
-    if (elementTypes >= 3) aiPoints -= 10;
+    if (elementTypes >= minTypes) aiPoints -= diversePenalty;
 
     const score = clamp(aiPoints);
 

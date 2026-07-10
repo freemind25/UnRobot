@@ -1,0 +1,19 @@
+{
+  "timestamp": "2026-07-10T11:25:06.105Z",
+  "corrected": true,
+  "aiCount": 1815,
+  "humanCount": 1849,
+  "aiMean": 40.97961432506887,
+  "humanMean": 14.126554894537588,
+  "cohensD": 1.816907136185328,
+  "bestThreshold": 20,
+  "bestF1": 0.8776006484733855,
+  "bestPrecision": 0.8610816542948038,
+  "bestRecall": 0.8947658402203856,
+  "rawSignals": {
+    "aiParaCV": 0.5945657646949571,
+    "huParaCV": 0.07093520860981362,
+    "aiSentCV": 0.42444565222455893,
+    "huSentCV": 0.5456354357233841
+  }
+}

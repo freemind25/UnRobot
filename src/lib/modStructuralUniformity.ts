@@ -108,21 +108,27 @@ export const structuralUniformityModule: AnalysisModule = {
     const formulaCount = (text.match(LATEX_RE) || []).length;
 
     // ── 5. Compute AI signal ──
-    // Low CV = uniform = AI-like. High CV = varied = human-like.
+    // Calibrated on 3,665 entries (1,815 AI + 1,849 human).
+    // Key finding: paraCV is INVERTED — AI text has HIGHER CV (0.595)
+    // than human text (0.071) because human corpus comes from digitized
+    // books/PDFs with very uniform paragraph lengths.
+    // sentCV direction is correct: AI (0.424) < Human (0.546).
     let aiPoints = 0;
 
-    // Paragraph CV (main signal)
-    if (paraCV > 0 && paraCV < 0.25) aiPoints += 25;      // Very uniform
-    else if (paraCV < 0.4) aiPoints += 15;                 // Somewhat uniform
-    else if (paraCV > 0.8) aiPoints -= 10;                 // Very varied = human
+    // Paragraph CV (main signal — HIGH paraCV = AI)
+    // AI mean=0.595, Human mean=0.071, Cohen's d=1.720
+    if (paraCV > 0 && paraCV > 0.5) aiPoints += 30;      // Very high CV = AI
+    else if (paraCV > 0.3) aiPoints += 15;               // Moderately high = somewhat AI
+    else if (paraCV > 0 && paraCV < 0.1) aiPoints -= 10;  // Very uniform = human (digitized text)
 
-    // Heading gap CV
+    // Heading gap CV (keep original direction — uniform gaps = AI)
     if (headingGapCV > 0 && headingGapCV < 0.2) aiPoints += 15;
     else if (headingGapCV < 0.4) aiPoints += 8;
 
-    // Sentence length CV within paragraphs
-    if (avgSentenceCV > 0 && avgSentenceCV < 0.2) aiPoints += 20;
-    else if (avgSentenceCV < 0.35) aiPoints += 10;
+    // Sentence length CV (correct direction: LOW CV = AI)
+    // AI mean=0.424, Human mean=0.546, Cohen's d=0.648
+    if (avgSentenceCV > 0 && avgSentenceCV < 0.3) aiPoints += 20;
+    else if (avgSentenceCV < 0.45) aiPoints += 10;
 
     // Bonus: completely flat structure (no headings, no lists, no tables, no formulas)
     const hasStructure = headingMatches.length > 0 || bulletCount > 0 ||

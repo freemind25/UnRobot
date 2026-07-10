@@ -243,4 +243,12 @@ export const METRIC_CONFIGS: Record<string, MetricConfig> = {
     weight: 0.03,
     multiplier: 1.0,
   },
+
+  // ── Observation-only (weight=0) — prêt pour activation après calibration ──
+  structuralRichness: {
+    id: "structuralRichness",
+    label: "Richesse structurelle",
+    weight: 0, // observation-only ; activer à 0.02 en réduisant style de 0.03→0.01
+    multiplier: 1.0,
+  },
 } as const;

@@ -62,6 +62,7 @@ export interface AIAnalysisResult {
   questionAvoidanceScore: number;
   orthographicPerfectionScore: number;
   structuralRichnessScore: number;
+  structuralUniformityScore: number;
   humanizationScore: number;
   sucksScore: number;
   patternCount: number;
@@ -136,6 +137,7 @@ const WHAT_IT_INDICATES: Record<string, string> = {
   questionAvoidance: "l'absence totale de questions, un comportement typique des systèmes IA qui ne posent jamais de questions à leur interlocuteur",
   orthographicPerfection: "une perfection orthographique absolue, sans aucune imperfection ni marqueur informel, caractéristique des textes générés par IA",
   structuralRichness: "l'uniformité structurelle du document — absence de listes, tableaux, formules et hiérarchie de titres, typique des textes IA qui sont composés presque exclusivement de paragraphes",
+  structuralUniformity: "une régularité anormale de la structure : paragraphes de longueur similaire, espacement régulier des titres, et phrases de longueur uniforme, signatures typiques de la génération IA",
 };
 
 function buildExplanation(metricId: string, score: number, threshold: number): string {
@@ -236,6 +238,7 @@ export function analyzeText(text: string): AIAnalysisResult {
       questionAvoidanceScore: 0,
       orthographicPerfectionScore: 0,
       structuralRichnessScore: 0,
+      structuralUniformityScore: 0,
       styleStabilityScore: 0,
       identityConfidenceScore: -1,
       styleDriftScore: -1,
@@ -351,6 +354,11 @@ export function analyzeText(text: string): AIAnalysisResult {
   const structuralRichnessScore = srResult?.score ?? 0;
   details.push(...evaluateDetails("structuralRichness", structuralRichnessScore, srResult?.data));
 
+  // ── Observation-only : Structural Uniformity (weight=0) ─────────────
+  const suResult = runModule("structuralUniformity", text, ctx);
+  const structuralUniformityScore = suResult?.score ?? 0;
+  details.push(...evaluateDetails("structuralUniformity", structuralUniformityScore, suResult?.data));
+
   // ── Modules d'observation (poids 0) ──────────────────────────────
   const stabilityResult = runModule("styleStability", text, ctx);
   const styleStabilityScore = stabilityResult?.score ?? 0;
@@ -415,6 +423,7 @@ export function analyzeText(text: string): AIAnalysisResult {
     questionAvoidance: questionAvoidanceScore,
     orthographicPerfection: orthographicPerfectionScore,
     structuralRichness: structuralRichnessScore,
+    structuralUniformity: structuralUniformityScore,
     sucks: sucksScore,
   };
 
@@ -450,6 +459,7 @@ export function analyzeText(text: string): AIAnalysisResult {
     questionAvoidanceScore,
     orthographicPerfectionScore,
     structuralRichnessScore,
+    structuralUniformityScore,
     paragraphBalanceScore,
     entropyScore,
     compressionRatioScore,

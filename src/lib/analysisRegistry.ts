@@ -35,6 +35,7 @@ import { modStyleDrift } from "./modStyleDrift";
 import { questionAvoidanceModule } from "./modQuestionAvoidance";
 import { orthographicPerfectionModule } from "./modOrthographicPerfection";
 import { structuralRichnessModule } from "./modStructuralRichness";
+import { structuralUniformityModule } from "./modStructuralUniformity";
 
 /**
  * Registre ordonné des modules d'analyse.
@@ -65,6 +66,7 @@ export const analysisModules: AnalysisModule[] = [
   questionAvoidanceModule,
   orthographicPerfectionModule,
   structuralRichnessModule,  // observation-only (weight=0)
+  structuralUniformityModule, // observation-only (weight=0)
 ];
 
 /**

@@ -251,4 +251,10 @@ export const METRIC_CONFIGS: Record<string, MetricConfig> = {
     weight: 0, // observation-only ; activer à 0.02 en réduisant style de 0.03→0.01
     multiplier: 1.0,
   },
+
+  structuralUniformity: {
+    id: "structuralUniformity",
+    label: "Uniformité structurelle",
+    weight: 0, // observation-only — activer après calibration sur corpus étendu ODL
+  },
 } as const;

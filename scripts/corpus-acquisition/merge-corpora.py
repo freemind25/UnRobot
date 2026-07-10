@@ -191,7 +191,8 @@ def main():
     s001 = []
     s001.extend(load_json(DATASETS_DIR / "S-001.json"))       # archive.org (122)
     s001.extend(load_json(DATASETS_DIR / "S-001-hf.json"))    # HuggingFace Wikipedia (200)
-    s001.extend(load_json(DATASETS_DIR / "S-001-opendataloader.json"))  # PDF via OpenDataLoader
+    s001.extend(load_json(DATASETS_DIR / "S-001-opendataloader.json"))  # PDF via OpenDataLoader (local)
+    s001.extend(load_json(DATASETS_DIR / "S-001-opendataloader-url.json"))  # PDF via OpenDataLoader (URL)
     s001 = deduplicate(s001)
     s001 = reindex(s001, "S-001", "acad-fr")
     s001.sort(key=lambda x: x["id"])
@@ -224,7 +225,8 @@ def main():
     s003 = []
     s003.extend(load_json(DATASETS_DIR / "S-003-hf.json"))       # HuggingFace Wikipedia (150)
     s003.extend(load_json(DATASETS_DIR / "S-003-techdocs.json"))  # Python docs (15)
-    s003.extend(load_json(DATASETS_DIR / "S-003-opendataloader.json"))  # PDF via OpenDataLoader
+    s003.extend(load_json(DATASETS_DIR / "S-003-opendataloader.json"))  # PDF via OpenDataLoader (local)
+    s003.extend(load_json(DATASETS_DIR / "S-003-opendataloader-url.json"))  # PDF via OpenDataLoader (URL)
     s003 = deduplicate(s003)
     s003 = reindex(s003, "S-003", "tech-fr")
     s003.sort(key=lambda x: x["id"])

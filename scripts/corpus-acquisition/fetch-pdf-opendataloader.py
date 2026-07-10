@@ -45,6 +45,8 @@ import subprocess
 import time
 import glob
 import shutil
+import urllib.request
+import urllib.parse
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
@@ -412,6 +414,224 @@ def compute_structure_metadata(elements: list[dict], pdf_name: str) -> dict:
     }
 
 
+def download_pdf(url: str, output_path: Path, timeout: int = 60) -> bool:
+    """Download a PDF from a URL to output_path. Returns True on success."""
+    try:
+        req = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": "UnRobot-CorpusBot/1.0 (research corpus acquisition)",
+                "Accept": "application/pdf,*/*",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            if resp.status != 200:
+                print(f"HTTP {resp.status}")
+                return False
+            content_type = resp.headers.get("Content-Type", "")
+            if "pdf" not in content_type and "octet-stream" not in content_type:
+                print(f"non-PDF content-type: {content_type}")
+                return False
+            total = 0
+            chunk_size = 8192
+            with open(output_path, "wb") as f:
+                while True:
+                    chunk = resp.read(chunk_size)
+                    if not chunk:
+                        break
+                    f.write(chunk)
+                    total += len(chunk)
+                    # Max 50 MB per PDF
+                    if total > 50 * 1024 * 1024:
+                        print(f"too large ({total // 1024 // 1024}MB > 50MB)")
+                        output_path.unlink(missing_ok=True)
+                        return False
+        return True
+    except urllib.error.HTTPError as e:
+        print(f"HTTP {e.code}")
+        return False
+    except Exception as e:
+        print(f"download error: {e}")
+        return False
+
+
+def resolve_arxiv_pdf_url(url: str) -> str:
+    """Convert an arXiv abstract URL to its PDF URL."""
+    # https://arxiv.org/abs/2301.07041 → https://arxiv.org/pdf/2301.07041
+    m = re.match(r'https?://arxiv\.org/abs/(\d+\.\d+)', url)
+    if m:
+        return f"https://arxiv.org/pdf/{m.group(1)}"
+    # Already a PDF URL
+    if "arxiv.org/pdf/" in url:
+        return url
+    return url
+
+
+def resolve_hal_pdf_url(url: str) -> str:
+    """Convert a HAL document URL to its PDF download URL."""
+    # https://hal.science/hal-01234567 → try to find the PDF link
+    m = re.match(r'https?://hal\.science/(hal-\d+)', url)
+    if m:
+        doc_id = m.group(1)
+        return f"https://hal.science/{doc_id}/file/{doc_id}.pdf"
+    return url
+
+
+def process_urls(url_file: Path, corpus_id: str, domain: str,
+                 max_entries: int = 50, min_words: int = 100,
+                 force_language: Optional[str] = None) -> tuple[list[dict], list[dict]]:
+    """
+    Download PDFs from URLs listed in a file and process them with OpenDataLoader.
+
+    URL file format: one URL per line, empty lines and # comments ignored.
+    Supports arXiv and HAL URLs (auto-resolved to PDF links).
+
+    Returns:
+      - entries: list of V3 CorpusEntry dicts
+      - structure_data: list of structural metadata dicts
+    """
+    if not url_file.exists():
+        print(f"  [ERROR] URL file not found: {url_file}")
+        return [], []
+
+    with open(url_file, "r") as f:
+        urls = [
+            line.strip() for line in f
+            if line.strip() and not line.strip().startswith("#")
+        ]
+
+    if not urls:
+        print(f"  [WARN] No URLs found in {url_file}")
+        return [], []
+
+    print(f"  Loaded {len(urls)} URLs from {url_file.name}")
+
+    # Download directory
+    dl_dir = url_file.parent / ".pdf-downloads"
+    dl_dir.mkdir(parents=True, exist_ok=True)
+
+    entries = []
+    structure_data = []
+    seen_hashes = set()
+    counter = 0
+    download_errors = 0
+    extraction_errors = 0
+
+    for raw_url in urls:
+        if counter >= max_entries:
+            break
+
+        # Resolve URL
+        url = raw_url
+        if "arxiv.org" in url:
+            url = resolve_arxiv_pdf_url(url)
+        elif "hal.science" in url:
+            url = resolve_hal_pdf_url(url)
+
+        # Sanitize filename from URL
+        parsed = urllib.parse.urlparse(url)
+        safe_name = re.sub(r'[^\w\-.]', '_', parsed.path.split("/")[-1]) or "document"
+        if not safe_name.endswith(".pdf"):
+            safe_name += ".pdf"
+        pdf_path = dl_dir / safe_name
+
+        print(f"  [{counter + 1}/{min(len(urls), max_entries)}] {raw_url[:60]}...", end=" ", flush=True)
+
+        # Download if not cached
+        if not pdf_path.exists():
+            ok = download_pdf(url, pdf_path)
+            if not ok:
+                print("DOWNLOAD FAILED")
+                download_errors += 1
+                continue
+        else:
+            print("(cached) ", end="", flush=True)
+
+        # Extract with OpenDataLoader
+        tmp_dir = dl_dir / f".odl-{safe_name}"
+        json_data, markdown_text = extract_with_odl(pdf_path, tmp_dir)
+
+        if not json_data and not markdown_text:
+            print("EXTRACT FAILED")
+            extraction_errors += 1
+            continue
+
+        # Flatten JSON elements
+        elements = []
+        if json_data:
+            if isinstance(json_data, dict):
+                if "kids" in json_data:
+                    elements = json_data["kids"]
+                elif "pages" in json_data:
+                    for page in json_data["pages"]:
+                        elements.extend(page.get("elements", page.get("kids", [])))
+                elif "elements" in json_data:
+                    elements = json_data["elements"]
+            elif isinstance(json_data, list):
+                elements = json_data
+
+        # Get text
+        if markdown_text and len(markdown_text.strip()) > 100:
+            text = clean_text(markdown_text)
+        elif elements:
+            text = elements_to_markdown(elements)
+            text = clean_text(text)
+        else:
+            print("NO USABLE TEXT")
+            extraction_errors += 1
+            continue
+
+        word_count = count_words(text)
+        if word_count < min_words:
+            print(f"SKIP ({word_count}w < {min_words}w)")
+            continue
+
+        # Dedup
+        content_hash = hashlib.md5(text[:200].encode()).hexdigest()
+        if content_hash in seen_hashes:
+            print("SKIP (duplicate)")
+            continue
+        seen_hashes.add(content_hash)
+
+        language = force_language or detect_language(text)
+        prefix_map = {"S-001": "acad", "S-003": "tech"}
+        prefix = prefix_map.get(corpus_id, "doc")
+        entry_id = f"{prefix}-{language}-odl-url-{counter:04d}"
+
+        entry = make_entry(
+            entry_id=entry_id,
+            corpus_id=corpus_id,
+            text=text,
+            source_url=raw_url,
+            domain=domain,
+            language=language,
+            quality_flag="verified",
+            collected_by="opendataloader-pdf-url",
+        )
+        entry["metadata"]["extractionTool"] = "opendataloader-pdf"
+        entry["metadata"]["originalUrl"] = raw_url
+        entry["metadata"]["resolvedPdfUrl"] = url
+
+        entries.append(entry)
+
+        struct = compute_structure_metadata(elements, safe_name)
+        struct["entryId"] = entry_id
+        struct["sourceUrl"] = raw_url
+        struct["language"] = language
+        struct["wordCount"] = word_count
+        structure_data.append(struct)
+
+        print(f"OK ({word_count}w, {language})")
+        counter += 1
+
+    # Cleanup temp dirs
+    for d in dl_dir.glob(".odl-*"):
+        shutil.rmtree(d, ignore_errors=True)
+
+    print(f"\n  Processed {counter} entries ({download_errors} download errors, {extraction_errors} extraction errors)")
+    return entries, structure_data
+
+
 def detect_language(text: str) -> str:
     """
     Simple language detection based on character patterns.
@@ -668,19 +888,33 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
+  # Local PDF files:
   python fetch-pdf-opendataloader.py --corpus S-001 --input ./papers/ --max 50
   python fetch-pdf-opendataloader.py --corpus S-003 --input ./specs/ --max 30
   python fetch-pdf-opendataloader.py --corpus S-001 --input ./papers/ --max 100 --language en
+
+  # Remote PDFs from URL list (arXiv, HAL, or direct PDF links):
+  python fetch-pdf-opendataloader.py --corpus S-001 --urls ./arxiv-urls.txt --max 30
+  python fetch-pdf-opendataloader.py --corpus S-001 --urls ./hal-papers.txt --max 20 --language fr --merge
+
+  URL list file format: one URL per line, # comments and blank lines ignored.
+  Supported: arXiv abs URLs, HAL document URLs, direct PDF links.
         """
+    )
+    # ── Mutually exclusive input modes ──
+    input_group = parser.add_mutually_exclusive_group(required=True)
+    input_group.add_argument(
+        "--input", type=Path, default=None,
+        help="Directory containing PDF files (searched recursively)"
+    )
+    input_group.add_argument(
+        "--urls", type=Path, default=None,
+        help="Text file with one PDF URL per line (supports arXiv, HAL, direct links)"
     )
     parser.add_argument(
         "--corpus", choices=["S-001", "S-003"],
         required=True,
         help="Target corpus (S-001=academic, S-003=technical)"
-    )
-    parser.add_argument(
-        "--input", type=Path, required=True,
-        help="Directory containing PDF files (searched recursively)"
     )
     parser.add_argument(
         "--max", type=int, default=50,
@@ -715,18 +949,28 @@ Examples:
     }
 
     config = corpus_config[args.corpus]
+    is_url_mode = args.urls is not None
+    input_desc = f"URLs from {args.urls.name}" if is_url_mode else str(args.input)
+
     print(f"{'=' * 60}")
     print(f"OpenDataLoader PDF Corpus Acquisition")
     print(f"  Corpus: {args.corpus} ({config['domain']})")
-    print(f"  Input:  {args.input}")
+    print(f"  Mode:   {'URL download' if is_url_mode else 'Local files'}")
+    print(f"  Input:  {input_desc}")
     print(f"  Max:    {args.max} entries")
     print(f"{'=' * 60}\n")
 
     # ── Pre-flight checks ──
     print("[PRE-FLIGHT]")
-    if not args.input.exists():
-        print(f"  [ERROR] Input directory not found: {args.input}")
-        sys.exit(1)
+
+    if is_url_mode:
+        if not args.urls.exists():
+            print(f"  [ERROR] URL file not found: {args.urls}")
+            sys.exit(1)
+    else:
+        if not args.input.exists():
+            print(f"  [ERROR] Input directory not found: {args.input}")
+            sys.exit(1)
 
     if not check_java_version():
         sys.exit(1)
@@ -737,15 +981,26 @@ Examples:
     print()
 
     # ── Process PDFs ──
-    print(f"[EXTRACTION] Processing PDFs from {args.input}...")
-    entries, structure_data = process_pdfs(
-        input_dir=args.input,
-        corpus_id=args.corpus,
-        domain=config["domain"],
-        max_entries=args.max,
-        min_words=args.min_words,
-        force_language=args.language,
-    )
+    if is_url_mode:
+        print(f"[DOWNLOAD+EXTRACTION] Processing URLs from {args.urls.name}...")
+        entries, structure_data = process_urls(
+            url_file=args.urls,
+            corpus_id=args.corpus,
+            domain=config["domain"],
+            max_entries=args.max,
+            min_words=args.min_words,
+            force_language=args.language,
+        )
+    else:
+        print(f"[EXTRACTION] Processing PDFs from {args.input}...")
+        entries, structure_data = process_pdfs(
+            input_dir=args.input,
+            corpus_id=args.corpus,
+            domain=config["domain"],
+            max_entries=args.max,
+            min_words=args.min_words,
+            force_language=args.language,
+        )
 
     if not entries:
         print("\nNo entries extracted. Exiting.")
@@ -753,7 +1008,7 @@ Examples:
 
     # ── Save intermediate files ──
     DATASETS_DIR.mkdir(parents=True, exist_ok=True)
-    suffix = "opendataloader"
+    suffix = "opendataloader-url" if is_url_mode else "opendataloader"
 
     entries_path = DATASETS_DIR / f"{args.corpus}-{suffix}.json"
     with open(entries_path, "w", encoding="utf-8") as f:

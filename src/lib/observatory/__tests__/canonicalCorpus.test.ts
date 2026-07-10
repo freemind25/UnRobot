@@ -12,6 +12,7 @@ import {
   CORPUS_HUMANIZED,
   CORPUS_ESSAY,
   CORPUS_CROSSDOMAIN,
+  CORPUS_MULTITUDE,
   ALL_CANONICAL_CORPORA,
 } from "../canonicalCorpus";
 import {
@@ -55,8 +56,15 @@ describe("corpus entry counts", () => {
     expect(CORPUS_CROSSDOMAIN).toHaveLength(6);
   });
 
-  it("total is 42 entries", () => {
-    expect(ALL_CANONICAL_CORPORA).toHaveLength(42);
+  it("S-008 (MULTITuDE) has 6 entries", () => {
+    expect(CORPUS_MULTITUDE).toHaveLength(6);
+    expect(CORPUS_MULTITUDE.filter((e) => e.language === "fr")).toHaveLength(2);
+    expect(CORPUS_MULTITUDE.filter((e) => e.language === "en")).toHaveLength(2);
+    expect(CORPUS_MULTITUDE.filter((e) => e.language === "ar")).toHaveLength(2);
+  });
+
+  it("total is 48 entries", () => {
+    expect(ALL_CANONICAL_CORPORA).toHaveLength(48);
   });
 });
 

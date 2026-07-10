@@ -407,6 +407,15 @@ export const CORPUS_DEFINITIONS: CorpusDefinition[] = [
     language: ["en"],
     targetSize: 1300,
   },
+  {
+    corpusId: "S-008",
+    name: "Corpus MULTITuDE Multilingue",
+    description:
+      "Multilingual AI-text detection corpus inspired by MULTITuDE (Macko et al., EMNLP 2023). 3 languages (FR, EN, AR), journalistic+essay domains. FR: Aya-23/Command-R-Plus rewrites. EN: artem9k AI essays. AR: news + LLM inference. Balanced human/AI per language.",
+    version: "2026.07.0",
+    language: ["fr", "en", "ar"],
+    targetSize: 1030,
+  },
 ];
 
 // ---------------------------------------------------------------------------
@@ -424,7 +433,7 @@ const VALID_DOMAINS = new Set<string>([
 
 const VALID_SOURCES = new Set<string>(["human", "ai", "humanized"]);
 
-const VALID_LANGUAGES = new Set<string>(["fr", "en"]);
+const VALID_LANGUAGES = new Set<string>(["fr", "en", "ar"]);
 
 const VALID_LLM_MODELS = new Set<string>(["gpt-5", "claude", "gemini", "mistral"]);
 

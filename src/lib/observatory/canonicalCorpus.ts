@@ -16,8 +16,8 @@ import type { CorpusEntry } from "./corpusSchema";
 function makeEntry(
   overrides: Partial<CorpusEntry> & { id: string; text: string; corpusId: string },
 ): CorpusEntry {
-  const words = overrides.text.match(/\b\w+\b/g) || [];
-  const sentences = overrides.text.match(/[.!?]+(\s|$)/g) || [];
+  const words = overrides.text.match(/[\p{L}\p{N}]+/gu) || [];
+  const sentences = overrides.text.match(/[.!?؟。！？]+(\s|$)/gu) || [];
   return {
     source: overrides.source ?? "human",
     domain: overrides.domain ?? "creative",
@@ -552,6 +552,96 @@ export const CORPUS_CROSSDOMAIN: CorpusEntry[] = [
 ];
 
 // ===================================================================
+// S-008 — Corpus MULTITuDE Multilingue  (6 entries)
+// FR: kanwal-mehreen18 (Aya-23 / Command-R-Plus) + EN: artem9k + AR: LLM
+// Inspired by MULTITuDE (Macko et al., EMNLP 2023)
+// ===================================================================
+
+export const CORPUS_MULTITUDE: CorpusEntry[] = [
+  // --- FR Human Journalistic ---
+  makeEntry({
+    id: "mt-hum-fr-001",
+    corpusId: "S-008",
+    source: "human",
+    domain: "journalistic",
+    language: "fr",
+    text: `Le gouvernement français a annoncé mercredi un plan d'investissement de 2 milliards d'euros dans l'intelligence artificielle, visant à positionner le pays comme leader européen dans ce domaine. Le plan, présenté par la ministre de l'Innovation, prévoit la création de cinq nouveaux centres de recherche spécialisés en IA répartis sur l'ensemble du territoire. Ces centres travailleront en étroite collaboration avec les universités et les entreprises du secteur technologique. L'objectif est de former environ 5 000 spécialistes d'ici 2027 et de soutenir le développement de start-ups françaises dans l'IA. Les opposants estiment que ces investissements ne suffiront pas à rattraper le retard par rapport aux États-Unis et à la Chine.`,
+    metadata: {
+      sourceUrl: "https://huggingface.co/datasets/kanwal-mehreen18/Multilingual_Machine_Generated_Text_Detection",
+      qualityFlag: "verified" as const,
+    },
+  }),
+  // --- FR AI Journalistic (Aya-23 rewrite) ---
+  makeEntry({
+    id: "mt-ai-fr-001",
+    corpusId: "S-008",
+    source: "ai",
+    domain: "journalistic",
+    language: "fr",
+    text: `Un nouveau plan stratégique de deux milliards d'euros a été dévoilé par les autorités françaises afin de renforcer la position du pays dans le domaine de l'intelligence artificielle à l'échelle européenne . Cette initiative , pilotée par le ministère en charge de l'innovation , inclut l'établissement de cinq pôles de recherche dédiés à l'IA , implantés dans différentes régions de France . Ces structures collaboreront étroitement avec le milieu universitaire et les acteurs industriels de la tech . L'ambition affichée est de diplômer environ cinq mille experts d'ici 2027 tout en accompagnant l'émergence de pépites françaises spécialisées dans l'intelligence artificielle . Les critiques soulignent toutefois que cet effort budgétaire pourrait s'avérer insuffisant pour combler l'écart avec les géants américains et chinois du secteur .`,
+    metadata: {
+      sourceUrl: "https://huggingface.co/datasets/kanwal-mehreen18/Multilingual_Machine_Generated_Text_Detection",
+      qualityFlag: "synthetic" as const,
+      aiModel: "Aya-23",
+    },
+  }),
+  // --- EN Human Essay ---
+  makeEntry({
+    id: "mt-hum-en-001",
+    corpusId: "S-008",
+    source: "human",
+    domain: "essay",
+    language: "en",
+    text: `The concept of identity has fascinated philosophers and psychologists for centuries. At its core, identity represents the collection of beliefs, values, and experiences that define who we are as individuals. Unlike a fingerprint or DNA sequence, identity is not fixed or static; it evolves over time through our interactions with the world around us. Cultural identity plays a particularly important role in shaping our worldview. The traditions we inherit from our families, the languages we speak, and the communities we belong to all contribute to a sense of self that is deeply rooted in our cultural background. However, in an increasingly globalized world, many people find themselves navigating multiple cultural identities simultaneously. This can create both richness and tension in one's sense of self, as different cultural expectations may sometimes conflict with one another.`,
+    metadata: {
+      sourceUrl: "https://huggingface.co/datasets/artem9k/ai-text-detection-pile",
+      qualityFlag: "verified" as const,
+    },
+  }),
+  // --- EN AI Essay ---
+  makeEntry({
+    id: "mt-ai-en-001",
+    corpusId: "S-008",
+    source: "ai",
+    domain: "essay",
+    language: "en",
+    text: `The concept of identity has long been a subject of intense philosophical and psychological inquiry, spanning centuries of intellectual discourse. At its fundamental level, identity encompasses the intricate web of beliefs, values, and lived experiences that collectively define an individual's sense of self. Unlike biological markers such as fingerprints or genetic codes, identity remains remarkably fluid and dynamic, continuously reshaped through our ongoing interactions with the surrounding world. Cultural identity, in particular, serves as a powerful force in molding our perception of reality. The ancestral traditions passed down through generations, the languages we learn to speak, and the communities we choose to identify with all weave together to form a self-concept that is deeply embedded within our cultural heritage. Yet in today's increasingly interconnected global society, countless individuals find themselves simultaneously navigating multiple cultural identities, creating both extraordinary richness and occasional internal tension.`,
+    metadata: {
+      sourceUrl: "https://huggingface.co/datasets/artem9k/ai-text-detection-pile",
+      qualityFlag: "synthetic" as const,
+      aiModel: "ai",
+    },
+  }),
+  // --- AR Human Journalistic ---
+  makeEntry({
+    id: "mt-hum-ar-001",
+    corpusId: "S-008",
+    source: "human",
+    domain: "journalistic",
+    language: "ar",
+    text: `أعلنت الإمارات العربية المتحدة عن إطلاق مبادرة وطنية طموحة لتطوير قطاع التكنولوجيا المتقدمة خلال السنوات الخمس القادمة. تهدف هذه المبادرة إلى تعزيز الابتكار في مجالات الذكاء الاصطناعي والحوسبة السحابية وأمن البيانات. وشملت المبادرة تأسيس صندوق استثماري بقيمة عشرة مليارات درهم لدعم الشركات الناشئة في مجال التكنولوجيا. كما تضمنت خططا لتدريب أكثر من خمسين ألف متخصص في القطاع التقني بالتعاون مع الجامعات المحلية والدولية.`,
+    metadata: {
+      sourceUrl: "https://huggingface.co/datasets/arbml/Arabic_News",
+      qualityFlag: "verified" as const,
+    },
+  }),
+  // --- AR AI Journalistic (z-ai LLM) ---
+  makeEntry({
+    id: "mt-ai-ar-001",
+    corpusId: "S-008",
+    source: "ai",
+    domain: "journalistic",
+    language: "ar",
+    text: `كشفت دراسة حديثة أجرتها منظمة التعاون الاقتصادي والتنمية عن تزايد ملحوظ في حجم الاستثمارات الأجنبية المباشرة في الدول العربية خلال العام المنصرم. وأوضحت الدراسة أن الدول العربية استقطبت استثمارات بقيمة تسعين مليار دولار، بزيادة نسبتها خمسة عشر بالمئة مقارنة بالعام السابق. ويعزى هذا النمو إلى الإصلاحات الاقتصادية التي تبنتها عدة دول عربية، بالإضافة إلى التحسن في البنية التحتية والبيئة التشريعية. وأشار الخبراء إلى أن قطاعات التكنولوجيا والطاقة المتجددة والسياحة كانت الأكثر جذبا للاستثمارات الأجنبية.`,
+    metadata: {
+      sourceUrl: "https://z.ai",
+      qualityFlag: "synthetic" as const,
+      aiModel: "z-ai-llm-inference",
+    },
+  }),
+];
+
+// ===================================================================
 // Aggregate export
 // ===================================================================
 
@@ -563,4 +653,5 @@ export const ALL_CANONICAL_CORPORA: CorpusEntry[] = [
   ...CORPUS_HUMANIZED,
   ...CORPUS_ESSAY,
   ...CORPUS_CROSSDOMAIN,
+  ...CORPUS_MULTITUDE,
 ];

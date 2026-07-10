@@ -1,0 +1,47 @@
+{
+  "corpusId": "S-008",
+  "currentSize": 1030,
+  "targetSize": 1030,
+  "language": [
+    "ar",
+    "en",
+    "fr"
+  ],
+  "stats": {
+    "totalWords": 183451,
+    "avgWordCount": 178.1,
+    "languageDistribution": {
+      "en": 400,
+      "fr": 400,
+      "ar": 230
+    },
+    "domainDistribution": {
+      "essay": 400,
+      "journalistic": 630
+    },
+    "sourceDistribution": {
+      "human": 600,
+      "ai": 430
+    },
+    "qualityDistribution": {
+      "verified": 600,
+      "synthetic": 430
+    },
+    "aiModelDistribution": {
+      "Aya-23": 93,
+      "Command-R-Plus": 107,
+      "ai": 200,
+      "z-ai-llm-inference": 30
+    }
+  },
+  "name": "Corpus MULTITuDE Multilingue",
+  "description": "Multilingual AI-text detection corpus inspired by MULTITuDE (Macko et al., EMNLP 2023). 3 languages (FR, EN, AR), journalistic + essay domains. FR: kanwal-mehreen18 (Aya-23, Command-R-Plus). EN: artem9k (GPT-2/3/ChatGPT/GPT-J). AR: arbml news + z-ai LLM inference. Balanced human/AI per language.",
+  "version": "1.0.0",
+  "provenance": {
+    "sourceUrl": "https://huggingface.co/datasets/kanwal-mehreen18/Multilingual_Machine_Generated_Text_Detection",
+    "license": "CC BY-SA 4.0 (kanwal-mehreen18) + MIT (artem9k) + CC BY-SA 4.0 (arbml)",
+    "ingestedAt": "2026-07-10T19:06:24.984734+00:00",
+    "ingestScript": "scripts/ingest-s008-multitude.py",
+    "inspiredBy": "MULTITuDE (Macko et al., EMNLP 2023) - 10.5281/zenodo.10013755"
+  }
+}

@@ -34,11 +34,11 @@ describe("generateScientificValidationReport", () => {
     expect(typeof report.summary).toBe("object");
   });
 
-  it("3. corpusOverview has exactly 7 entries", () => {
-    expect(report.corpusOverview).toHaveLength(7);
+  it("3. corpusOverview has exactly 8 entries", () => {
+    expect(report.corpusOverview).toHaveLength(8);
 
     const ids = report.corpusOverview.map((c) => c.corpusId).sort();
-    expect(ids).toEqual(["S-001", "S-002", "S-003", "S-004", "S-005", "S-006", "S-007"]);
+    expect(ids).toEqual(["S-001", "S-002", "S-003", "S-004", "S-005", "S-006", "S-007", "S-008"]);
 
     // Each entry should have required fields
     for (const entry of report.corpusOverview) {

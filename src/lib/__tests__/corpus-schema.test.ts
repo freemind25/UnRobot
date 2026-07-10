@@ -324,13 +324,13 @@ describe("computeManifest", () => {
 // ===========================================================================
 
 describe("CORPUS_DEFINITIONS", () => {
-  it("has exactly 7 definitions", () => {
-    expect(CORPUS_DEFINITIONS).toHaveLength(7);
+  it("has exactly 8 definitions", () => {
+    expect(CORPUS_DEFINITIONS).toHaveLength(8);
   });
 
-  it("covers S-001 through S-007", () => {
+  it("covers S-001 through S-008", () => {
     const ids = CORPUS_DEFINITIONS.map((d) => d.corpusId);
-    expect(ids).toEqual(["S-001", "S-002", "S-003", "S-004", "S-005", "S-006", "S-007"]);
+    expect(ids).toEqual(["S-001", "S-002", "S-003", "S-004", "S-005", "S-006", "S-007", "S-008"]);
   });
 
   it("S-001 targets 500 academic texts", () => {
@@ -384,15 +384,28 @@ describe("CORPUS_DEFINITIONS", () => {
     expect(s007.description).toContain("MULTITuDE");
   });
 
+  it("S-008 targets 1030 multilingual texts (FR/EN/AR)", () => {
+    const s008 = CORPUS_DEFINITIONS[7];
+    expect(s008.name).toBe("Corpus MULTITuDE Multilingue");
+    expect(s008.targetSize).toBe(1030);
+    expect(s008.language).toEqual(["fr", "en", "ar"]);
+    expect(s008.description).toContain("MULTITuDE");
+    expect(s008.description).toContain("Aya-23");
+  });
+
   it("all definitions share the same version", () => {
     const versions = new Set(CORPUS_DEFINITIONS.map((d) => d.version));
     expect(versions.size).toBe(1);
   });
 
-  it("all definitions include both fr and en (except S-006 and S-007 which are en-only)", () => {
+  it("all definitions include both fr and en (except S-006/S-007 en-only and S-008 trilingual)", () => {
     for (const def of CORPUS_DEFINITIONS) {
       if (def.corpusId === "S-006" || def.corpusId === "S-007") {
         expect(def.language).toEqual(["en"]);
+      } else if (def.corpusId === "S-008") {
+        expect(def.language).toContain("fr");
+        expect(def.language).toContain("en");
+        expect(def.language).toContain("ar");
       } else {
         expect(def.language).toContain("fr");
         expect(def.language).toContain("en");

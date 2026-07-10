@@ -59,6 +59,8 @@ export interface AIAnalysisResult {
   styleStabilityScore: number;
   identityConfidenceScore: number;
   styleDriftScore: number;
+  questionAvoidanceScore: number;
+  orthographicPerfectionScore: number;
   humanizationScore: number;
   sucksScore: number;
   patternCount: number;
@@ -130,6 +132,8 @@ const WHAT_IT_INDICATES: Record<string, string> = {
   zipf: "une distribution des fréquences de mots éloignée de la loi de Zipf naturelle",
   passiveVoice: "une utilisation excessive de la voix passive",
   pattern: "la présence de motifs linguistiques typiquement associés à la génération IA",
+  questionAvoidance: "l'absence totale de questions, un comportement typique des systèmes IA qui ne posent jamais de questions à leur interlocuteur",
+  orthographicPerfection: "une perfection orthographique absolue, sans aucune imperfection ni marqueur informel, caractéristique des textes générés par IA",
 };
 
 function buildExplanation(metricId: string, score: number, threshold: number): string {
@@ -227,6 +231,8 @@ export function analyzeText(text: string): AIAnalysisResult {
       compressionRatioScore: 0,
       zipfScore: 0,
       passiveVoiceScore: 0,
+      questionAvoidanceScore: 0,
+      orthographicPerfectionScore: 0,
       styleStabilityScore: 0,
       identityConfidenceScore: -1,
       styleDriftScore: -1,
@@ -328,6 +334,15 @@ export function analyzeText(text: string): AIAnalysisResult {
   const passiveVoiceScore = pvResult?.score ?? 0;
   details.push(...evaluateDetails("passiveVoice", passiveVoiceScore, pvResult?.data));
 
+  // ── Modules Turing Test Insights (Sprint T) ────────────────────
+  const qaResult = runModule("questionAvoidance", text, ctx);
+  const questionAvoidanceScore = qaResult?.score ?? 0;
+  details.push(...evaluateDetails("questionAvoidance", questionAvoidanceScore, qaResult?.data));
+
+  const opResult = runModule("orthographicPerfection", text, ctx);
+  const orthographicPerfectionScore = opResult?.score ?? 0;
+  details.push(...evaluateDetails("orthographicPerfection", orthographicPerfectionScore, opResult?.data));
+
   // ── Modules d'observation (poids 0) ──────────────────────────────
   const stabilityResult = runModule("styleStability", text, ctx);
   const styleStabilityScore = stabilityResult?.score ?? 0;
@@ -358,7 +373,9 @@ export function analyzeText(text: string): AIAnalysisResult {
     semanticRepetitionScore * (effectiveWeights.semanticRepetition ?? W.semanticRepetition) +
     personalizationScore * (effectiveWeights.personalization ?? W.personalization) +
     paraphraseScore * (effectiveWeights.paraphrase ?? W.paraphrase) +
-    styleScore * (effectiveWeights.style ?? W.style);
+    styleScore * (effectiveWeights.style ?? W.style) +
+    questionAvoidanceScore * (effectiveWeights.questionAvoidance ?? W.questionAvoidance) +
+    orthographicPerfectionScore * (effectiveWeights.orthographicPerfection ?? W.orthographicPerfection);
 
   const maxPP = knowledge.global().maxPatternPoints;
   const score = clamp(weightedSubScores + Math.min(maxPP, patternPoints));
@@ -387,6 +404,8 @@ export function analyzeText(text: string): AIAnalysisResult {
     personalization: personalizationScore,
     paraphrase: paraphraseScore,
     style: styleScore,
+    questionAvoidance: questionAvoidanceScore,
+    orthographicPerfection: orthographicPerfectionScore,
     sucks: sucksScore,
   };
 
@@ -419,6 +438,8 @@ export function analyzeText(text: string): AIAnalysisResult {
     personalizationScore,
     paraphraseScore,
     styleScore,
+    questionAvoidanceScore,
+    orthographicPerfectionScore,
     paragraphBalanceScore,
     entropyScore,
     compressionRatioScore,

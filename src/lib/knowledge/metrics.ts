@@ -22,7 +22,7 @@ export const METRIC_CONFIGS: Record<string, MetricConfig> = {
   burstiness: {
     id: "burstiness",
     label: "Variation des phrases",
-    weight: 0.15,
+    weight: 0.13,
     modeWeights: { academic: 0.08, creative: 0.20, journalistic: 0.18 },
     params: {
       betweenWeight: 0.7,
@@ -44,7 +44,7 @@ export const METRIC_CONFIGS: Record<string, MetricConfig> = {
   transition: {
     id: "transition",
     label: "Transitions mécaniques",
-    weight: 0.10,
+    weight: 0.09,
     multiplier: 150,
   },
 
@@ -60,12 +60,13 @@ export const METRIC_CONFIGS: Record<string, MetricConfig> = {
     label: "Voix générique",
     weight: 0.10,
     multiplier: 350,
+    // (weight inchangé — voix reste importante)
   },
 
   perplexity: {
     id: "perplexity",
     label: "Perplexité",
-    weight: 0.15,
+    weight: 0.14,
     multiplier: 1.8,
   },
 
@@ -79,7 +80,7 @@ export const METRIC_CONFIGS: Record<string, MetricConfig> = {
   structure: {
     id: "structure",
     label: "Structure IA",
-    weight: 0.10,
+    weight: 0.09,
     thresholds: {
       paraCVLow: 0.2,
       paraCVMid: 0.3,
@@ -126,7 +127,7 @@ export const METRIC_CONFIGS: Record<string, MetricConfig> = {
   style: {
     id: "style",
     label: "Style",
-    weight: 0.05,
+    weight: 0.03,
     thresholds: {
       sentLenMin: 15,
       sentLenMax: 30,

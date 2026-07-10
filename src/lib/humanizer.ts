@@ -853,7 +853,7 @@ const RULES: Rule[] = [
   {
     type: "persona-hedge",
     reason: "Ajout d'un marqueur d'incertitude (persona #P2)",
-    regex: /\best\s+(certain|vrai|sûr|évident|clair)\s+que\s/gi,
+    regex: /\b(?:Il|Elle|C')?\s*est\s+(certain|vrai|sûr|évident|clair)\s+que\s/gi,
     to: ["je pense que ", "en gros, ", "j'ai l'impression que ", "à vue de nez, "],
     minIntensity: "moderate",
     modes: ["persona"],
@@ -863,8 +863,13 @@ const RULES: Rule[] = [
   {
     type: "persona-humor",
     reason: "Ajout d'un ton sec/personnel (persona #P3)",
-    regex: /\best (?:intéressant|important|notable) de (noter|souligner|constater)\b/gi,
-    to: ["le truc amusant c'est que ", "ce qui est pas mal, c'est que ", "bon, faut admettre que "],
+    regex: /\b(?:Il|Elle|C')?\s*est\s+(?:intéressant|important|notable)\s+de\s+(?:noter|souligner|constater)\s+que\s/gi,
+    to: (m) => {
+      const starts = m.startsWith("Il") || m.startsWith("Elle") || m.startsWith("C'");
+      const options = ["Le truc amusant c'est que ", "Ce qui est pas mal, c'est que ", "Bon, faut admettre que "];
+      if (!starts) return options[Math.floor(Math.random() * options.length)];
+      return options[Math.floor(Math.random() * options.length)];
+    },
     minIntensity: "moderate",
     modes: ["persona"],
   },
@@ -971,6 +976,112 @@ const RULES: Rule[] = [
     reason: "Ajout d'incertitude pour simuler l'ignorance humaine (persona #P12)",
     regex: /\bIl est (?:évident|certain|indéniable|incontestable) que\b/gi,
     to: ["Je crois que ", "Si j'ai bien compris, ", "Enfin si j'me trompe pas, "],
+    minIntensity: "moderate",
+    modes: ["persona"],
+  },
+
+  // P13: FR — "il est important de" → casual recommendation
+  {
+    type: "persona-fr-casual",
+    reason: "Recommandation dédramatisée (persona #P13-FR)",
+    regex: /\bil est (?:important|nécessaire|essentiel|crucial) de?\s/gi,
+    to: ["ça serait bien de ", "faudrait peut-être ", "si on pouvait ", "je dirais qu'il faut "],
+    minIntensity: "moderate",
+    modes: ["persona"],
+  },
+
+  // P14: FR — "permet de" → more casual phrasing
+  {
+    type: "persona-fr-casual",
+    reason: "Formulation plus fluide (persona #P14-FR)",
+    regex: /\bpermet (?:de|d'|aux?|la|les?|l')\s/gi,
+    to: ["ça permet de ", "du coup on peut ", "ça fait qu'on peut ", "avec ça on peut "],
+    minIntensity: "light",
+    modes: ["persona"],
+  },
+
+  // P15: FR — Downgrade certainty: "nécessairement/certainement/systématiquement"
+  {
+    type: "persona-hedge",
+    reason: "Atténuation de la certitude (persona #P15-FR)",
+    regex: /\b(nécessairement|certainement|systématiquement|inévitablement|indiscutablement)\b/gi,
+    to: ["probablement", "en gros", "a priori", "normalement", "en principe"],
+    minIntensity: "light",
+    modes: ["persona"],
+  },
+
+  // P16: FR — Add casual sentence-enders (aggressive persona)
+  {
+    type: "persona-fr-casual",
+    reason: "Ajout d'un marqueur oral en fin de phrase (persona #P16-FR)",
+    regex: /(?:c'est|c'\s*est|ce\s+est)\s+(?:un\s+point|une\s+question|un\s+sujet)\s+(?:important|central|majeur|clé)\s*\./gi,
+    to: (m) => {
+      const endings = [" enfin.", ", quoi.", " en gros.", " si on veut."];
+      return m.replace(/\.\s*$/, endings[Math.floor(Math.random() * endings.length)]);
+    },
+    minIntensity: "aggressive",
+    modes: ["persona"],
+  },
+
+  // P17: FR — "plusieurs/nombreux" → vague casual quantities
+  {
+    type: "persona-fr-casual",
+    reason: "Quantités vagues (persona #P17-FR)",
+    regex: /\b(?:plusieurs|nombreux|divers|diverses)\s+(?:auteurs|experts|études|chercheurs|sources)\b/gi,
+    to: ["pas mal de gens", "quelques chercheurs", "certains experts", "des gens qui travaillent là-dessus"],
+    minIntensity: "moderate",
+    modes: ["persona"],
+  },
+
+  // P18: EN — "It is crucial/essential/vital" → casual recommendation
+  {
+    type: "persona-en-casual",
+    reason: "Casual recommendation (persona #P18-EN)",
+    regex: /\bIt is (?:crucial|essential|vital|imperative|paramount) (?:to|that)\b/gi,
+    to: ["It'd be good to", "We should probably", "Makes sense to", "Would be smart to"],
+    minIntensity: "moderate",
+    modes: ["persona"],
+  },
+
+  // P19: EN — "enables/allows/facilitates + to" → casual verb (only before "to")
+  {
+    type: "persona-en-casual",
+    reason: "Simpler verb form (persona #P19-EN)",
+    regex: /\b(enable|allow|facilitate|empower)s?\s+to\b/gi,
+    to: ["let you", "help you", "make it easy to", "mean you can"],
+    minIntensity: "light",
+    modes: ["persona"],
+  },
+
+  // P20: EN — "numerous/various/multiple" → vague
+  {
+    type: "persona-en-casual",
+    reason: "Vague quantities (persona #P20-EN)",
+    regex: /\b(?:numerous|various|multiple|several)\s+(?:studies|experts|researchers|sources|approaches)\b/gi,
+    to: ["a bunch of studies", "some researchers", "a few experts", "quite a few approaches"],
+    minIntensity: "moderate",
+    modes: ["persona"],
+  },
+
+  // P21: EN — "significant/substantial/considerable" → casual adjective
+  {
+    type: "persona-en-casual",
+    reason: "Downgraded adjective (persona #P21-EN)",
+    regex: /\b(significant|substantial|considerable|remarkable|noteworthy)\s+(impact|effect|change|improvement|difference)\b/gi,
+    to: (m, adj, noun) => {
+      const opts = [`real ${noun}`, `big ${noun}`, `pretty big ${noun}`, `solid ${noun}`];
+      return opts[Math.floor(Math.random() * opts.length)];
+    },
+    minIntensity: "light",
+    modes: ["persona"],
+  },
+
+  // P22: EN — "In conclusion/To summarize" → casual closer
+  {
+    type: "persona-en-casual",
+    reason: "Casual conclusion (persona #P22-EN)",
+    regex: /\b(?:In conclusion|To summarize|To conclude|In summary),?\s*/gi,
+    to: ["So yeah, ", "Anyway, ", "Long story short — ", "At the end of the day, "],
     minIntensity: "moderate",
     modes: ["persona"],
   },

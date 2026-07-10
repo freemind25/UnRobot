@@ -1,103 +1,103 @@
 {
   "version": "v2.0-alpha",
-  "date": "2026-07-09T05:46:32.188Z",
-  "node": "v24.16.0",
+  "date": "2026-07-10T08:35:58.174Z",
+  "node": "v24.18.0",
   "measurements": [
     {
       "wordCount": 1008,
       "style": "ai",
       "iterations": 20,
-      "totalTimeMs": 105.83,
-      "avgTimeMs": 5.29,
-      "minTimeMs": 5.04,
-      "maxTimeMs": 5.87,
-      "wordsPerSecond": 190493,
-      "memoryDeltaMB": -3.54
+      "totalTimeMs": 77.71,
+      "avgTimeMs": 3.89,
+      "minTimeMs": 3.71,
+      "maxTimeMs": 4.31,
+      "wordsPerSecond": 259440,
+      "memoryDeltaMB": 1.1
     },
     {
       "wordCount": 990,
       "style": "human",
       "iterations": 20,
-      "totalTimeMs": 86.41,
-      "avgTimeMs": 4.32,
-      "minTimeMs": 4.08,
-      "maxTimeMs": 4.82,
-      "wordsPerSecond": 229143,
-      "memoryDeltaMB": -8.46
+      "totalTimeMs": 136.3,
+      "avgTimeMs": 6.82,
+      "minTimeMs": 3.12,
+      "maxTimeMs": 10.93,
+      "wordsPerSecond": 145266,
+      "memoryDeltaMB": 13.33
     },
     {
       "wordCount": 9756,
       "style": "ai",
       "iterations": 10,
-      "totalTimeMs": 422.14,
-      "avgTimeMs": 42.21,
-      "minTimeMs": 41.61,
-      "maxTimeMs": 42.77,
-      "wordsPerSecond": 231109,
-      "memoryDeltaMB": -49.57
+      "totalTimeMs": 322.74,
+      "avgTimeMs": 32.27,
+      "minTimeMs": 31.86,
+      "maxTimeMs": 32.84,
+      "wordsPerSecond": 302285,
+      "memoryDeltaMB": -7.43
     },
     {
       "wordCount": 9690,
       "style": "human",
       "iterations": 10,
-      "totalTimeMs": 342.21,
-      "avgTimeMs": 34.22,
-      "minTimeMs": 33.7,
-      "maxTimeMs": 34.76,
-      "wordsPerSecond": 283163,
-      "memoryDeltaMB": -8.02
+      "totalTimeMs": 270.38,
+      "avgTimeMs": 27.04,
+      "minTimeMs": 26.67,
+      "maxTimeMs": 27.71,
+      "wordsPerSecond": 358390,
+      "memoryDeltaMB": 0.91
     },
     {
       "wordCount": 48672,
       "style": "ai",
       "iterations": 5,
-      "totalTimeMs": 1191.59,
-      "avgTimeMs": 238.32,
-      "minTimeMs": 234.07,
-      "maxTimeMs": 240.05,
-      "wordsPerSecond": 204231,
-      "memoryDeltaMB": 77.15
+      "totalTimeMs": 962.57,
+      "avgTimeMs": 192.51,
+      "minTimeMs": 188.62,
+      "maxTimeMs": 202.43,
+      "wordsPerSecond": 252823,
+      "memoryDeltaMB": -16.09
     },
     {
       "wordCount": 48390,
       "style": "human",
       "iterations": 5,
-      "totalTimeMs": 987.08,
-      "avgTimeMs": 197.42,
-      "minTimeMs": 193.75,
-      "maxTimeMs": 205.01,
-      "wordsPerSecond": 245116,
-      "memoryDeltaMB": 0.57
+      "totalTimeMs": 782.15,
+      "avgTimeMs": 156.43,
+      "minTimeMs": 155.57,
+      "maxTimeMs": 157.39,
+      "wordsPerSecond": 309341,
+      "memoryDeltaMB": -36.87
     },
     {
       "wordCount": 97308,
       "style": "ai",
       "iterations": 3,
-      "totalTimeMs": 1447.18,
-      "avgTimeMs": 482.39,
-      "minTimeMs": 467.19,
-      "maxTimeMs": 500.13,
-      "wordsPerSecond": 201719,
-      "memoryDeltaMB": 104.57
+      "totalTimeMs": 1148.13,
+      "avgTimeMs": 382.71,
+      "minTimeMs": 373.91,
+      "maxTimeMs": 392.26,
+      "wordsPerSecond": 254260,
+      "memoryDeltaMB": -97.91
     },
     {
       "wordCount": 96780,
       "style": "human",
       "iterations": 3,
-      "totalTimeMs": 1150.32,
-      "avgTimeMs": 383.44,
-      "minTimeMs": 374.45,
-      "maxTimeMs": 396.04,
-      "wordsPerSecond": 252399,
-      "memoryDeltaMB": -9.11
+      "totalTimeMs": 915.4,
+      "avgTimeMs": 305.13,
+      "minTimeMs": 300.48,
+      "maxTimeMs": 308.59,
+      "wordsPerSecond": 317171,
+      "memoryDeltaMB": 29.08
     }
   ],
   "memoryLeak": {
     "iterations": 20,
-    "memoryStartMB": 62,
-    "memoryEndMB": 93,
-    "growthMB": 31.05,
-    "growthPercent": 50.16,
+    "memoryStartMB": 16,
+    "memoryEndMB": 27,
+    "growthMB": 10.65,
+    "growthPercent": 65.73,
     "passed": true
   },
   "bundle": null

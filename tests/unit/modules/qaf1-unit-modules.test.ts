@@ -57,8 +57,9 @@ function assertDeterminism(moduleId: string, text: string, ctx: AnalysisContext)
 describe("QAF-1-A : tous les 20 modules LIC — validation de base", () => {
   const observationalModules = ["identityConfidence", "styleDrift", "styleStability"];
 
-  it("20 modules sont enregistrés dans le registre", () => {
-    expect(analysisModules).toHaveLength(20);
+  it("les modules enregistrés dans le registre correspondent à analysisModules.length", () => {
+    expect(analysisModules.length).toBeGreaterThanOrEqual(20);
+    expect(analysisModules.length).toBe(23);
   });
 
   it("chaque module a un id, label et weight valides", () => {
@@ -73,8 +74,8 @@ describe("QAF-1-A : tous les 20 modules LIC — validation de base", () => {
   it("nombre de modules pondérés documenté", () => {
     const weighted = analysisModules.filter(m => m.weight > 0);
     const obs = analysisModules.filter(m => m.weight === 0);
-    // Documente la réalité : combien de modules ont weight > 0
-    expect(weighted.length + obs.length).toBe(20);
+    // Documente la réalité : combien de modules total (pondérés + observation-only)
+    expect(weighted.length + obs.length).toBe(23);
     // Au minimum les modules à haute pondération (SSRS) doivent être pondérés
     const highWeightIds = ["burstiness", "vocabulary", "transition", "voice", "perplexity"];
     for (const id of highWeightIds) {
@@ -795,10 +796,10 @@ describe("QAF-1-A : styleDrift — tests spécifiques", () => {
    ══════════════════════════════════════════════════════════════════ */
 
 describe("QAF-1-A : cohérence cross-modules", () => {
-  it("runAllModules retourne exactement 20 scores", () => {
+  it("runAllModules retourne un score pour chaque module enregistré", () => {
     const ctx = buildCtx(STANDARD_TEXT);
     const { scores } = runAllModules(STANDARD_TEXT, ctx);
-    expect(scores.size).toBe(20);
+    expect(scores.size).toBe(analysisModules.length);
   });
 
   it("weightedSum est dans [0, 100]", () => {

@@ -1,0 +1,35 @@
+{
+  "corpusId": "S-001",
+  "name": "Corpus Académique (OpenDataLoader PDF)",
+  "description": "Documents académiques extraits de PDFs via OpenDataLoader (papers, thèses, articles)",
+  "version": "1.0.0",
+  "language": [
+    "en"
+  ],
+  "targetSize": 500,
+  "currentSize": 10,
+  "checksum": "f25bbd82efef29ef0eda113bbb5ca82dad7bcabb0b6b324a0ea11897acbd1f25",
+  "stats": {
+    "totalWords": 106773,
+    "avgWordCount": 10677.3,
+    "minWordCount": 3762,
+    "maxWordCount": 22016,
+    "avgSentenceCount": 886.6,
+    "sourceDistribution": {
+      "human": 10
+    },
+    "domainDistribution": {
+      "academic": 10
+    },
+    "languageDistribution": {
+      "en": 10
+    },
+    "qualityDistribution": {
+      "verified": 10
+    },
+    "collectedByDistribution": {
+      "opendataloader-pdf-url": 10
+    }
+  },
+  "lastUpdated": "2026-07-10T08:29:40.915568+00:00"
+}

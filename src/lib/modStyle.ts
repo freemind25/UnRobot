@@ -11,6 +11,8 @@ import type { AnalysisModule, AnalysisContext, AnalysisModuleResult } from "./An
 import { clampScore as clamp } from "./utils";
 import type { StyleFingerprint } from "./textAnalysis";
 import { knowledge } from "./knowledge/registry";
+import { detectLanguage } from "./languageDetect";
+import { AR_PERSONAL_RE, AR_FUNCTION_WORDS } from "./knowledge/arabic-constants";
 
 
 const PERSONAL_RE = /\b(je|nous|notre|nos|mon|ma|mes|moi)\b/gi;
@@ -71,8 +73,16 @@ export const styleModule: AnalysisModule = {
     const avgWordLen = words.reduce((s, w) => s + w.length, 0) / wc;
 
     // personalMarkers
-    const personalPronouns = (text.match(PERSONAL_RE) || []).length;
+    const isArabic = detectLanguage(text).language === "ar";
+    const personalPronouns = isArabic
+      ? (text.match(AR_PERSONAL_RE) || []).length
+      : (text.match(PERSONAL_RE) || []).length;
     const personalMarkers = personalPronouns / sc;
+
+    // functionWordCount (Arabic support)
+    const functionWordCount = isArabic
+      ? words.filter((w) => AR_FUNCTION_WORDS.has(w)).length
+      : 0;
 
     const fingerprint: StyleFingerprint = {
       sentenceLength: Math.round(avgSentLen * 10) / 10,
@@ -96,6 +106,7 @@ export const styleModule: AnalysisModule = {
       data: {
         fingerprint: JSON.stringify(fingerprint),
         transCount,
+        functionWordCount,
       },
     };
   },

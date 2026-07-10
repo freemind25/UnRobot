@@ -8,6 +8,8 @@
 import type { AnalysisModule, AnalysisContext, AnalysisModuleResult } from "./AnalysisModule";
 import { clampScore as clamp } from "./utils";
 import { knowledge } from "./knowledge/registry";
+import { detectLanguage } from "./languageDetect";
+import { AR_PERSONAL_RE, AR_UNIT_RE, AR_EXAMPLE_MARKERS, AR_CITATION_MARKERS } from "./knowledge/arabic-constants";
 
 
 const MARKERS = [
@@ -34,9 +36,25 @@ export const personalizationModule: AnalysisModule = {
 
     const multiplier = knowledge.multiplier("personalization");
 
+    const isArabic = detectLanguage(text).language === "ar";
+
     let totalHits = 0;
-    for (const marker of MARKERS) {
-      totalHits += (text.match(marker) || []).length;
+    if (isArabic) {
+      // Arabic: use Arabic-specific patterns, skip proper noun detection (no capitalization)
+      totalHits += (text.match(AR_PERSONAL_RE) || []).length;
+      totalHits += (text.match(AR_UNIT_RE) || []).length;
+      for (const marker of AR_EXAMPLE_MARKERS) {
+        const re = new RegExp(marker.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g");
+        totalHits += (text.match(re) || []).length;
+      }
+      for (const marker of AR_CITATION_MARKERS) {
+        const re = new RegExp(marker.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g");
+        totalHits += (text.match(re) || []).length;
+      }
+    } else {
+      for (const marker of MARKERS) {
+        totalHits += (text.match(marker) || []).length;
+      }
     }
 
     const density = sentences.length > 0 ? totalHits / sentences.length : 0;

@@ -10,6 +10,8 @@
 import type { AnalysisModule, AnalysisContext, AnalysisModuleResult } from "./AnalysisModule";
 import { clampScore as clamp } from "./utils";
 import { knowledge } from "./knowledge/registry";
+import { detectLanguage } from "./languageDetect";
+import { AR_INFORMAL_MARKERS } from "./knowledge/arabic-constants";
 
 
 const INFORMAL_FR = /\b(bah|ben|du coup|genre|truc|ouais|franchement|carrément)\b/gi;
@@ -27,8 +29,17 @@ export const perfectionModule: AnalysisModule = {
     const multiplier = knowledge.multiplier("perfection");
 
     const informalMarkers = (text.match(INFORMAL_FR) || []).length;
+    const isArabic = detectLanguage(text).language === "ar";
+    let arInformalMarkers = 0;
+    if (isArabic) {
+      for (const marker of AR_INFORMAL_MARKERS) {
+        const re = new RegExp(marker.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g");
+        const matches = text.match(re) || [];
+        arInformalMarkers += matches.length;
+      }
+    }
     const ellipsis = (text.match(ELLIPSIS_RE) || []).length;
-    const informalDensity = (informalMarkers + ellipsis) / Math.max(1, sentences.length);
+    const informalDensity = (informalMarkers + arInformalMarkers + ellipsis) / Math.max(1, sentences.length);
     const score = clamp(100 - informalDensity * multiplier);
 
     return {

@@ -43,10 +43,15 @@ export function printHTML(html: string) {
 }
 
 // ---------------------------------------------------------------------------
-// Text splitting — découpe un texte en phrases (FR + EN).
+// Text splitting — découpe un texte en phrases (FR + EN + AR).
 // ---------------------------------------------------------------------------
 export function splitSentences(text: string): string[] {
-  return text.split(/[.!?]+/).map((s) => s.trim()).filter(Boolean);
+  // Arabic question mark (؟ U+061F), Arabic semicolon (؛ U+061B),
+  // Latin sentence terminators (.!?), and ellipsis (…)
+  return text
+    .split(/[.!?؟]+|[؛…]/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
 }
 
 // ---------------------------------------------------------------------------

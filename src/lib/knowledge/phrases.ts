@@ -49,6 +49,22 @@ export const AI_PHRASES: readonly WeightedPhrase[] = [
   { phrase: "furthermore", weight: 1 },
   { phrase: "therefore", weight: 1 },
   { phrase: "consequently", weight: 1 },
+  // AR — Fort risque
+  { phrase: "من الجدير بالذكر", weight: 3 },
+  { phrase: "يجدر بالذكر", weight: 3 },
+  { phrase: "بالإضافة إلى ذلك", weight: 3 },
+  { phrase: "في هذا السياق", weight: 3 },
+  { phrase: "علاوة على ذلك", weight: 3 },
+  { phrase: "من هذا المنطلق", weight: 2 },
+  // AR — Moyen risque
+  { phrase: "من المهم أن", weight: 2 },
+  { phrase: "في عالم اليوم", weight: 2 },
+  { phrase: "يلعب دوراً محورياً", weight: 2 },
+  { phrase: "لا يمكن إنكار", weight: 2 },
+  { phrase: "في الختام", weight: 2 },
+  { phrase: "ومن ثم", weight: 2 },
+  { phrase: "وبالتالي", weight: 1 },
+  { phrase: "ومن ناحية أخرى", weight: 1 },
 ] as const;
 
 // ── Connecteurs logiques avec poids de risque IA ────────────────────────
@@ -76,4 +92,17 @@ export const WEIGHTED_CONNECTORS: readonly WeightedConnector[] = [
   { connector: "therefore", weight: 1 },
   { connector: "consequently", weight: 1 },
   { connector: "in conclusion", weight: 3 },
+  // AR — Fort risque
+  { connector: "بالإضافة إلى ذلك", weight: 3 },
+  { connector: "علاوة على ذلك", weight: 3 },
+  { connector: "في هذا الإطار", weight: 2 },
+  { connector: "من هذا المنطلق", weight: 2 },
+  { connector: "ومن ثم", weight: 2 },
+  { connector: "وبالتالي", weight: 2 },
+  // AR — Moyen risque
+  { connector: "من ناحية أخرى", weight: 1.5 },
+  { connector: "في هذا السياق", weight: 1.5 },
+  { connector: "ومع ذلك", weight: 1 },
+  { connector: "غير أنه", weight: 1 },
+  { connector: "في الواقع", weight: 1 },
 ] as const;

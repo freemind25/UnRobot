@@ -8,6 +8,8 @@
 import type { AnalysisModule, AnalysisContext, AnalysisModuleResult } from "./AnalysisModule";
 import { clampScore as clamp } from "./utils";
 import { knowledge } from "./knowledge/registry";
+import { detectLanguage } from "./languageDetect";
+import { AR_PASSIVE_MARKERS_RE, AR_SCRIPT_RE } from "./knowledge/arabic-constants";
 
 
 // ── Patterns de voix passive ──────────────────────────────────────
@@ -78,7 +80,8 @@ function detectPassive(text: string, lang: "fr" | "en", proximityWindow: number)
 const FR_MARKERS = new Set(["le", "la", "les", "de", "des", "un", "une", "et", "à", "en", "que", "qui", "est", "ce", "il", "elle", "dans", "pour", "ne", "pas", "se"]);
 const EN_MARKERS = new Set(["the", "of", "and", "to", "in", "is", "a", "that", "it", "for", "on", "with", "as", "be", "are", "was", "were", "this", "from", "at"]);
 
-function quickLangDetect(words: string[]): "fr" | "en" {
+function quickLangDetect(text: string, words: string[]): "fr" | "en" | "ar" {
+  if (AR_SCRIPT_RE.test(text)) return "ar";
   let fr = 0, en = 0;
   for (const w of words) {
     if (FR_MARKERS.has(w)) fr++;
@@ -102,10 +105,24 @@ export const passiveVoiceModule: AnalysisModule = {
       return { score: 0, data: { count: 0, density: 0 } };
     }
 
-    const lang = quickLangDetect(words);
+    const lang = quickLangDetect(text, words);
     const proximityWindow = cfg.params!.proximityWindow;
     const multiplier = knowledge.multiplier("passiveVoice");
-    const { count, density } = detectPassive(text, lang, proximityWindow);
+
+    let count: number;
+    let density: number;
+
+    if (lang === "ar") {
+      // Arabic: use AR_PASSIVE_MARKERS_RE
+      const arMatches = (text.match(AR_PASSIVE_MARKERS_RE) || []).length;
+      count = arMatches;
+      const sentences = text.split(/[.!?؟]+/).filter((s) => s.trim().length > 0);
+      density = sentences.length > 0 ? count / sentences.length : 0;
+    } else {
+      const result = detectPassive(text, lang as "fr" | "en", proximityWindow);
+      count = result.count;
+      density = result.density;
+    }
 
     const score = clamp(density * multiplier);
 

@@ -18,6 +18,7 @@
 import type { AnalysisModule, AnalysisContext, AnalysisModuleResult } from "./AnalysisModule";
 import { clampScore as clamp } from "./utils";
 import { knowledge } from "./knowledge/registry";
+import { detectLanguage as centralizedDetectLanguage } from "./languageDetect";
 
 // ── English contraction patterns ──
 const EN_CONTRACTIONS = /\b(can't|won't|don't|doesn't|didn't|isn't|aren't|wasn't|weren't|hasn't|haven't|hadn't|wouldn't|couldn't|shouldn't|it's|I'm|you're|he's|she's|we're|they're|I've|you've|we've|they've|I'd|you'd|he'd|she'd|we'd|they'd|I'll|you'll|he'll|she'll|we'll|they'll|let's|that's|who's|what's|where's|when's|why's|how's)\b/gi;
@@ -51,6 +52,11 @@ export const orthographicPerfectionModule: AnalysisModule = {
   execute(text: string, ctx: AnalysisContext): AnalysisModuleResult {
     const { sentences, words } = ctx;
     if (sentences.length === 0 || words.length < 50) return { score: 0 };
+
+    // Arabic: orthography is complex, use a reasonable default score
+    if (centralizedDetectLanguage(text).language === "ar") {
+      return { score: clamp(40) };
+    }
 
     const multiplier = knowledge.multiplier("orthographicPerfection");
 

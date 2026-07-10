@@ -11,6 +11,8 @@
 import type { AnalysisModule, AnalysisContext, AnalysisModuleResult } from "./AnalysisModule";
 import { clampScore as clamp } from "./utils";
 import { knowledge } from "./knowledge/registry";
+import { detectLanguage } from "./languageDetect";
+import { AR_CONNECTOR_START } from "./knowledge/arabic-constants";
 
 
 export const transitionDensityModule: AnalysisModule = {
@@ -21,6 +23,7 @@ export const transitionDensityModule: AnalysisModule = {
   execute(text: string, ctx: AnalysisContext): AnalysisModuleResult {
     const { sentences } = ctx;
     const multiplier = knowledge.multiplier("transition");
+    const isArabic = detectLanguage(text).language === "ar";
     let transCount = 0;
     let transWeightedCount = 0;
     const transFound: string[] = [];
@@ -34,6 +37,19 @@ export const transitionDensityModule: AnalysisModule = {
         transWeightedCount += m.length * weight;
       }
     });
+
+    // Also check Arabic connector-start patterns
+    if (isArabic) {
+      for (const c of AR_CONNECTOR_START) {
+        const escaped = c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const m = text.match(new RegExp(escaped, "g")) || [];
+        if (m.length) {
+          transFound.push(c);
+          transCount += m.length;
+          transWeightedCount += m.length * 1; // weight of 1 for Arabic connectors
+        }
+      }
+    }
 
     const connectorDensity = sentences.length > 0 ? transWeightedCount / sentences.length : 0;
     const score = clamp(connectorDensity * multiplier);

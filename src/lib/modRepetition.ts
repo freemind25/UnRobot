@@ -10,8 +10,11 @@
 import type { AnalysisModule, AnalysisContext, AnalysisModuleResult } from "./AnalysisModule";
 import { clampScore as clamp } from "./utils";
 import { knowledge } from "./knowledge/registry";
+import { AR_WORD_RE } from "./knowledge/arabic-constants";
 
 const WORD_RE = /\b[\wàâäéèêëîïôöùûüç]+\b/gi;
+
+const COMBINED_WORD_RE = new RegExp(WORD_RE.source + "|" + AR_WORD_RE.source, "gi");
 
 /**
  * Détecte la répétition sémantique entre phrases consécutives.
@@ -26,8 +29,8 @@ function detectSemanticRepetition(sentences: string[]): { ratio: number; pairs: 
   let suspiciousPairs = 0;
 
   for (let i = 1; i < sentences.length; i++) {
-    const a = (sentences[i - 1].toLowerCase().match(WORD_RE) || []);
-    const b = (sentences[i].toLowerCase().match(WORD_RE) || []);
+    const a = (sentences[i - 1].toLowerCase().match(COMBINED_WORD_RE) || []);
+    const b = (sentences[i].toLowerCase().match(COMBINED_WORD_RE) || []);
     if (a.length < minWords || b.length < minWords) continue;
 
     const bigramsA = new Set<string>();

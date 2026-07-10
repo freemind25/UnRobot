@@ -22,16 +22,16 @@ function makeEntry(
     source: overrides.source ?? "human",
     domain: overrides.domain ?? "creative",
     language: overrides.language ?? "en",
+    ...overrides,
     metadata: {
+      ...overrides.metadata,
       wordCount: words.length,
       sentenceCount: Math.max(sentences.length, 1),
       charCount: overrides.text.length,
-      collectedAt: "2026-07-08T00:00:00.000Z",
-      collectedBy: "V3-Canonical",
-      qualityFlag: "synthetic" as const,
-      ...overrides.metadata,
+      collectedAt: overrides.metadata?.collectedAt ?? "2026-07-08T00:00:00.000Z",
+      collectedBy: overrides.metadata?.collectedBy ?? "V3-Canonical",
+      qualityFlag: overrides.metadata?.qualityFlag ?? ("synthetic" as const),
     },
-    ...overrides,
   };
 }
 
@@ -365,6 +365,105 @@ export const CORPUS_HUMANIZED: CorpusEntry[] = [
 ];
 
 // ===================================================================
+// S-006 — Corpus AI Text Detection Pile  (6 entries)
+// Human essays + AI-generated essays (GPT-2, GPT-3, ChatGPT, GPT-J)
+// Source: HuggingFace artem9k/ai-text-detection-pile (MIT)
+// ===================================================================
+
+export const CORPUS_ESSAY: CorpusEntry[] = [
+  // --- EN Human Essay (documentary analysis) ---
+  makeEntry({
+    id: "essay-hum-001",
+    corpusId: "S-006",
+    source: "human",
+    domain: "essay",
+    language: "en",
+    text: `Excessive Power in "The Corporation" Documentary Essay
+
+The dominance of corporations in a capitalistic society implies the relevance of prioritizing corporate interests over people. The documentary "The Corporation" demonstrates the legal particularities that make corporations powerful under the law. Legally, corporations are considered individuals whose property cannot be removed for the benefit of the state, according to the 14th Amendment. Thus, corporations can perform as individuals while possessing excessive power.
+
+The documentary authors wonder what such a person would be like. Since corporations' actions are predominantly motivated by wealth accumulation and the usage of the workforce for the maximization of profit and value, such a person might be characterized in a negative light. Therefore, this individual is greedy, possessive, oppressive, and wicked. The actions of such a person are always thought-through and motivated by gaining profit by all means.
+
+Therefore, corporations set business interests before human life value. Money and excessive production are prioritized, while the contribution of manpower is perceived only as a tool for wealth generation. Thus, it is important to reconstruct modern reality and make an effort to establish legal rules that would recognize corporations not as people but as entities whose property and capital should be judged accordingly.`,
+    metadata: {
+      sourceUrl: "https://huggingface.co/datasets/artem9k/ai-text-detection-pile",
+      qualityFlag: "synthetic" as const,
+    },
+  }),
+  // --- EN Human Essay (media & politics) ---
+  makeEntry({
+    id: "essay-hum-002",
+    corpusId: "S-006",
+    source: "human",
+    domain: "essay",
+    language: "en",
+    text: `How Does the Media Affect Politics?
+
+The framers of the Constitution did not believe that citizens would take an active part in the political life of the country. While many freedoms were incorporated in the Constitution, its framers doubted whether people were interested enough in politics to follow its makings. It is true that in those times, information was limited; however, nowadays, mass media help people to be well-informed about political events. Moreover, the media act as a watchdog on the governmental powers. Informational agencies report the events and let readers make their minds about them or share their views. However, it always pays not to rely on the media too much and take pains to follow the political life of the country.
+
+I disagree that citizens are uninformed and do not care about political life. Nowadays, there are many organizations that promote civil rights and freedoms closely following the events on the political landscape of the country. People do not wait for a crisis to voice their opinions; on the contrary, citizens try to stay well-informed about what is going on. The media, as a great source of information, facilitates this task, allowing people to have access to the latest events all over the world. Crises as such make people more interested in politics, but there are many people who take pains to voice their opinions, notwithstanding the political or economic situation. These people deserve great respect as they act as watchdogs on the wide judicial, legislative, and executive powers vested in our politicians and judges by the laws we have adopted as a nation.`,
+    metadata: {
+      sourceUrl: "https://huggingface.co/datasets/artem9k/ai-text-detection-pile",
+      qualityFlag: "synthetic" as const,
+    },
+  }),
+  // --- EN Human Essay (Irish dance culture) ---
+  makeEntry({
+    id: "essay-hum-003",
+    corpusId: "S-006",
+    source: "human",
+    domain: "essay",
+    language: "en",
+    text: `Folk music and dance are a real highlight of Irish culture. Irish people are very fond of enjoyment and recesses; bright and amusing fairs have been a favorite pastime for several centuries. Locals can try the unique cuisine, buy souvenirs, drink beer, and meet new friends. The special part is the enjoyment of the performances of traditional music and traditional dance groups. The first documented information about Irish dances dates back to the peasant festivities of the 11th century. Some characteristic elements began to form during the time of the Druids, who practiced circular movements in religious rituals. When the Celts reached the island, they brought their national dances, mixed with kaleidoscopic round dances. The adoption and spread of Christianity had a huge impact on the customs and culture of Ireland, but the people retained the pagan spirit of their musical and dance compositions for a long time. For the Irish, dance is, first of all, a cultural and historical heritage that they cherish and are proud of.
+
+English colonization pursued all manifestations of local traditions, so Irish dances went underground for more than a century. They were secretly trained in remote villages by itinerant masters to keep the national spirit and belief. Different people offered unique techniques, and various dance schools were formed based on each. The history of the Irish national dance reflects the events that took place with Ireland itself, from the 20th century BC to the 20th century AD: the migration of peoples and the invasion of conquerors, the change of religions. Every culture and national heritage the Irish have come into contact with has contributed to their dance tradition.`,
+    metadata: {
+      sourceUrl: "https://huggingface.co/datasets/artem9k/ai-text-detection-pile",
+      qualityFlag: "synthetic" as const,
+    },
+  }),
+  // --- EN AI Essay (GPT-style news generation) ---
+  makeEntry({
+    id: "essay-ai-001",
+    corpusId: "S-006",
+    source: "ai",
+    domain: "essay",
+    language: "en",
+    text: `The New York Times on Monday night published a story about how the Trump administration, having failed to repeal and replace the Affordable Care Act as promised, moved to take the first step to dismantle the law, sending out a new federal regulation aimed at making it easier for states to opt out of some of the law's requirements. The regulation, which was published in the Federal Register, would allow states to waive certain provisions of the Affordable Care Act, including the requirement that insurance companies cover a set of essential health benefits. This move has been widely criticized by Democrats and healthcare advocates, who argue that it would undermine the protections afforded by the law and leave millions of Americans without adequate coverage. It is important to note that the regulation is not final and will be subject to a public comment period before it can be implemented. Nevertheless, the administration's decision to move forward with this proposal signals its continued commitment to rolling back the Affordable Care Act, despite repeated failures in Congress to pass a repeal bill.`,
+    metadata: {
+      sourceUrl: "https://huggingface.co/datasets/artem9k/ai-text-detection-pile",
+      qualityFlag: "synthetic" as const,
+    },
+  }),
+  // --- EN AI Essay (GPT-style tech article) ---
+  makeEntry({
+    id: "essay-ai-002",
+    corpusId: "S-006",
+    source: "ai",
+    domain: "essay",
+    language: "en",
+    text: `This week, Google announced that it had bought the robotics company Boston Dynamics, which was behind the creation of Cheetah, an extreme-sports-focused robot built to scale obstacles in Afghanistan. The robots had been used by the U.S. military to assist with military missions in Afghanistan, Iraq, and other conflict zones. Boston Dynamics has a long history of creating advanced robots, and its acquisition by Google is seen as a major move in the tech industry. It is worth noting that the deal is expected to be worth around one billion dollars, although the exact terms have not been disclosed. Furthermore, the acquisition is likely to have significant implications for the future of robotics and artificial intelligence. In addition, Google has stated that it plans to continue developing the robots for both military and civilian applications. This move is part of a broader trend of tech companies investing heavily in robotics and AI research. In conclusion, the acquisition of Boston Dynamics by Google represents a significant development in the field of robotics and is likely to have far-reaching consequences for the industry.`,
+    metadata: {
+      sourceUrl: "https://huggingface.co/datasets/artem9k/ai-text-detection-pile",
+      qualityFlag: "synthetic" as const,
+    },
+  }),
+  // --- EN AI Essay (GPT-style argumentative) ---
+  makeEntry({
+    id: "essay-ai-003",
+    corpusId: "S-006",
+    source: "ai",
+    domain: "essay",
+    language: "en",
+    text: `It is important to recognize that the impact of social media on modern society has been both profound and multifaceted. Indeed, platforms such as Facebook, Twitter, and Instagram have fundamentally altered the way people communicate, share information, and form communities. Furthermore, it is essential to acknowledge that these platforms have enabled unprecedented levels of connectivity across geographical and cultural boundaries. Additionally, it is worth noting that social media has played a significant role in shaping political discourse, with movements such as the Arab Spring and Black Lives Matter gaining momentum through online organizing. However, it is crucial to consider the negative consequences as well. Studies have shown that excessive social media use can lead to increased feelings of anxiety, depression, and social isolation. Moreover, the spread of misinformation and the creation of echo chambers have raised serious concerns about the health of democratic discourse. In conclusion, while social media has undoubtedly brought about many positive changes, it is imperative that society addresses the challenges it poses in order to ensure a healthy and informed public sphere.`,
+    metadata: {
+      sourceUrl: "https://huggingface.co/datasets/artem9k/ai-text-detection-pile",
+      qualityFlag: "synthetic" as const,
+    },
+  }),
+];
+
+// ===================================================================
 // Aggregate export
 // ===================================================================
 
@@ -374,4 +473,5 @@ export const ALL_CANONICAL_CORPORA: CorpusEntry[] = [
   ...CORPUS_TECHNICAL,
   ...CORPUS_AI_GENERATED,
   ...CORPUS_HUMANIZED,
+  ...CORPUS_ESSAY,
 ];

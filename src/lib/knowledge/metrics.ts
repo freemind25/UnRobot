@@ -73,7 +73,7 @@ export const METRIC_CONFIGS: Record<string, MetricConfig> = {
   depth: {
     id: "depth",
     label: "Profondeur",
-    weight: 0.05,
+    weight: 0.03, // réduit de 0.05→0.03 pour activater structuralUniformity
     multiplier: 900,
   },
 
@@ -127,7 +127,7 @@ export const METRIC_CONFIGS: Record<string, MetricConfig> = {
   style: {
     id: "style",
     label: "Style",
-    weight: 0.03,
+    weight: 0.01,
     thresholds: {
       sentLenMin: 15,
       sentLenMax: 30,
@@ -255,6 +255,21 @@ export const METRIC_CONFIGS: Record<string, MetricConfig> = {
   structuralUniformity: {
     id: "structuralUniformity",
     label: "Uniformité structurelle",
-    weight: 0, // observation-only — activer après calibration sur corpus étendu ODL
+    weight: 0.04, // calibré sur 3 665 entrées — Cohen's d=1.817, F1=0.878, threshold=20
+    thresholds: {
+      paraCVHigh: 0.5,
+      paraCVMid: 0.3,
+      paraCVLow: 0.1,
+      headingGapCVLow: 0.2,
+      headingGapCVMid: 0.4,
+      sentCVLow: 0.3,
+      sentCVMid: 0.45,
+    },
+    params: {
+      flatStructureMinParas: 4,
+      flatStructureBonus: 15,
+      diverseElementPenalty: 10,
+      minElementTypesForPenalty: 3,
+    },
   },
 } as const;

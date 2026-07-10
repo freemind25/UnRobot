@@ -11,6 +11,8 @@
 import type { AnalysisModule, AnalysisContext, AnalysisModuleResult } from "./AnalysisModule";
 import { clampScore as clamp } from "./utils";
 import { knowledge } from "./knowledge/registry";
+import { detectLanguage } from "./languageDetect";
+import { AR_GENERIC_PHRASES } from "./knowledge/arabic-constants";
 
 
 const GENERIC_PHRASES = [
@@ -31,9 +33,12 @@ export const voiceModule: AnalysisModule = {
 
     const multiplier = knowledge.multiplier("voice");
 
+    const isArabic = detectLanguage(text).language === "ar";
+
     let genericCount = 0;
     const genericFound: string[] = [];
-    for (const p of GENERIC_PHRASES) {
+    const phrases = isArabic ? [...GENERIC_PHRASES, ...AR_GENERIC_PHRASES] : GENERIC_PHRASES;
+    for (const p of phrases) {
       const re = new RegExp(p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
       const matches = text.match(re) || [];
       if (matches.length) {

@@ -8,6 +8,7 @@
 import type { AnalysisModule, AnalysisContext, AnalysisModuleResult } from "./AnalysisModule";
 import { clampScore as clamp } from "./utils";
 import { knowledge } from "./knowledge/registry";
+import { AR_COMMON_WORDS } from "./knowledge/arabic-constants";
 
 
 const COMMON_WORDS = new Set([
@@ -26,7 +27,7 @@ export const perplexityModule: AnalysisModule = {
 
     const multiplier = knowledge.multiplier("perplexity");
 
-    const commonCount = words.filter((w) => COMMON_WORDS.has(w)).length;
+    const commonCount = words.filter((w) => COMMON_WORDS.has(w) || AR_COMMON_WORDS.has(w)).length;
     const commonRatio = (commonCount / Math.max(1, words.length)) * 100;
     const score = clamp(commonRatio * multiplier);
 

@@ -324,13 +324,13 @@ describe("computeManifest", () => {
 // ===========================================================================
 
 describe("CORPUS_DEFINITIONS", () => {
-  it("has exactly 5 definitions", () => {
-    expect(CORPUS_DEFINITIONS).toHaveLength(5);
+  it("has exactly 6 definitions", () => {
+    expect(CORPUS_DEFINITIONS).toHaveLength(6);
   });
 
-  it("covers S-001 through S-005", () => {
+  it("covers S-001 through S-006", () => {
     const ids = CORPUS_DEFINITIONS.map((d) => d.corpusId);
-    expect(ids).toEqual(["S-001", "S-002", "S-003", "S-004", "S-005"]);
+    expect(ids).toEqual(["S-001", "S-002", "S-003", "S-004", "S-005", "S-006"]);
   });
 
   it("S-001 targets 500 academic texts", () => {
@@ -368,15 +368,27 @@ describe("CORPUS_DEFINITIONS", () => {
     expect(s005.description).toContain("QuillBot");
   });
 
+  it("S-006 targets 1500 essay texts (artem9k)", () => {
+    const s006 = CORPUS_DEFINITIONS[5];
+    expect(s006.name).toBe("Corpus AI Text Detection Pile");
+    expect(s006.targetSize).toBe(1500);
+    expect(s006.language).toEqual(["en"]);
+    expect(s006.description).toContain("artem9k");
+  });
+
   it("all definitions share the same version", () => {
     const versions = new Set(CORPUS_DEFINITIONS.map((d) => d.version));
     expect(versions.size).toBe(1);
   });
 
-  it("all definitions include both fr and en", () => {
+  it("all definitions include both fr and en (except S-006 which is en-only)", () => {
     for (const def of CORPUS_DEFINITIONS) {
-      expect(def.language).toContain("fr");
-      expect(def.language).toContain("en");
+      if (def.corpusId === "S-006") {
+        expect(def.language).toEqual(["en"]);
+      } else {
+        expect(def.language).toContain("fr");
+        expect(def.language).toContain("en");
+      }
     }
   });
 });

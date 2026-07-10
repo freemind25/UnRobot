@@ -20,6 +20,7 @@ import { HUMANIZATION_KNOWLEDGE } from "./humanization";
 import { AI_PHRASES, WEIGHTED_CONNECTORS } from "./phrases";
 import { FR_PATTERNS } from "./patterns-fr";
 import { EN_PATTERNS } from "./patterns-en";
+import { AR_PATTERNS } from "./patterns-ar";
 import type { MetricConfig, DetailRule, ChecklistRule, GlobalConfig, HumanizationKnowledge, HumanizationScoreConfig, ForensicsConfig, WeightedPhrase, WeightedConnector, PatternDef } from "./types";
 
 /**
@@ -145,8 +146,8 @@ export const knowledge = {
 
   // ── AI Patterns (migrated from patterns.ts) ─────────────────────────
 
-  /** Tous les patterns de détection IA (FR + EN + structurels). */
+  /** Tous les patterns de détection IA (FR + EN + AR + structurels). */
   patterns(): PatternDef[] {
-    return [...FR_PATTERNS, ...EN_PATTERNS];
+    return [...FR_PATTERNS, ...EN_PATTERNS, ...AR_PATTERNS];
   },
 } as const;

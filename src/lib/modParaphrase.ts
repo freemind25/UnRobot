@@ -11,6 +11,8 @@
 import type { AnalysisModule, AnalysisContext, AnalysisModuleResult } from "./AnalysisModule";
 import { clampScore as clamp } from "./utils";
 import { knowledge } from "./knowledge/registry";
+import { detectLanguage } from "./languageDetect";
+import { AR_NOMINALIZATIONS, AR_WEAK_VERBS, AR_REFORMULATIONS } from "./knowledge/arabic-constants";
 
 
 const PARAPHRASE_SIGNALS = [
@@ -33,9 +35,26 @@ export const paraphraseModule: AnalysisModule = {
 
     const multiplier = knowledge.multiplier("paraphrase");
 
+    const isArabic = detectLanguage(text).language === "ar";
+
     let signalCount = 0;
-    for (const sig of PARAPHRASE_SIGNALS) {
-      signalCount += (text.match(sig) || []).length;
+    if (isArabic) {
+      for (const w of AR_NOMINALIZATIONS) {
+        const re = new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g");
+        signalCount += (text.match(re) || []).length;
+      }
+      for (const w of AR_WEAK_VERBS) {
+        const re = new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g");
+        signalCount += (text.match(re) || []).length;
+      }
+      for (const w of AR_REFORMULATIONS) {
+        const re = new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g");
+        signalCount += (text.match(re) || []).length;
+      }
+    } else {
+      for (const sig of PARAPHRASE_SIGNALS) {
+        signalCount += (text.match(sig) || []).length;
+      }
     }
 
     const density = signalCount / sentences.length;

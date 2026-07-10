@@ -10,6 +10,8 @@
 import type { AnalysisModule, AnalysisContext, AnalysisModuleResult } from "./AnalysisModule";
 import { clampScore as clamp } from "./utils";
 import { knowledge } from "./knowledge/registry";
+import { detectLanguage } from "./languageDetect";
+import { AR_UNIT_RE } from "./knowledge/arabic-constants";
 
 
 const DIGIT_RE = /\d/g;
@@ -26,9 +28,14 @@ export const depthModule: AnalysisModule = {
 
     const multiplier = knowledge.multiplier("depth");
 
+    const isArabic = detectLanguage(text).language === "ar";
+
     const digits = (text.match(DIGIT_RE) || []).length;
-    const properNouns = (text.match(PROPER_NOUN_RE) || []).length;
-    const concreteDensity = (digits + properNouns) / Math.max(1, words.length);
+    const units = (text.match(AR_UNIT_RE) || []).length;
+    const properNouns = isArabic ? 0 : (text.match(PROPER_NOUN_RE) || []).length;
+    const concreteDensity = isArabic
+      ? (digits + units) / Math.max(1, words.length)
+      : (digits + properNouns) / Math.max(1, words.length);
     const score = clamp(100 - concreteDensity * multiplier);
 
     return {

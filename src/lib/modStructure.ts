@@ -13,6 +13,8 @@
 import type { AnalysisModule, AnalysisContext, AnalysisModuleResult } from "./AnalysisModule";
 import { clampScore as clamp } from "./utils";
 import { knowledge } from "./knowledge/registry";
+import { detectLanguage } from "./languageDetect";
+import { AR_ENUMERATION, AR_GENERIC_HEADERS, AR_CONNECTOR_START } from "./knowledge/arabic-constants";
 
 
 const ENUMERATION_RE = /\b(premi[eè]rement|deuxi[eè]mement|troisi[eè]mement|ensuite|enfin)\b/gi;
@@ -33,9 +35,19 @@ export const structureModule: AnalysisModule = {
     const p = cfg.params!;
 
     let structPoints = 0;
+    const isArabic = detectLanguage(text).language === "ar";
 
     // 1. Énumération ordonnée
-    const enumerations = (text.match(ENUMERATION_RE) || []).length;
+    let enumerations: number;
+    if (isArabic) {
+      enumerations = 0;
+      for (const e of AR_ENUMERATION) {
+        const re = new RegExp(e.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g");
+        enumerations += (text.match(re) || []).length;
+      }
+    } else {
+      enumerations = (text.match(ENUMERATION_RE) || []).length;
+    }
     structPoints += enumerations * p.enumPoints;
 
     // 2. Symétrie des paragraphes
@@ -51,13 +63,22 @@ export const structureModule: AnalysisModule = {
     }
 
     // 3. Headers génériques
-    const genericHeaders = (text.match(GENERIC_HEADERS_RE) || []).length;
+    let genericHeaders: number;
+    if (isArabic) {
+      genericHeaders = 0;
+      for (const h of AR_GENERIC_HEADERS) {
+        const re = new RegExp(`^##\\s*${h.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "gim");
+        genericHeaders += (text.match(re) || []).length;
+      }
+    } else {
+      genericHeaders = (text.match(GENERIC_HEADERS_RE) || []).length;
+    }
     structPoints += genericHeaders * p.headerPoints;
 
     // 4. Connecteurs en début de phrase
-    const sentencesWithConnector = sentences.filter((s) =>
-      CONNECTOR_START_RE.test(s.trim())
-    ).length;
+    const sentencesWithConnector = isArabic
+      ? sentences.filter((s) => AR_CONNECTOR_START.some((c) => s.trim().startsWith(c))).length
+      : sentences.filter((s) => CONNECTOR_START_RE.test(s.trim())).length;
     const connectorStartRatio = sentences.length > 0 ? sentencesWithConnector / sentences.length : 0;
     if (connectorStartRatio > t.connectorHigh) structPoints += p.connectorHighPoints;
     else if (connectorStartRatio > t.connectorMid) structPoints += p.connectorMidPoints;

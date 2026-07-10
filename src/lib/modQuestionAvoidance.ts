@@ -16,6 +16,8 @@
 import type { AnalysisModule, AnalysisContext, AnalysisModuleResult } from "./AnalysisModule";
 import { clampScore as clamp } from "./utils";
 import { knowledge } from "./knowledge/registry";
+import { detectLanguage } from "./languageDetect";
+import { AR_INTERROGATIVE_START_RE, AR_RHETORICAL_RE } from "./knowledge/arabic-constants";
 
 // Regex patterns for question detection
 const QUESTION_MARK_RE = /\?/g;
@@ -41,6 +43,7 @@ export const questionAvoidanceModule: AnalysisModule = {
 
     const multiplier = knowledge.multiplier("questionAvoidance");
     const minSentences = knowledge.param("questionAvoidance", "minSentences") || 5;
+    const isArabic = detectLanguage(text).language === "ar";
 
     // Count total interrogative sentences
     let questionCount = 0;
@@ -50,9 +53,13 @@ export const questionAvoidanceModule: AnalysisModule = {
       const trimmed = s.trim();
       if (!trimmed) continue;
 
-      const hasQuestionMark = /\?$/.test(trimmed);
-      const hasInterrogativeStart = INTERROGATIVE_START_RE.test(trimmed);
-      const hasRhetorical = RHETORICAL_FR.test(trimmed) || RHETORICAL_EN.test(trimmed);
+      const hasQuestionMark = /\?$/.test(trimmed) || (isArabic && /؟$/.test(trimmed));
+      const hasInterrogativeStart = isArabic
+        ? AR_INTERROGATIVE_START_RE.test(trimmed)
+        : INTERROGATIVE_START_RE.test(trimmed);
+      const hasRhetorical = isArabic
+        ? AR_RHETORICAL_RE.test(trimmed)
+        : (RHETORICAL_FR.test(trimmed) || RHETORICAL_EN.test(trimmed));
 
       if (hasRhetorical) rhetoricalCount++;
 

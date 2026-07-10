@@ -1,56 +1,128 @@
 ---
 Task ID: 1
 Agent: main
-Task: Exécuter le pipeline corpus ODL sur de vrais PDFs
+Task: Commitlint anti-UUID — vérification de l'état
 
 Work Log:
-- Vérifié Java 21 (+) et opendataloader-pdf (installé via pip)
-- Créé arxiv-pdfs-urls.txt avec 20 URLs de papers arXiv
-- Exécuté: fetch-pdf-opendataloader.py --corpus S-001 --urls ... --max 10 --language en
-- Résultat: 10/10 PDFs extraits avec succès, 0 erreurs
-- Total: 106,773 mots, avg AI structure signal: 0.5038
-- Fichiers produits: S-001-opendataloader-url.json + manifest + structure
-- Ajouté .gitignore pour exclure les PDFs téléchargés
+- Vérifié que commitlint + husky étaient déjà installés et configurés
+- commitlint.config.js existe avec règle no-uuid-message au niveau warn
+- .husky/commit-msg hook actif, .husky/pre-commit désactivé (TODO)
+- Aucune action nécessaire — tâche déjà complétée dans session précédente
 
 Stage Summary:
-- 10 entrées corpus académiques EN ajoutées via OpenDataLoader URL mode
-- Structural metadata collectée pour calibration future
-- Fichiers: datasets/v3/S-001-opendataloader-url.json (+manifest, +structure)
+- Commitlint anti-UUID : déjà en place, fonctionnel, niveau warn
 
 ---
 Task ID: 2
 Agent: main
-Task: Améliorer la couverture de tests pour les modules anciens
+Task: Calibrer et activer structuralUniformity
 
 Work Log:
-- Analyse exploratoire: 26 modules, 23 enregistrés, 3 PLI non-enregistrés
-- modStructuralRichness = SEUL module sans aucun test dédié (0 tests)
-- Créé src/lib/__tests__/modStructuralRichness.test.ts (18 tests)
-  - Guard clause, texte plat, texte riche, heading depth, listes, tableaux,
-    formules LaTeX, paragraph CV, données retournées, score bounds
-- Ajouté 5 tests edge-case pour modStyleStability (1 chunk, vide, 2 chunks variés, 2 chunks identiques, données CV)
-- Corrigé qaf1-unit-modules.test.ts: assertions 20→23 modules
-- Tous les tests passent (qaf1: 212/212, structuralRichness: 18/18)
+- Lu calibration-structural-uniformity.json : Cohen's d=1.817, F1=0.878, threshold=20
+- Découvert que la calibration avait déjà été exécutée et les seuils internes mis à jour dans le module
+- Mis à jour metrics.ts : weight 0→0.04, ajouté thresholds (7) et params (4)
+- Réduit style 0.03→0.01 et depth 0.05→0.03 pour garder somme=1.00
+- Refactoré modStructuralUniformity.ts : import des seuils depuis METRIC_CONFIGS (plus de magic numbers)
+- Mis à jour docstring du module avec stats de calibration
+- Vérifié : 65/65 tests structuralUniformity passent, 90/93 tests pipeline passent (3 préexistants)
+- Poids total vérifié : 1.0000000000000002 (IEEE 754 ok)
+- Commit : ed2a902 "feat: activate structuralUniformity (weight=0.04) after calibration"
+- Push échoué : pas d'auth GitHub (token nettoyé)
 
 Stage Summary:
-- 23 nouveaux tests créés (18 structuralRichness + 5 styleStability)
-- 2 assertions qaf1 corrigées pour refléter les 23 modules actuels
-- Fichiers: src/lib/__tests__/modStructuralRichness.test.ts, tests/unit/modules/qaf1-unit-modules.test.ts
+- structuralUniformity est maintenant un module actif (weight=0.04, 3e meilleur discriminant)
+- Seuils externalisés dans METRIC_CONFIGS conformément à la convention du projet
+- 2 fichiers modifiés, commit local prêt, push en attente d'auth
 
 ---
 Task ID: 3
 Agent: main
-Task: Créer le module modStructuralUniformity
+Task: Git push
 
 Work Log:
-- Créé src/lib/modStructuralUniformity.ts
-- 5 signaux d'analyse: paragraph CV, heading gap CV, sentence length CV,
-  flat structure bonus, element diversity penalty
-- Observation-only (weight=0) en attente de calibration
-- Complémentaire à structuralRichness (absence vs régularité)
-- Pushé sur GitHub
+- Tentative de push échouée : "could not read Username for 'https://github.com'"
+- Token GH de la session précédente a été nettoyé
+- Remote : https://github.com/freemind25/UnRobot.git
+- Commit local : ed2a902
 
 Stage Summary:
-- Nouveau module: src/lib/modStructuralUniformity.ts
-- Pas encore enregistré dans analysisRegistry.ts (observation-only, pas nécessaire)
-- Prêt pour calibration sur le corpus ODL étendu
+- Push bloqué par absence d'authentification GitHub
+- L'utilisateur doit reconfigurer un token ou pusher manuellement
+
+---
+Task ID: 2
+Agent: main
+Task: Intégrer artem9k/ai-text-detection-pile dans le pipeline UnRobot
+
+Work Log:
+- Analysé l'état existant : S-006.json (1 500 entrées) déjà téléchargé mais NON intégré au pipeline
+- Identifié 4 points de blocage : domaine "essay" manquant, S-006 absent de CORPUS_DEFINITIONS, pas d'entrées canoniques, calibration script filtre par corpusId au lieu de source
+- Ajouté "essay" au CorpusEntry type union et au validateur VALID_DOMAINS
+- Ajouté S-006 à CORPUS_DEFINITIONS (targetSize=1500, en-only, artem9k HuggingFace MIT)
+- Ajouté 6 entrées canoniques S-006 (3 human essays + 3 AI essays) dans canonicalCorpus.ts
+- Corrigé makeEntry() : spread order bug where overrides.metadata erased computed wordCount/sentenceCount
+- Corrigé calibrate-structural-uniformity.ts : ajout de reconnaissance S-006 via e.source==='ai' au lieu de corpusId uniquement
+- Mis à jour les tests : corpus-schema (5→6 définitions), canonicalCorpus (30→36 entrées, import CORPUS_ESSAY), scientificValidation (5→6 corpus)
+- Recalibré : corpus passe de ~3 600 à 5 164 entrées (2 565 AI + 2 599 Human), Cohen's d=0.892, F1=0.790
+
+Stage Summary:
+- S-006 (artem9k/ai-text-detection-pile) est maintenant pleinement intégré au pipeline
+- 169 tests passent (corpus-schema: 43, canonicalCorpus: 101, modStructuralUniformity: 25)
+- Calibration recalibrée avec le corpus enrichi (essay domain n=750 AI, paraCV mean=0.574)
+- Fichiers modifiés : corpusSchema.ts, canonicalCorpus.ts, calibrate-structural-uniformity.ts, 3 fichiers de test
+
+---
+Task ID: 2-a
+Agent: main
+Task: Arabic language support in 24 detection modules + Per-language ML calibration
+
+Work Log:
+- Created src/lib/knowledge/patterns-ar.ts with 35 Arabic AI detection patterns (emphase, vocabulaire IA, connecteurs, formulations stéréotypées, chatbot artefacts, conclusions vides, jargon, paraphrase, questions rhétoriques, énumérations, headers structuraux)
+- Created src/lib/languageDetect.ts — centralized language detection (FR/EN/AR/mixed) using function word frequency analysis
+- Updated src/lib/utils.ts — splitSentences() now handles Arabic ؟؛… alongside .!?
+- Updated src/lib/knowledge/phrases.ts — added 15 Arabic AI phrases + 10 Arabic weighted connectors
+- Updated src/lib/knowledge/registry.ts — LIC patterns() now includes AR_PATTERNS
+- Created src/lib/knowledge/arabic-constants.ts — centralized Arabic linguistic data (word regex, function words, generic phrases, informal markers, pronouns, interrogatives, paraphrase signals, enumeration, connectors, passive voice, common words, citation markers, example markers, unit patterns)
+- Adapted 13 detection modules for Arabic: modVoice, modPerfection, modPerplexity, modQuestionAvoidance, modPersonalization, modParaphrase, modStructure, modPassiveVoice, modOrthographicPerfection, modStyle, modDepth, modRepetition, modTransitionDensity
+- Updated src/lib/ml/featureExtractor.ts — combined Latin+Arabic word regex, Arabic function words, Arabic generic phrases, Arabic enumeration, Arabic question marks, Arabic personal markers, Arabic paraphrase signals, Arabic connector-start patterns, Arabic unit detection
+- Created scripts/calibrate-per-language-ml.py — per-language threshold optimization
+- Created src/lib/ml/perLanguageThresholds.ts — ML calibration: FR threshold=23%, EN threshold=59%, AR threshold=45%
+
+Stage Summary:
+- Arabic human text: score 27/100 ✓
+- Arabic AI text: score 68/100 ✓
+- All regex patterns validated
+- TypeScript compilation clean (0 errors)
+- 101 corpus tests passing
+---
+Task ID: 1
+Agent: main
+Task: Réentraîner le modèle ONNX v3 avec features enrichies alignées sur featureExtractor.ts
+
+Work Log:
+- Analysé les 11 différences entre export-onnx-v2.py et featureExtractor.ts (Arabic mismatch)
+- Réécrit scripts/export-onnx-v3.py avec extraction 100% alignée:
+  - is_arabic() utilise les chars (pas les mots), threshold 0.3
+  - Passive voice skip pour arabe
+  - AR_PERSONAL_RE / AR_UNIT_RE pour personalisation arabe
+  - AR_CONNECTOR_START complet (11 entrées)
+  - AR_ENUMERATION avec tatweel (8 entrées)
+  - AR_NOMINALIZATIONS / AR_WEAK_VERBS / AR_REFORMULATIONS complets
+  - 24 AR_GENERIC_PHRASES, 43 AR_FUNCTION_WORDS
+  - Certainty adverbs splités par langue
+  - WEIGHTED_CONNECTORS avec toutes les entrées arabes
+  - splitSentences sans filtre len>10
+- Installé onnxmltools 1.16.0
+- Entraîné XGBoost v3: F1=0.9725, AUC=0.9954 (vs v2: F1=0.9059, AUC=0.9717)
+- Exporté ONNX v3: 242.9 KB (+ gzip 40.6 KB)
+- Mis à jour modelService.ts: cascade v3→v2→v1→builtin
+- Mis à jour perLanguageThresholds.ts: EN=0.50, FR=0.30, AR=0.45
+
+Stage Summary:
+- Modèle ONNX v3: public/models/ai-detector-v3.onnx (242.9 KB)
+- F1 amélioré de 0.9059 → 0.9725 (+7.2 points)
+- AUC amélioré de 0.9717 → 0.9954
+- FR: F1=0.9956, Cohen d=16.18 (vs 13.50 en v2)
+- EN: F1=0.9916, Cohen d=9.48 (vs 9.12 en v2)
+- 1374/1572 tests passent (pas de nouveaux échecs)
+

@@ -279,7 +279,7 @@ export interface CorpusEntry {
   /** Provenance of the text */
   source: "human" | "ai" | "humanized";
   /** Domain category */
-  domain: "academic" | "journalistic" | "technical" | "creative" | "conversational";
+  domain: "academic" | "journalistic" | "technical" | "creative" | "conversational" | "essay";
   /** Language code */
   language: "fr" | "en";
   /** Which LLM generated the text (when source is "ai") */
@@ -389,6 +389,15 @@ export const CORPUS_DEFINITIONS: CorpusDefinition[] = [
     language: ["fr", "en"],
     targetSize: 300,
   },
+  {
+    corpusId: "S-006",
+    name: "Corpus AI Text Detection Pile",
+    description:
+      "Balanced AI vs human essay corpus from HuggingFace artem9k/ai-text-detection-pile (MIT license). 750 human essays + 750 AI-generated essays (GPT-2, GPT-3, ChatGPT, GPT-J). English, domain=essay. Used for cross-model detection calibration.",
+    version: "2026.07.0",
+    language: ["en"],
+    targetSize: 1500,
+  },
 ];
 
 // ---------------------------------------------------------------------------
@@ -401,6 +410,7 @@ const VALID_DOMAINS = new Set<string>([
   "technical",
   "creative",
   "conversational",
+  "essay",
 ]);
 
 const VALID_SOURCES = new Set<string>(["human", "ai", "humanized"]);

@@ -312,3 +312,23 @@ export function analyzeDegeneration(text: string): DegenerationResult {
 
   return { score, causes, summary };
 }
+
+// ── AnalysisModule wrapper (observation-only) ──────────────────────
+
+import type { AnalysisModule, AnalysisContext, AnalysisModuleResult } from "./AnalysisModule";
+
+export const modDegeneration: AnalysisModule = {
+  id: "degeneration",
+  label: "Dégénérescence neurale",
+  weight: 0,
+  execute(_text: string, _ctx: AnalysisContext): AnalysisModuleResult {
+    const result = analyzeDegeneration(_text);
+    return {
+      score: result.score,
+      data: {
+        causeCount: result.causes.length,
+        summary: result.summary,
+      },
+    };
+  },
+};

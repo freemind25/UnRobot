@@ -4,7 +4,7 @@
  * Tests all 30 derived metric functions, range validation,
  * semantic correctness, and registry integration.
  */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import {
   aiLikelihood,
   humanConfidence,
@@ -39,6 +39,72 @@ import {
   DERIVED_METRICS,
   computeAllDerivedMetrics,
 } from "../derivedMetrics";
+
+// ── Mock ScientificRegistry (not exported from source module) ──────────
+// Use vi.hoisted so the ref is available inside the vi.mock factory.
+const { mockRegistryRef } = vi.hoisted(() => ({
+  mockRegistryRef: {
+    computeFn: null as ((scores: Record<string, number>) => Record<string, number>) | null,
+  },
+}));
+
+// Wire the real computeAllDerivedMetrics into the mock (runs after imports)
+mockRegistryRef.computeFn = computeAllDerivedMetrics;
+
+vi.mock("../../scientificRegistry", () => ({
+  ScientificRegistry: class MockScientificRegistry {
+    private data = new Map<string, { value: number; source: string }>();
+    private _registered = false;
+
+    constructor() {
+      // Simulate 20 core metrics pre-registered
+      const coreIds = [
+        "burstiness", "vocabulary", "semanticRepetition", "paragraphBalance",
+        "transition", "entropy", "compressionRatio", "zipf", "passiveVoice",
+        "perfection", "voice", "perplexity", "depth", "structure",
+        "personalization", "paraphrase", "style", "forensics", "pattern",
+        "punctuationRhythm",
+      ];
+      for (const id of coreIds) {
+        this.data.set(id, { value: 50, source: "calibrated" });
+      }
+    }
+
+    getMetricSummary() {
+      return { totalMetrics: this.data.size };
+    }
+
+    registerDerivedMetrics(scores: Record<string, number>) {
+      if (this._registered) return;
+      this._registered = true;
+      const fn = mockRegistryRef.computeFn;
+      if (fn) {
+        const derived = fn(scores);
+        for (const [id, value] of Object.entries(derived)) {
+          this.data.set(id, { value, source: "derived" });
+        }
+      }
+    }
+
+    getCurrent(id: string) {
+      const d = this.data.get(id);
+      if (!d) return null;
+      return {
+        metricId: id,
+        value: d.value,
+        source: d.source,
+        version: "2026.07.0",
+        timestamp: "",
+        rationale: "",
+      };
+    }
+
+    size() {
+      return this.data.size;
+    }
+  },
+}));
+
 import { ScientificRegistry } from "../../scientificRegistry";
 
 // ── Shared fixtures ──────────────────────────────────────────────────────

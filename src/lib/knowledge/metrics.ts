@@ -252,6 +252,24 @@ export const METRIC_CONFIGS: Record<string, MetricConfig> = {
     multiplier: 1.0,
   },
 
+  styleDrift: {
+    id: "styleDrift",
+    label: "Dérive de style",
+    weight: 0.0, // observation-only (async, refresh via refreshDriftCache)
+  },
+
+  degeneration: {
+    id: "degeneration",
+    label: "Dégénérescence neurale",
+    weight: 0.0, // observation-only - extraction skill-2.md Feature 5
+  },
+
+  retrievalComposition: {
+    id: "retrievalComposition",
+    label: "Retrieval vs Composition",
+    weight: 0.0, // observation-only - extraction skill-2.md Feature 7
+  },
+
   structuralUniformity: {
     id: "structuralUniformity",
     label: "Uniformité structurelle",

@@ -36,6 +36,8 @@ import { questionAvoidanceModule } from "./modQuestionAvoidance";
 import { orthographicPerfectionModule } from "./modOrthographicPerfection";
 import { structuralRichnessModule } from "./modStructuralRichness";
 import { structuralUniformityModule } from "./modStructuralUniformity";
+import { modDegeneration } from "./modDegeneration";
+import { modRetrievalComposition } from "./modRetrievalComposition";
 
 /**
  * Registre ordonné des modules d'analyse.
@@ -67,6 +69,8 @@ export const analysisModules: AnalysisModule[] = [
   orthographicPerfectionModule,
   structuralRichnessModule,  // observation-only (weight=0)
   structuralUniformityModule, // observation-only (weight=0)
+  modDegeneration,            // observation-only - skill-2.md Feature 5
+  modRetrievalComposition,    // observation-only - skill-2.md Feature 7
 ];
 
 /**

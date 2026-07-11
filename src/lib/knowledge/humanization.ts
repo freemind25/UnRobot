@@ -120,11 +120,20 @@ const CLASSIFICATION_RULES: ClassificationRule[] = [
   {
     name: "ai_brute",
     conditions: [
-      { score: "aiScore", op: ">", value: 60 },
+      { score: "aiScore", op: ">=", value: 60 },
       { score: "humanizationProbability", op: "<", value: 35 },
     ],
     classification: "ai",
     label: "Texte compatible avec une génération IA brute",
+  },
+  {
+    name: "ai_brute_phrases",
+    conditions: [
+      { score: "aiScore", op: ">=", value: 30 },
+      { score: "aiPhraseDensity", op: ">", value: 15 },
+    ],
+    classification: "ai",
+    label: "Texte compatible avec une génération IA (phrases caractéristiques détectées)",
   },
   {
     name: "ai_humanized_primary",
@@ -189,6 +198,7 @@ const LISTS: HumanizationLists = {
     "delve into", "à l'ère du", "dans le monde de", "enjeux majeurs",
     "cette approche permet", "solution innovante", "en conclusion",
     "une chose est certaine", "il est clair que",
+    "as an AI", "en tant qu'intelligence artificielle",
   ],
   formalMarkers: [
     "en effet", "par conséquent", "il convient de", "ainsi que",

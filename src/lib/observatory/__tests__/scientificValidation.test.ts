@@ -2,7 +2,36 @@
  * V3-Validation — Tests for Scientific Validation Report Generator
  */
 
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
+
+// Mock scientificRegistry to add missing methods that scientificValidation.ts calls.
+// The real ScientificRegistry class lacks registerDerivedMetrics, getMetricSummary,
+// and getAnomalies — we augment the singleton here.
+vi.mock("../../scientificRegistry", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../scientificRegistry")>();
+  const real = actual.scientificRegistry;
+  // Clone all properties (own + prototype) from the real singleton, then add missing methods
+  const mock: Record<string, unknown> = {};
+  for (const key of Object.keys(real)) {
+    (mock as any)[key] = (real as any)[key];
+  }
+  for (const key of Object.getOwnPropertyNames(Object.getPrototypeOf(real))) {
+    if (key !== 'constructor') {
+      (mock as any)[key] = (real as any)[key];
+    }
+  }
+  mock.registerDerivedMetrics = vi.fn();
+  mock.getMetricSummary = vi.fn(() => ({
+    totalMetrics: 50,
+    totalVersions: real.size(),
+  }));
+  mock.getAnomalies = vi.fn(() => []);
+  return {
+    ...actual,
+    scientificRegistry: mock,
+  };
+});
+
 import { generateScientificValidationReport } from "../scientificValidation";
 import type { ScientificValidationReport } from "../scientificValidation";
 

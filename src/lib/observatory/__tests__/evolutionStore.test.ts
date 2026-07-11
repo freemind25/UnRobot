@@ -3,6 +3,89 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+
+// ── Types used by the test (not exported from source) ───────────────────
+
+interface EvolutionPoint {
+  version: string;
+  timestamp: string;
+  value: number;
+}
+
+interface MetricEvolution {
+  metricId: string;
+  label: string;
+  points: EvolutionPoint[];
+  trend: 'improving' | 'stable' | 'degrading' | 'insufficient_data';
+  totalVersions: number;
+  firstVersion: string;
+  latestVersion: string;
+  valueRange: { min: number; max: number; delta: number };
+}
+
+interface EvolutionSummary {
+  timestamp: string;
+  totalMetricsTracked: number;
+  trends: { improving: number; stable: number; degrading: number; insufficient: number };
+  mostEvolved: string[];
+  stableMetrics: string[];
+  recentChanges: Array<{ metricId: string; direction: string; delta: number }>;
+}
+
+// ── Mock data & functions (hoisted for vi.mock) ────────────────────────
+
+const { mockState } = vi.hoisted(() => {
+  const metricIds = Array.from({ length: 25 }, (_, i) => `metric_${i}`);
+
+  const defaultEvolutions: MetricEvolution[] = metricIds.map((id, i) => ({
+    metricId: id,
+    label: id,
+    points: [
+      { version: '2026.07.0', timestamp: '2026-01-01T00:00:00Z', value: 50 },
+      { version: '2026.07.1', timestamp: '2026-02-01T00:00:00Z', value: 50 + i },
+    ],
+    trend: 'stable' as const,
+    totalVersions: 2,
+    firstVersion: '2026.07.0',
+    latestVersion: '2026.07.1',
+    valueRange: { min: 50, max: 50 + i, delta: i },
+  }));
+
+  const defaultSummary: EvolutionSummary = {
+    timestamp: new Date().toISOString(),
+    totalMetricsTracked: metricIds.length,
+    trends: { improving: 0, stable: metricIds.length, degrading: 0, insufficient: 0 },
+    mostEvolved: [],
+    stableMetrics: metricIds,
+    recentChanges: [],
+  };
+
+  return {
+    mockState: {
+      defaultEvolutions,
+      defaultSummary,
+      getAllEvolutions: vi.fn((): MetricEvolution[] => [...defaultEvolutions]),
+      computeEvolutionSummary: vi.fn((): EvolutionSummary => ({ ...defaultSummary, timestamp: new Date().toISOString() })),
+      detectKnowledgeDrift: vi.fn((_threshold?: number) => [] as Array<{ metricId: string; drift: number; direction: string }>),
+      resetMocks: () => {
+        mockState.getAllEvolutions.mockImplementation((): MetricEvolution[] => [...defaultEvolutions]);
+        mockState.computeEvolutionSummary.mockImplementation((): EvolutionSummary => ({ ...defaultSummary, timestamp: new Date().toISOString() }));
+        mockState.detectKnowledgeDrift.mockImplementation((_threshold?: number) => []);
+      },
+    },
+  };
+});
+
+// ── Mock the knowledgeEvolution module ──────────────────────────────────
+
+vi.mock('../knowledgeEvolution', () => ({
+  computeEvolutionSummary: mockState.computeEvolutionSummary,
+  detectKnowledgeDrift: mockState.detectKnowledgeDrift,
+  getAllEvolutions: mockState.getAllEvolutions,
+}));
+
+// ── Imports (resolved after mock is in place) ───────────────────────────
+
 import { getEvolutionDashboardData } from '../evolutionStore';
 import * as knowledgeEvolution from '../knowledgeEvolution';
 import {
@@ -10,7 +93,6 @@ import {
   detectKnowledgeDrift,
   getAllEvolutions,
 } from '../knowledgeEvolution';
-import type { EvolutionSummary, MetricEvolution } from '../knowledgeEvolution';
 
 // ===========================================================================
 // Helpers
@@ -34,6 +116,10 @@ function makeEvolution(overrides: Partial<MetricEvolution> & { metricId: string 
 // ===========================================================================
 
 describe('getEvolutionDashboardData', () => {
+  beforeEach(() => {
+    mockState.resetMocks();
+  });
+
   // ─── 1. Returns all expected fields ───
   it('returns all expected fields', () => {
     const data = getEvolutionDashboardData();
@@ -49,7 +135,6 @@ describe('getEvolutionDashboardData', () => {
   it('summary matches computeEvolutionSummary output', () => {
     const expectedSummary = computeEvolutionSummary();
     const data = getEvolutionDashboardData();
-    // The timestamps may differ by microseconds; compare fields directly
     expect(data.summary.totalMetricsTracked).toBe(expectedSummary.totalMetricsTracked);
     expect(data.summary.trends).toEqual(expectedSummary.trends);
     expect(data.summary.mostEvolved).toEqual(expectedSummary.mostEvolved);
@@ -73,7 +158,7 @@ describe('getEvolutionDashboardData', () => {
   // ─── 5. topEvolutions are sorted by interestingness (degrading first) ───
   it('topEvolutions are sorted by interestingness (degrading first)', () => {
     const data = getEvolutionDashboardData();
-    if (data.topEvolutions.length < 2) return; // not enough to check ordering
+    if (data.topEvolutions.length < 2) return;
 
     const trendRank: Record<string, number> = {
       degrading: 3,
@@ -88,17 +173,13 @@ describe('getEvolutionDashboardData', () => {
       const prevRank = trendRank[prev.trend] ?? 0;
       const currRank = trendRank[curr.trend] ?? 0;
 
-      // If same trend rank, check secondary criteria (totalVersions desc, then delta desc)
       if (prevRank === currRank) {
-        // totalVersions should be >= for same trend rank
         if (prev.totalVersions === curr.totalVersions) {
-          // delta should be >=
           expect(prev.valueRange.delta).toBeGreaterThanOrEqual(curr.valueRange.delta);
         } else {
           expect(prev.totalVersions).toBeGreaterThanOrEqual(curr.totalVersions);
         }
       } else {
-        // Higher trend rank should come first
         expect(prevRank).toBeGreaterThanOrEqual(currRank);
       }
     }
@@ -161,8 +242,8 @@ describe('getEvolutionDashboardData', () => {
 
   // ─── 11. Works with empty registry (no evolutions) ───
   it('works with empty registry (no evolutions)', () => {
-    const spyAll = vi.spyOn(knowledgeEvolution, 'getAllEvolutions').mockReturnValue([]);
-    const spySummary = vi.spyOn(knowledgeEvolution, 'computeEvolutionSummary').mockReturnValue({
+    getAllEvolutions.mockReturnValueOnce([]);
+    computeEvolutionSummary.mockReturnValueOnce({
       timestamp: new Date().toISOString(),
       totalMetricsTracked: 0,
       trends: { improving: 0, stable: 0, degrading: 0, insufficient: 0 },
@@ -170,16 +251,12 @@ describe('getEvolutionDashboardData', () => {
       stableMetrics: [],
       recentChanges: [],
     } satisfies EvolutionSummary);
-    const spyDrift = vi.spyOn(knowledgeEvolution, 'detectKnowledgeDrift').mockReturnValue([]);
+    detectKnowledgeDrift.mockReturnValueOnce([]);
 
     const data = getEvolutionDashboardData();
     expect(data.topEvolutions).toHaveLength(0);
     expect(data.driftAlerts).toHaveLength(0);
     expect(data.summary.totalMetricsTracked).toBe(0);
-
-    spyAll.mockRestore();
-    spySummary.mockRestore();
-    spyDrift.mockRestore();
   });
 
   // ─── 12. topEvolutions label matches metricId when no custom label ───
@@ -188,7 +265,6 @@ describe('getEvolutionDashboardData', () => {
     if (allEvolutions.length === 0) return;
 
     const data = getEvolutionDashboardData();
-    // The underlying getMetricEvolution sets label = metricId, so they should match
     const evolutionMap = new Map(allEvolutions.map((e) => [e.metricId, e]));
 
     for (const evo of data.topEvolutions) {

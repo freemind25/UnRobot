@@ -277,3 +277,25 @@ export function analyzeRetrievalComposition(text: string): RetrievalCompositionR
 
   return { retrievalScore, compositionScore, ratio, signals, comment };
 }
+
+// ── AnalysisModule wrapper (observation-only) ──────────────────────
+
+import type { AnalysisModule, AnalysisContext, AnalysisModuleResult } from "./AnalysisModule";
+
+export const modRetrievalComposition: AnalysisModule = {
+  id: "retrievalComposition",
+  label: "Retrieval vs Composition",
+  weight: 0,
+  execute(_text: string, _ctx: AnalysisContext): AnalysisModuleResult {
+    const result = analyzeRetrievalComposition(_text);
+    return {
+      score: Math.round(result.retrievalScore * 0.5 + result.compositionScore * 0.5),
+      data: {
+        retrievalScore: result.retrievalScore,
+        compositionScore: result.compositionScore,
+        ratio: Math.round(result.ratio * 1000) / 1000,
+        comment: result.comment,
+      },
+    };
+  },
+};

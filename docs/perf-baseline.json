@@ -1,104 +1,303 @@
 {
   "version": "v2.0-alpha",
-  "date": "2026-07-11T07:15:29.814Z",
+  "date": "2026-07-11T17:16:15.050Z",
   "node": "v24.18.0",
   "measurements": [
     {
       "wordCount": 1008,
       "style": "ai",
       "iterations": 20,
-      "totalTimeMs": 98.52,
-      "avgTimeMs": 4.93,
-      "minTimeMs": 4.75,
-      "maxTimeMs": 5.5,
-      "wordsPerSecond": 204626,
-      "memoryDeltaMB": 16.82
+      "totalTimeMs": 97.92,
+      "avgTimeMs": 4.9,
+      "minTimeMs": 4.73,
+      "maxTimeMs": 5.46,
+      "wordsPerSecond": 205875,
+      "memoryDeltaMB": 16.97
     },
     {
       "wordCount": 990,
       "style": "human",
       "iterations": 20,
-      "totalTimeMs": 85.4,
-      "avgTimeMs": 4.27,
+      "totalTimeMs": 85.97,
+      "avgTimeMs": 4.3,
       "minTimeMs": 4,
-      "maxTimeMs": 5.17,
-      "wordsPerSecond": 231844,
-      "memoryDeltaMB": -46.21
+      "maxTimeMs": 5.18,
+      "wordsPerSecond": 230318,
+      "memoryDeltaMB": -45.37
     },
     {
       "wordCount": 9756,
       "style": "ai",
       "iterations": 10,
-      "totalTimeMs": 411.77,
-      "avgTimeMs": 41.18,
-      "minTimeMs": 40.45,
-      "maxTimeMs": 41.98,
-      "wordsPerSecond": 236928,
-      "memoryDeltaMB": 6.91
+      "totalTimeMs": 413.55,
+      "avgTimeMs": 41.36,
+      "minTimeMs": 40.77,
+      "maxTimeMs": 41.94,
+      "wordsPerSecond": 235908,
+      "memoryDeltaMB": 6.16
     },
     {
       "wordCount": 9690,
       "style": "human",
       "iterations": 10,
-      "totalTimeMs": 345.92,
-      "avgTimeMs": 34.59,
-      "minTimeMs": 33.79,
-      "maxTimeMs": 35.28,
-      "wordsPerSecond": 280124,
-      "memoryDeltaMB": -20.32
+      "totalTimeMs": 347.92,
+      "avgTimeMs": 34.79,
+      "minTimeMs": 34.08,
+      "maxTimeMs": 35.39,
+      "wordsPerSecond": 278509,
+      "memoryDeltaMB": -20.57
     },
     {
       "wordCount": 48672,
       "style": "ai",
       "iterations": 5,
-      "totalTimeMs": 1447.25,
-      "avgTimeMs": 289.45,
-      "minTimeMs": 286.86,
-      "maxTimeMs": 291.63,
-      "wordsPerSecond": 168153,
-      "memoryDeltaMB": 5.79
+      "totalTimeMs": 1446.22,
+      "avgTimeMs": 289.24,
+      "minTimeMs": 286.56,
+      "maxTimeMs": 291.42,
+      "wordsPerSecond": 168273,
+      "memoryDeltaMB": 6.61
     },
     {
       "wordCount": 48390,
       "style": "human",
       "iterations": 5,
-      "totalTimeMs": 1264.69,
-      "avgTimeMs": 252.94,
-      "minTimeMs": 249.22,
-      "maxTimeMs": 259.44,
-      "wordsPerSecond": 191312,
-      "memoryDeltaMB": 9.02
+      "totalTimeMs": 1310.54,
+      "avgTimeMs": 262.11,
+      "minTimeMs": 249.14,
+      "maxTimeMs": 291.01,
+      "wordsPerSecond": 184619,
+      "memoryDeltaMB": -65.77
     },
     {
       "wordCount": 97308,
       "style": "ai",
       "iterations": 3,
-      "totalTimeMs": 1658.1,
-      "avgTimeMs": 552.7,
-      "minTimeMs": 548.12,
-      "maxTimeMs": 558.27,
-      "wordsPerSecond": 176059,
-      "memoryDeltaMB": 16.95
+      "totalTimeMs": 1718.56,
+      "avgTimeMs": 572.85,
+      "minTimeMs": 555.03,
+      "maxTimeMs": 608.49,
+      "wordsPerSecond": 169866,
+      "memoryDeltaMB": 31.73
     },
     {
       "wordCount": 96780,
       "style": "human",
       "iterations": 3,
-      "totalTimeMs": 1491.84,
-      "avgTimeMs": 497.28,
-      "minTimeMs": 491.19,
-      "maxTimeMs": 500.88,
-      "wordsPerSecond": 194619,
-      "memoryDeltaMB": 88.11
+      "totalTimeMs": 1497.91,
+      "avgTimeMs": 499.3,
+      "minTimeMs": 472.81,
+      "maxTimeMs": 539.46,
+      "wordsPerSecond": 193830,
+      "memoryDeltaMB": -100.63
     }
   ],
   "memoryLeak": {
     "iterations": 20,
     "memoryStartMB": 63,
     "memoryEndMB": 77,
-    "growthMB": 14.1,
-    "growthPercent": 22.49,
+    "growthMB": 14.11,
+    "growthPercent": 22.51,
     "passed": true
   },
-  "bundle": null
+  "bundle": {
+    "totalSizeKB": 27708,
+    "mainChunkKB": 56,
+    "onnxChunkKB": 387,
+    "chunkCount": 48,
+    "chunks": [
+      {
+        "name": "ort-wasm-simd-threaded.jsep-DC5y_g6C.wasm",
+        "sizeKB": 26199
+      },
+      {
+        "name": "index-DIxpTyyk.js",
+        "sizeKB": 687
+      },
+      {
+        "name": "onnx-1SmNj7FJ.js",
+        "sizeKB": 387
+      },
+      {
+        "name": "textProcessor.worker-C4ZV65zK.js",
+        "sizeKB": 193
+      },
+      {
+        "name": "index-CE6CufGv.css",
+        "sizeKB": 56
+      },
+      {
+        "name": "TransferLearningPanel-D8DPG0cS.js",
+        "sizeKB": 23
+      },
+      {
+        "name": "FixesPanel-EJCPZ8mP.js",
+        "sizeKB": 18
+      },
+      {
+        "name": "WritingCoachPanel-CFYDAcha.js",
+        "sizeKB": 18
+      },
+      {
+        "name": "AIAnalysis-JGiXbuFZ.js",
+        "sizeKB": 15
+      },
+      {
+        "name": "ConsistencyLabPanel-PoeBFw_Y.js",
+        "sizeKB": 12
+      },
+      {
+        "name": "HumanizeLog-B1jccj0v.js",
+        "sizeKB": 10
+      },
+      {
+        "name": "PlagiarismPanel-CLRCK2np.js",
+        "sizeKB": 9
+      },
+      {
+        "name": "SignatureDriftPanel-DqhhHEEr.js",
+        "sizeKB": 8
+      },
+      {
+        "name": "FingerprintManager-B2OvvtGe.js",
+        "sizeKB": 7
+      },
+      {
+        "name": "react-lCSYwAWP.js",
+        "sizeKB": 7
+      },
+      {
+        "name": "BeforeAfterDiffView-B_e2r-J0.js",
+        "sizeKB": 6
+      },
+      {
+        "name": "StyleDistancePanel-Dc-re44P.js",
+        "sizeKB": 6
+      },
+      {
+        "name": "EvolutionPanel-w6oPfPOj.js",
+        "sizeKB": 4
+      },
+      {
+        "name": "SentenceInspector-m2q15e2k.js",
+        "sizeKB": 4
+      },
+      {
+        "name": "CleaningStats-E8KeMOFF.js",
+        "sizeKB": 3
+      },
+      {
+        "name": "EvidenceGraph-Do0ULpMA.js",
+        "sizeKB": 3
+      },
+      {
+        "name": "RuleInspector-ByFVPX-i.js",
+        "sizeKB": 3
+      },
+      {
+        "name": "TransformationReplay-DQKdrgpJ.js",
+        "sizeKB": 3
+      },
+      {
+        "name": "humanizationV2-CSg-Wl2Q.js",
+        "sizeKB": 3
+      },
+      {
+        "name": "DetectionSimulation-BJmkSxLt.js",
+        "sizeKB": 2
+      },
+      {
+        "name": "HumanizationHeatmap-BYWXldGs.js",
+        "sizeKB": 2
+      },
+      {
+        "name": "ProgressiveHumanizationSlider-DPii2FE1.js",
+        "sizeKB": 2
+      },
+      {
+        "name": "SentenceTimeline-CyghYNqE.js",
+        "sizeKB": 2
+      },
+      {
+        "name": "dialog-BzK--9Hq.js",
+        "sizeKB": 2
+      },
+      {
+        "name": "progress-CdAlYszB.js",
+        "sizeKB": 2
+      },
+      {
+        "name": "styleDistance-t6pxdgf3.js",
+        "sizeKB": 2
+      },
+      {
+        "name": "HumanizationModeSelector-BNBr3vLd.js",
+        "sizeKB": 1
+      },
+      {
+        "name": "badge-zt88w-0C.js",
+        "sizeKB": 1
+      },
+      {
+        "name": "cpu-AvnSbMjP.js",
+        "sizeKB": 1
+      },
+      {
+        "name": "createLucideIcon-By_DvWg7.js",
+        "sizeKB": 1
+      },
+      {
+        "name": "rolldown-runtime-aKtaBQYM.js",
+        "sizeKB": 1
+      },
+      {
+        "name": "arrow-down-BZpTETYt.js",
+        "sizeKB": 0
+      },
+      {
+        "name": "arrow-right-left-B_DctkqT.js",
+        "sizeKB": 0
+      },
+      {
+        "name": "chevron-up-CHCkYBAu.js",
+        "sizeKB": 0
+      },
+      {
+        "name": "circle-alert-B0Qfc1TM.js",
+        "sizeKB": 0
+      },
+      {
+        "name": "circle-check-DRRrnWf6.js",
+        "sizeKB": 0
+      },
+      {
+        "name": "circle-x-BWDflBnn.js",
+        "sizeKB": 0
+      },
+      {
+        "name": "database-CkjkZylO.js",
+        "sizeKB": 0
+      },
+      {
+        "name": "eye-DUjgkPHD.js",
+        "sizeKB": 0
+      },
+      {
+        "name": "info-DjHbJQNF.js",
+        "sizeKB": 0
+      },
+      {
+        "name": "jsx-runtime-DKdBMi_L.js",
+        "sizeKB": 0
+      },
+      {
+        "name": "repeat-zTqBAQg6.js",
+        "sizeKB": 0
+      },
+      {
+        "name": "skeleton-CYttNetl.js",
+        "sizeKB": 0
+      }
+    ]
+  }
 }

@@ -199,6 +199,9 @@ export const TextCleaner: React.FC = () => {
         <Button variant="outline" size="sm" onClick={() => setShowFixes(p => !p)} className={showFixes ? "border-signal/50 text-signal" : ""} disabled={!analysis}>
           <Wrench className="w-3.5 h-3.5" /> Suggestions
         </Button>
+        <Button variant="outline" size="sm" onClick={() => setShowTargeted(p => !p)} className={showTargeted ? "border-blue-500/60 text-blue-500 bg-blue-500/5" : ""} disabled={!hasText}>
+          <Sparkles className="w-3.5 h-3.5" /> Humanisation ciblée
+        </Button>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -245,8 +248,8 @@ export const TextCleaner: React.FC = () => {
         </Suspense>
       )}
 
-      {/* Humanisation ciblée — affiché après analyse si score > 40, ou manuel */}
-      {(showTargeted || (analysis && analysis.score > 40)) && (
+      {/* Humanisation ciblée - onglet dédié */}
+      {showTargeted && (
         <Suspense fallback={<PanelFallback />}>
           <TargetedHumanizePanel
             text={text}

@@ -73,7 +73,13 @@ export function runBenchmark(config: BenchmarkConfig): V3BenchmarkResult {
       continue;
     }
 
-    if (classification === "ai") {
+    // Treat all AI-origin classifications as "ai" for benchmark purposes
+    const isAIClassification =
+      classification === "ai" ||
+      classification === "ai_humanized" ||
+      classification === "ai_paraphrased";
+
+    if (isAIClassification) {
       if (isAI) {
         tp++;
         correct++;

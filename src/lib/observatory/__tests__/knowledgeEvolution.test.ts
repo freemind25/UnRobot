@@ -1,147 +1,170 @@
 /**
  * Tests for Knowledge Evolution Tracker (Obs-P5)
  *
- * Verifies metric-level evolution tracking: trends, drift detection,
- * summary aggregation, and French report formatting.
+ * Verifies metric-level evolution tracking: snapshot capture,
+ * summary computation, trend detection, and change enrichment.
  */
 
 import { describe, it, expect } from 'vitest';
 import {
-  getMetricEvolution,
-  getAllEvolutions,
+  captureKnowledgeSnapshot,
   computeEvolutionSummary,
-  formatEvolutionReport,
-  detectKnowledgeDrift,
 } from '../knowledgeEvolution';
-import { scientificRegistry } from '../../scientificRegistry';
-import type { MetricEvolution } from '../knowledgeEvolution';
+import type {
+  KnowledgeEvolutionPoint,
+  EvolutionSummary,
+  EvolutionTrend,
+} from '../knowledgeEvolution';
 
-const VALID_TRENDS = ['improving', 'stable', 'degrading', 'insufficient_data'] as const;
+const VALID_TRENDS: EvolutionTrend[] = ['expanding', 'contracting', 'stable'];
+
+// Helper to create a KnowledgeEvolutionPoint with sensible defaults
+function makePoint(overrides: Partial<KnowledgeEvolutionPoint> & { version: string }): KnowledgeEvolutionPoint {
+  return {
+    timestamp: new Date().toISOString(),
+    patternCount: 42,
+    thresholdCount: 15,
+    metricCount: 8,
+    changes: [],
+    ...overrides,
+  };
+}
 
 describe('Knowledge Evolution Tracker (Obs-P5)', () => {
-  // ─── 1. getMetricEvolution('burstiness') returns valid MetricEvolution ───
-  it('getMetricEvolution("burstiness") returns valid MetricEvolution with points', () => {
-    const evo = getMetricEvolution('burstiness');
+  // ─── 1. captureKnowledgeSnapshot returns valid point ───
+  it('captureKnowledgeSnapshot("test") returns valid KnowledgeEvolutionPoint', () => {
+    const point = captureKnowledgeSnapshot('1.0.0');
 
-    expect(evo).toBeDefined();
-    expect(evo.metricId).toBe('burstiness');
-    expect(Array.isArray(evo.points)).toBe(true);
-    expect(evo.points.length).toBeGreaterThanOrEqual(1);
-    expect(typeof evo.totalVersions).toBe('number');
-    expect(typeof evo.firstVersion).toBe('string');
-    expect(typeof evo.latestVersion).toBe('string');
-    expect(evo.valueRange).toBeDefined();
-    expect(typeof evo.valueRange.min).toBe('number');
-    expect(typeof evo.valueRange.max).toBe('number');
-    expect(typeof evo.valueRange.delta).toBe('number');
+    expect(point).toBeDefined();
+    expect(point.version).toBe('1.0.0');
+    expect(typeof point.timestamp).toBe('string');
+    expect(typeof point.patternCount).toBe('number');
+    expect(typeof point.thresholdCount).toBe('number');
+    expect(typeof point.metricCount).toBe('number');
+    expect(Array.isArray(point.changes)).toBe(true);
   });
 
-  // ─── 2. getMetricEvolution('burstiness').points.length >= 1 ───
-  it('getMetricEvolution("burstiness").points.length >= 1', () => {
-    const evo = getMetricEvolution('burstiness');
-    expect(evo.points.length).toBeGreaterThanOrEqual(1);
+  // ─── 2. captureKnowledgeSnapshot captures real counts from registry ───
+  it('captureKnowledgeSnapshot captures real counts from registry', () => {
+    const point = captureKnowledgeSnapshot('2.0.0');
+
+    // Pattern count should be > 0 (from knowledge registry)
+    expect(point.patternCount).toBeGreaterThan(0);
+    // Metric count should be > 0 (from scientific registry)
+    expect(point.metricCount).toBeGreaterThan(0);
   });
 
-  // ─── 3. getAllEvolutions() returns array with >= 20 entries ───
-  it('getAllEvolutions() returns array with >= 20 entries', () => {
-    const evolutions = getAllEvolutions();
-    expect(Array.isArray(evolutions)).toBe(true);
-    expect(evolutions.length).toBeGreaterThanOrEqual(20);
-  });
-
-  // ─── 4. Each evolution has valid trend ───
-  it('each evolution has a valid trend (one of the 4 values)', () => {
-    const evolutions = getAllEvolutions();
-    for (const evo of evolutions) {
-      expect(VALID_TRENDS).toContain(evo.trend);
-    }
-  });
-
-  // ─── 5. computeEvolutionSummary() returns valid summary ───
-  it('computeEvolutionSummary() returns valid summary', () => {
-    const summary = computeEvolutionSummary();
+  // ─── 3. computeEvolutionSummary with empty array returns default ───
+  it('computeEvolutionSummary([]) returns valid default summary', () => {
+    const summary = computeEvolutionSummary([]);
 
     expect(summary).toBeDefined();
-    expect(typeof summary.timestamp).toBe('string');
-    expect(typeof summary.totalMetricsTracked).toBe('number');
-    expect(summary.totalMetricsTracked).toBeGreaterThan(0);
-    expect(summary.trends).toBeDefined();
-    expect(typeof summary.trends.improving).toBe('number');
-    expect(typeof summary.trends.stable).toBe('number');
-    expect(typeof summary.trends.degrading).toBe('number');
-    expect(typeof summary.trends.insufficient).toBe('number');
-    expect(Array.isArray(summary.mostEvolved)).toBe(true);
-    expect(Array.isArray(summary.stableMetrics)).toBe(true);
-    expect(Array.isArray(summary.recentChanges)).toBe(true);
+    expect(summary.totalPatterns).toBe(0);
+    expect(summary.totalThresholds).toBe(0);
+    expect(summary.totalMetrics).toBe(0);
+    expect(summary.trend).toBe('stable');
+    expect(summary.mostChangedArea).toBe('aucune');
+    expect(summary.evolutionPoints).toEqual([]);
   });
 
-  // ─── 6. Summary trends add up to totalMetricsTracked ───
-  it('summary trends add up to totalMetricsTracked', () => {
-    const summary = computeEvolutionSummary();
-    const total =
-      summary.trends.improving +
-      summary.trends.stable +
-      summary.trends.degrading +
-      summary.trends.insufficient;
-    expect(total).toBe(summary.totalMetricsTracked);
+  // ─── 4. computeEvolutionSummary with single point ───
+  it('computeEvolutionSummary with single point reflects latest values', () => {
+    const points = [makePoint({ version: '1.0.0', patternCount: 10, thresholdCount: 5, metricCount: 3 })];
+    const summary = computeEvolutionSummary(points);
+
+    expect(summary.totalPatterns).toBe(10);
+    expect(summary.totalThresholds).toBe(5);
+    expect(summary.totalMetrics).toBe(3);
+    expect(summary.trend).toBe('stable');
+    expect(summary.evolutionPoints).toHaveLength(1);
+    expect(summary.evolutionPoints[0].changes).toHaveLength(0);
   });
 
-  // ─── 7. formatEvolutionReport() returns non-empty string ───
-  it('formatEvolutionReport() returns non-empty string', () => {
-    const summary = computeEvolutionSummary();
-    const report = formatEvolutionReport(summary);
-    expect(typeof report).toBe('string');
-    expect(report.length).toBeGreaterThan(0);
+  // ─── 5. computeEvolutionSummary detects expanding trend ───
+  it('computeEvolutionSummary detects expanding trend when all counters grow', () => {
+    const points = [
+      makePoint({ version: '1.0.0', patternCount: 10, thresholdCount: 5, metricCount: 3 }),
+      makePoint({ version: '2.0.0', patternCount: 20, thresholdCount: 10, metricCount: 6 }),
+    ];
+    const summary = computeEvolutionSummary(points);
+
+    expect(summary.trend).toBe('expanding');
+    expect(summary.totalPatterns).toBe(20);
+    expect(summary.totalThresholds).toBe(10);
+    expect(summary.totalMetrics).toBe(6);
   });
 
-  // ─── 8. Report contains "Évolution" or "Knowledge" ───
-  it('report contains "Évolution" or "Knowledge"', () => {
-    const summary = computeEvolutionSummary();
-    const report = formatEvolutionReport(summary);
-    expect(
-      report.includes('Évolution') || report.includes('Knowledge'),
-    ).toBe(true);
+  // ─── 6. computeEvolutionSummary detects contracting trend ───
+  it('computeEvolutionSummary detects contracting trend when counters shrink', () => {
+    const points = [
+      makePoint({ version: '1.0.0', patternCount: 20, thresholdCount: 10, metricCount: 6 }),
+      makePoint({ version: '2.0.0', patternCount: 10, thresholdCount: 5, metricCount: 3 }),
+    ];
+    const summary = computeEvolutionSummary(points);
+
+    expect(summary.trend).toBe('contracting');
   });
 
-  // ─── 9. detectKnowledgeDrift() returns array ───
-  it('detectKnowledgeDrift() returns array', () => {
-    const drifts = detectKnowledgeDrift();
-    expect(Array.isArray(drifts)).toBe(true);
-    // Each entry should have the right shape
-    for (const d of drifts) {
-      expect(typeof d.metricId).toBe('string');
-      expect(typeof d.drift).toBe('number');
-      expect(typeof d.direction).toBe('string');
-      expect(['up', 'down']).toContain(d.direction);
+  // ─── 7. computeEvolutionSummary detects stable trend ───
+  it('computeEvolutionSummary detects stable trend when counters are equal', () => {
+    const points = [
+      makePoint({ version: '1.0.0', patternCount: 10, thresholdCount: 5, metricCount: 3 }),
+      makePoint({ version: '2.0.0', patternCount: 10, thresholdCount: 5, metricCount: 3 }),
+    ];
+    const summary = computeEvolutionSummary(points);
+
+    expect(summary.trend).toBe('stable');
+  });
+
+  // ─── 8. computeEvolutionSummary enriches points with changes ───
+  it('computeEvolutionSummary enriches points with detected changes', () => {
+    const points = [
+      makePoint({ version: '1.0.0', patternCount: 10, thresholdCount: 5, metricCount: 3 }),
+      makePoint({ version: '2.0.0', patternCount: 15, thresholdCount: 7, metricCount: 3 }),
+    ];
+    const summary = computeEvolutionSummary(points);
+
+    const enriched = summary.evolutionPoints;
+    expect(enriched).toHaveLength(2);
+    // First point has no previous → no changes
+    expect(enriched[0].changes).toHaveLength(0);
+    // Second point should detect pattern_added and threshold_changed
+    expect(enriched[1].changes.length).toBeGreaterThanOrEqual(1);
+    const changeTypes = enriched[1].changes.map(c => c.type);
+    expect(changeTypes).toContain('pattern_added');
+    expect(changeTypes).toContain('threshold_changed');
+  });
+
+  // ─── 9. computeEvolutionSummary identifies most changed area ───
+  it('computeEvolutionSummary identifies most changed area correctly', () => {
+    const points = [
+      makePoint({ version: '1.0.0', patternCount: 10, thresholdCount: 5, metricCount: 3 }),
+      makePoint({ version: '2.0.0', patternCount: 25, thresholdCount: 6, metricCount: 4 }),
+    ];
+    const summary = computeEvolutionSummary(points);
+
+    // Patterns changed by 15, thresholds by 1, metrics by 1
+    expect(summary.mostChangedArea).toBe('patterns');
+  });
+
+  // ─── 10. Summary trend is always one of valid trends ───
+  it('summary trend is always a valid EvolutionTrend value', () => {
+    const testCases = [
+      [makePoint({ version: '1.0.0', patternCount: 10, thresholdCount: 5, metricCount: 3 })],
+      [
+        makePoint({ version: '1.0.0', patternCount: 10, thresholdCount: 5, metricCount: 3 }),
+        makePoint({ version: '2.0.0', patternCount: 15, thresholdCount: 5, metricCount: 3 }),
+      ],
+      [
+        makePoint({ version: '1.0.0', patternCount: 10, thresholdCount: 5, metricCount: 3 }),
+        makePoint({ version: '2.0.0', patternCount: 5, thresholdCount: 5, metricCount: 3 }),
+      ],
+      [] as KnowledgeEvolutionPoint[],
+    ];
+
+    for (const points of testCases) {
+      const summary = computeEvolutionSummary(points);
+      expect(VALID_TRENDS).toContain(summary.trend);
     }
-  });
-
-  // ─── 10. Drift detection flags metrics with large changes ───
-  it('drift detection flags metrics with large changes', () => {
-    // Register a metric with a big change to guarantee at least one drift
-    const metricId = '__test_drift_metric__';
-    scientificRegistry.register({
-      metricId,
-      version: '2026.07.1',
-      timestamp: new Date().toISOString(),
-      value: 1.0,
-      source: 'calibrated',
-      rationale: 'test initial',
-    });
-    scientificRegistry.register({
-      metricId,
-      version: '2026.07.2',
-      timestamp: new Date().toISOString(),
-      value: 1.5, // 50% increase — well above 15% threshold
-      source: 'calibrated',
-      rationale: 'test updated',
-    });
-
-    const drifts = detectKnowledgeDrift(0.15);
-    const found = drifts.find((d) => d.metricId === metricId);
-
-    expect(found).toBeDefined();
-    expect(found!.drift).toBeGreaterThan(0.15);
-    expect(found!.direction).toBe('up');
   });
 });

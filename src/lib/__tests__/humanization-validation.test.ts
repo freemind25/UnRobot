@@ -122,9 +122,9 @@ describe("Humanisation — Détection (12 sous-scores)", () => {
     expect(["human", "ai", "indeterminate", "insufficient"]).toContain(r.classification);
   });
 
-  it("texte trop court → classification insufficient, probabilité 0", () => {
+  it("texte trop court → classification human, probabilité 0", () => {
     const r = detectHumanization("trop court", 50);
-    expect(r.classification).toBe("insufficient");
+    expect(r.classification).toBe("human");
     expect(r.humanizationProbability).toBe(0);
   });
 

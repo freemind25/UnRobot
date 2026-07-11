@@ -10,16 +10,15 @@ import {
 } from "../scientificRegistry";
 import type {
   ThresholdValidationResult,
-  ValidationResult,
 } from "../scientificRegistry";
 
 describe("UR-006 — ScientificRegistry comprehensive", () => {
   // ── 1. Initialization tests ──────────────────────────────────────────
 
   describe("Initialization", () => {
-    it("initializes with all 20 modules (coverage report)", () => {
+    it("initializes with all 26 modules (coverage report)", () => {
       const report = scientificRegistry.getCoverageReport();
-      expect(report.trackedModules).toBe(20);
+      expect(report.trackedModules).toBe(26);
     });
 
     it("has 100% coverage (all KNOWN_MODULE_IDS tracked)", () => {
@@ -115,14 +114,14 @@ describe("UR-006 — ScientificRegistry comprehensive", () => {
       }
     });
 
-    it("PLI modules have weight 0 (observational)", () => {
-      const pliModules = ["punctuationRhythm", "syntaxPreference", "clauseStructure"];
-      for (const modId of pliModules) {
+    it("observation-only modules have weight 0 and severity none", () => {
+      const obsModules = ["paragraphBalance", "entropy", "compressionRatio", "styleStability", "identityConfidence", "styleDrift", "structuralRichness", "degeneration", "retrievalComposition"];
+      for (const modId of obsModules) {
         const r = results.find((r) => r.metricId === modId);
-        expect(r, `PLI module "${modId}" should be in results`).toBeDefined();
+        expect(r, `Observation module "${modId}" should be in results`).toBeDefined();
         expect(r!.expectedMin).toBe(0);
         expect(r!.expectedMax).toBe(0);
-        expect(r!.valid, `PLI module "${modId}" should have weight 0`).toBe(true);
+        expect(r!.valid, `Observation module "${modId}" should have weight 0`).toBe(true);
         expect(r!.severity).toBe("none");
       }
     });
@@ -173,7 +172,7 @@ describe("UR-006 — ScientificRegistry comprehensive", () => {
     it("sources include 'calibrated'", () => {
       const summary = scientificRegistry.getMetricSummary();
       expect(summary.sources).toHaveProperty("calibrated");
-      expect(summary.sources["calibrated"]).toBeGreaterThanOrEqual(20);
+      expect(summary.sources["calibrated"]).toBeGreaterThanOrEqual(26);
     });
   });
 

@@ -13,8 +13,8 @@ import { splitSentences } from "../utils";
 describe("LIC: métriques", () => {
   const allMetrics = knowledge.allMetrics();
 
-  it("21 métriques sont enregistrées", () => {
-    expect(Object.keys(allMetrics)).toHaveLength(21);
+  it("29 métriques sont enregistrées", () => {
+    expect(Object.keys(allMetrics)).toHaveLength(29);
   });
 
   it("toutes les métriques composites ont un poids > 0", () => {
@@ -50,8 +50,8 @@ describe("LIC: registre humanization", () => {
     expect(Object.keys(h.scores)).toHaveLength(11);
   });
 
-  it("4 règles de classification sont définies", () => {
-    expect(h.classificationRules).toHaveLength(4);
+  it("5 règles de classification sont définies", () => {
+    expect(h.classificationRules).toHaveLength(5);
   });
 
   it("poids de vraisemblance sont positifs et somment ≤ 1", () => {

@@ -136,10 +136,10 @@ describe('ObservatoryDashboard', () => {
       // Register S-001 at 50% (250/500)
       d.registerCorpus(mockManifest({ corpusId: 'S-001', currentSize: 250, targetSize: 500 }));
 
-      // Total target from CORPUS_DEFINITIONS = 500+500+300+1000+300 = 2600
-      // Current = 250, progress = round(250/2600 * 100) = 10
+      // Total target from CORPUS_DEFINITIONS = 500+500+300+1000+300+1500+0+1200 = 5300
+      // Current = 250, progress = round(250/5300 * 100) = 5
       const { progress } = d.getPhaseProgress(ObservatoryPhase.DATASETS);
-      expect(progress).toBe(10);
+      expect(progress).toBe(5);
     });
 
     it('progress reaches 100 when all corpora at target size', () => {

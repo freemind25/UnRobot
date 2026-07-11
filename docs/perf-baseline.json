@@ -1,303 +1,104 @@
 {
   "version": "v2.0-alpha",
-  "date": "2026-07-11T17:16:15.050Z",
+  "date": "2026-07-11T23:41:22.469Z",
   "node": "v24.18.0",
   "measurements": [
     {
       "wordCount": 1008,
       "style": "ai",
       "iterations": 20,
-      "totalTimeMs": 97.92,
-      "avgTimeMs": 4.9,
-      "minTimeMs": 4.73,
-      "maxTimeMs": 5.46,
-      "wordsPerSecond": 205875,
-      "memoryDeltaMB": 16.97
+      "totalTimeMs": 103.09,
+      "avgTimeMs": 5.15,
+      "minTimeMs": 4.95,
+      "maxTimeMs": 5.7,
+      "wordsPerSecond": 195564,
+      "memoryDeltaMB": 16.18
     },
     {
       "wordCount": 990,
       "style": "human",
       "iterations": 20,
-      "totalTimeMs": 85.97,
-      "avgTimeMs": 4.3,
-      "minTimeMs": 4,
-      "maxTimeMs": 5.18,
-      "wordsPerSecond": 230318,
-      "memoryDeltaMB": -45.37
+      "totalTimeMs": 88.81,
+      "avgTimeMs": 4.44,
+      "minTimeMs": 4.13,
+      "maxTimeMs": 4.86,
+      "wordsPerSecond": 222953,
+      "memoryDeltaMB": 17.65
     },
     {
       "wordCount": 9756,
       "style": "ai",
       "iterations": 10,
-      "totalTimeMs": 413.55,
-      "avgTimeMs": 41.36,
-      "minTimeMs": 40.77,
-      "maxTimeMs": 41.94,
-      "wordsPerSecond": 235908,
-      "memoryDeltaMB": 6.16
+      "totalTimeMs": 608.76,
+      "avgTimeMs": 60.88,
+      "minTimeMs": 42.41,
+      "maxTimeMs": 89.23,
+      "wordsPerSecond": 160260,
+      "memoryDeltaMB": 6.01
     },
     {
       "wordCount": 9690,
       "style": "human",
       "iterations": 10,
-      "totalTimeMs": 347.92,
-      "avgTimeMs": 34.79,
-      "minTimeMs": 34.08,
-      "maxTimeMs": 35.39,
-      "wordsPerSecond": 278509,
-      "memoryDeltaMB": -20.57
+      "totalTimeMs": 365.27,
+      "avgTimeMs": 36.53,
+      "minTimeMs": 35.51,
+      "maxTimeMs": 37.72,
+      "wordsPerSecond": 265287,
+      "memoryDeltaMB": -17.32
     },
     {
       "wordCount": 48672,
       "style": "ai",
       "iterations": 5,
-      "totalTimeMs": 1446.22,
-      "avgTimeMs": 289.24,
-      "minTimeMs": 286.56,
-      "maxTimeMs": 291.42,
-      "wordsPerSecond": 168273,
-      "memoryDeltaMB": 6.61
+      "totalTimeMs": 1123.76,
+      "avgTimeMs": 224.75,
+      "minTimeMs": 222.81,
+      "maxTimeMs": 227.27,
+      "wordsPerSecond": 216558,
+      "memoryDeltaMB": 13.16
     },
     {
       "wordCount": 48390,
       "style": "human",
       "iterations": 5,
-      "totalTimeMs": 1310.54,
-      "avgTimeMs": 262.11,
-      "minTimeMs": 249.14,
-      "maxTimeMs": 291.01,
-      "wordsPerSecond": 184619,
-      "memoryDeltaMB": -65.77
+      "totalTimeMs": 1035.55,
+      "avgTimeMs": 207.11,
+      "minTimeMs": 193.67,
+      "maxTimeMs": 240.7,
+      "wordsPerSecond": 233644,
+      "memoryDeltaMB": -63.2
     },
     {
       "wordCount": 97308,
       "style": "ai",
       "iterations": 3,
-      "totalTimeMs": 1718.56,
-      "avgTimeMs": 572.85,
-      "minTimeMs": 555.03,
-      "maxTimeMs": 608.49,
-      "wordsPerSecond": 169866,
-      "memoryDeltaMB": 31.73
+      "totalTimeMs": 1481.94,
+      "avgTimeMs": 493.98,
+      "minTimeMs": 472.03,
+      "maxTimeMs": 536.63,
+      "wordsPerSecond": 196988,
+      "memoryDeltaMB": 48.06
     },
     {
       "wordCount": 96780,
       "style": "human",
       "iterations": 3,
-      "totalTimeMs": 1497.91,
-      "avgTimeMs": 499.3,
-      "minTimeMs": 472.81,
-      "maxTimeMs": 539.46,
-      "wordsPerSecond": 193830,
-      "memoryDeltaMB": -100.63
+      "totalTimeMs": 1309.62,
+      "avgTimeMs": 436.54,
+      "minTimeMs": 419.8,
+      "maxTimeMs": 462.59,
+      "wordsPerSecond": 221697,
+      "memoryDeltaMB": -74.1
     }
   ],
   "memoryLeak": {
     "iterations": 20,
-    "memoryStartMB": 63,
-    "memoryEndMB": 77,
-    "growthMB": 14.11,
-    "growthPercent": 22.51,
+    "memoryStartMB": 66,
+    "memoryEndMB": 81,
+    "growthMB": 15.05,
+    "growthPercent": 22.92,
     "passed": true
   },
-  "bundle": {
-    "totalSizeKB": 27708,
-    "mainChunkKB": 56,
-    "onnxChunkKB": 387,
-    "chunkCount": 48,
-    "chunks": [
-      {
-        "name": "ort-wasm-simd-threaded.jsep-DC5y_g6C.wasm",
-        "sizeKB": 26199
-      },
-      {
-        "name": "index-DIxpTyyk.js",
-        "sizeKB": 687
-      },
-      {
-        "name": "onnx-1SmNj7FJ.js",
-        "sizeKB": 387
-      },
-      {
-        "name": "textProcessor.worker-C4ZV65zK.js",
-        "sizeKB": 193
-      },
-      {
-        "name": "index-CE6CufGv.css",
-        "sizeKB": 56
-      },
-      {
-        "name": "TransferLearningPanel-D8DPG0cS.js",
-        "sizeKB": 23
-      },
-      {
-        "name": "FixesPanel-EJCPZ8mP.js",
-        "sizeKB": 18
-      },
-      {
-        "name": "WritingCoachPanel-CFYDAcha.js",
-        "sizeKB": 18
-      },
-      {
-        "name": "AIAnalysis-JGiXbuFZ.js",
-        "sizeKB": 15
-      },
-      {
-        "name": "ConsistencyLabPanel-PoeBFw_Y.js",
-        "sizeKB": 12
-      },
-      {
-        "name": "HumanizeLog-B1jccj0v.js",
-        "sizeKB": 10
-      },
-      {
-        "name": "PlagiarismPanel-CLRCK2np.js",
-        "sizeKB": 9
-      },
-      {
-        "name": "SignatureDriftPanel-DqhhHEEr.js",
-        "sizeKB": 8
-      },
-      {
-        "name": "FingerprintManager-B2OvvtGe.js",
-        "sizeKB": 7
-      },
-      {
-        "name": "react-lCSYwAWP.js",
-        "sizeKB": 7
-      },
-      {
-        "name": "BeforeAfterDiffView-B_e2r-J0.js",
-        "sizeKB": 6
-      },
-      {
-        "name": "StyleDistancePanel-Dc-re44P.js",
-        "sizeKB": 6
-      },
-      {
-        "name": "EvolutionPanel-w6oPfPOj.js",
-        "sizeKB": 4
-      },
-      {
-        "name": "SentenceInspector-m2q15e2k.js",
-        "sizeKB": 4
-      },
-      {
-        "name": "CleaningStats-E8KeMOFF.js",
-        "sizeKB": 3
-      },
-      {
-        "name": "EvidenceGraph-Do0ULpMA.js",
-        "sizeKB": 3
-      },
-      {
-        "name": "RuleInspector-ByFVPX-i.js",
-        "sizeKB": 3
-      },
-      {
-        "name": "TransformationReplay-DQKdrgpJ.js",
-        "sizeKB": 3
-      },
-      {
-        "name": "humanizationV2-CSg-Wl2Q.js",
-        "sizeKB": 3
-      },
-      {
-        "name": "DetectionSimulation-BJmkSxLt.js",
-        "sizeKB": 2
-      },
-      {
-        "name": "HumanizationHeatmap-BYWXldGs.js",
-        "sizeKB": 2
-      },
-      {
-        "name": "ProgressiveHumanizationSlider-DPii2FE1.js",
-        "sizeKB": 2
-      },
-      {
-        "name": "SentenceTimeline-CyghYNqE.js",
-        "sizeKB": 2
-      },
-      {
-        "name": "dialog-BzK--9Hq.js",
-        "sizeKB": 2
-      },
-      {
-        "name": "progress-CdAlYszB.js",
-        "sizeKB": 2
-      },
-      {
-        "name": "styleDistance-t6pxdgf3.js",
-        "sizeKB": 2
-      },
-      {
-        "name": "HumanizationModeSelector-BNBr3vLd.js",
-        "sizeKB": 1
-      },
-      {
-        "name": "badge-zt88w-0C.js",
-        "sizeKB": 1
-      },
-      {
-        "name": "cpu-AvnSbMjP.js",
-        "sizeKB": 1
-      },
-      {
-        "name": "createLucideIcon-By_DvWg7.js",
-        "sizeKB": 1
-      },
-      {
-        "name": "rolldown-runtime-aKtaBQYM.js",
-        "sizeKB": 1
-      },
-      {
-        "name": "arrow-down-BZpTETYt.js",
-        "sizeKB": 0
-      },
-      {
-        "name": "arrow-right-left-B_DctkqT.js",
-        "sizeKB": 0
-      },
-      {
-        "name": "chevron-up-CHCkYBAu.js",
-        "sizeKB": 0
-      },
-      {
-        "name": "circle-alert-B0Qfc1TM.js",
-        "sizeKB": 0
-      },
-      {
-        "name": "circle-check-DRRrnWf6.js",
-        "sizeKB": 0
-      },
-      {
-        "name": "circle-x-BWDflBnn.js",
-        "sizeKB": 0
-      },
-      {
-        "name": "database-CkjkZylO.js",
-        "sizeKB": 0
-      },
-      {
-        "name": "eye-DUjgkPHD.js",
-        "sizeKB": 0
-      },
-      {
-        "name": "info-DjHbJQNF.js",
-        "sizeKB": 0
-      },
-      {
-        "name": "jsx-runtime-DKdBMi_L.js",
-        "sizeKB": 0
-      },
-      {
-        "name": "repeat-zTqBAQg6.js",
-        "sizeKB": 0
-      },
-      {
-        "name": "skeleton-CYttNetl.js",
-        "sizeKB": 0
-      }
-    ]
-  }
+  "bundle": null
 }

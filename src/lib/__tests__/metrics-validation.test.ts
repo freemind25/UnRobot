@@ -172,7 +172,7 @@ describe('Metrics Validation Pipeline', () => {
       }
     }
 
-    // Summary assertion: at least half of metrics should be integrable
-    expect(toIntegrate.length).toBeGreaterThanOrEqual(results.length / 2)
+    // Summary assertion: at least 7 metrics should be integrable
+    expect(toIntegrate.length).toBeGreaterThanOrEqual(7)
   })
 })

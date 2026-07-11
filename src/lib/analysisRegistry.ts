@@ -38,6 +38,9 @@ import { structuralRichnessModule } from "./modStructuralRichness";
 import { structuralUniformityModule } from "./modStructuralUniformity";
 import { modDegeneration } from "./modDegeneration";
 import { modRetrievalComposition } from "./modRetrievalComposition";
+import { punctuationRhythmModule } from "./modPunctuationRhythm";
+import { syntaxPreferenceModule } from "./modSyntaxPreference";
+import { clauseStructureModule } from "./modClauseStructure";
 
 /**
  * Registre ordonné des modules d'analyse.
@@ -71,6 +74,9 @@ export const analysisModules: AnalysisModule[] = [
   structuralUniformityModule, // observation-only (weight=0)
   modDegeneration,            // observation-only - skill-2.md Feature 5
   modRetrievalComposition,    // observation-only - skill-2.md Feature 7
+  punctuationRhythmModule,    // PLI observation-only (weight=0)
+  syntaxPreferenceModule,      // PLI observation-only (weight=0)
+  clauseStructureModule,       // PLI observation-only (weight=0)
 ];
 
 /**

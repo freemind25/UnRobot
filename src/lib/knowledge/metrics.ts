@@ -290,4 +290,27 @@ export const METRIC_CONFIGS: Record<string, MetricConfig> = {
       minElementTypesForPenalty: 3,
     },
   },
+
+  // ── Métriques PLI observationnelles (weight = 0) ──────────────────
+
+  punctuationRhythm: {
+    id: "punctuationRhythm",
+    label: "Rythme de ponctuation",
+    weight: 0,
+    minWords: 10,
+  },
+
+  syntaxPreference: {
+    id: "syntaxPreference",
+    label: "Préférence syntaxique",
+    weight: 0,
+    minWords: 10,
+  },
+
+  clauseStructure: {
+    id: "clauseStructure",
+    label: "Structure des clauses",
+    weight: 0,
+    minWords: 10,
+  },
 } as const;

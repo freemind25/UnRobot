@@ -21,6 +21,8 @@ import { AI_PHRASES, WEIGHTED_CONNECTORS } from "./phrases";
 import { FR_PATTERNS } from "./patterns-fr";
 import { EN_PATTERNS } from "./patterns-en";
 import { AR_PATTERNS } from "./patterns-ar";
+import { MODE_WEIGHT_PROFILES } from "./modeWeights";
+import type { ModeWeightProfile } from "./modeWeights";
 import type { MetricConfig, DetailRule, ChecklistRule, GlobalConfig, HumanizationKnowledge, HumanizationScoreConfig, ForensicsConfig, WeightedPhrase, WeightedConnector, PatternDef } from "./types";
 
 /**
@@ -149,5 +151,12 @@ export const knowledge = {
   /** Tous les patterns de détection IA (FR + EN + AR + structurels). */
   patterns(): PatternDef[] {
     return [...FR_PATTERNS, ...EN_PATTERNS, ...AR_PATTERNS];
+  },
+
+  // ── Mode Weight Profiles (Sprint 6) ──────────────────────────────
+
+  /** Tous les profils de poids par mode d'humanisation. */
+  allModeProfiles(): Record<string, ModeWeightProfile> {
+    return { ...MODE_WEIGHT_PROFILES };
   },
 } as const;

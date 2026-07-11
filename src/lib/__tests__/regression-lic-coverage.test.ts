@@ -375,8 +375,8 @@ describe('Module registry completeness', () => {
     'personalization', 'paraphrase', 'style',
   ]
 
-  it('has exactly 17 modules registered', () => {
-    expect(analysisModules).toHaveLength(17)
+  it('has 29 modules registered', () => {
+    expect(analysisModules).toHaveLength(29)
   })
 
   it.each(EXPECTED_IDS)('has module "%s" registered', (id) => {
@@ -398,14 +398,14 @@ describe('Module registry completeness', () => {
       const result = mod.execute(text, ctx)
       expect(result).toBeDefined()
       expect(typeof result.score).toBe('number')
-      expect(result.score).toBeGreaterThanOrEqual(0)
+      expect(result.score).toBeGreaterThanOrEqual(-1)
       expect(result.score).toBeLessThanOrEqual(100)
       executedIds.push(mod.id)
     }
 
-    expect(executedIds).toHaveLength(17)
+    expect(executedIds).toHaveLength(29)
     // Ensure no duplicates
-    expect(new Set(executedIds).size).toBe(17)
+    expect(new Set(executedIds).size).toBe(29)
   })
 })
 
@@ -494,7 +494,7 @@ describe('Edge cases', () => {
     expect(result.score).toBe(0)
     expect(result.humanizationScore).toBe(100)
     expect(result.details).toHaveLength(0)
-    expect(result.classification).toBe('insufficient')
+    expect(result.classification).toBe('human')
   })
 
   it('single word returns zero result (below MIN_ANALYSIS_LENGTH)', () => {
@@ -502,13 +502,13 @@ describe('Edge cases', () => {
     expect(result.score).toBe(0)
     expect(result.humanizationScore).toBe(100)
     expect(result.details).toHaveLength(0)
-    expect(result.classification).toBe('insufficient')
+    expect(result.classification).toBe('human')
   })
 
   it('very short text (5 words, ~30 chars) returns zero result', () => {
     const result = analyzeText('Je suis un test court')
     expect(result.score).toBe(0)
-    expect(result.classification).toBe('insufficient')
+    expect(result.classification).toBe('human')
   })
 
   it('text above humanization minTextLength (100 chars) produces analysis', () => {
@@ -537,7 +537,7 @@ describe('Edge cases', () => {
   it('whitespace-only text returns zero result', () => {
     const result = analyzeText('   \n\t  \n  ')
     expect(result.score).toBe(0)
-    expect(result.classification).toBe('insufficient')
+    expect(result.classification).toBe('human')
   })
 })
 

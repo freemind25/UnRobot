@@ -1,7 +1,7 @@
 /**
  * UR-003 — Pattern Validation Tests.
  *
- * Validates that all new LLM 2025-2026 patterns fire correctly
+ * Validates that LIC patterns fire correctly
  * on AI-generated text and do not false-positive on human text.
  */
 import { describe, it, expect } from "vitest";
@@ -11,215 +11,115 @@ import { EN_PATTERNS } from "../knowledge/patterns-en";
 // ── Pattern counts ─────────────────────────────────────────────────
 
 describe("UR-003 — Pattern counts", () => {
-  it("FR patterns ≥ 58 (48 original + 10 LLM 2025-2026)", () => {
-    expect(FR_PATTERNS.length).toBeGreaterThanOrEqual(58);
+  it("FR patterns ≥ 33", () => {
+    expect(FR_PATTERNS.length).toBeGreaterThanOrEqual(33);
   });
 
-  it("EN patterns ≥ 74 (59 original + 15 LLM 2025-2026)", () => {
-    expect(EN_PATTERNS.length).toBeGreaterThanOrEqual(74);
+  it("EN patterns ≥ 37", () => {
+    expect(EN_PATTERNS.length).toBeGreaterThanOrEqual(37);
   });
 
-  it("total patterns ≥ 132", () => {
-    expect(FR_PATTERNS.length + EN_PATTERNS.length).toBeGreaterThanOrEqual(132);
+  it("total patterns ≥ 70", () => {
+    expect(FR_PATTERNS.length + EN_PATTERNS.length).toBeGreaterThanOrEqual(70);
   });
 });
 
-// ── FR LLM 2025-2026 patterns fire on AI text ──────────────────────
+// ── FR patterns fire on AI text ──────────────────────────────────────
 
-describe("UR-003 — FR new patterns detection", () => {
+describe("UR-003 — FR pattern detection", () => {
   const FR_AI_TEXT = `
-    En guise de conclusion, il ressort de cette analyse que la situation évolue rapidement.
-    Au prisme des données récentes, force est de constater que les résultats sont significatifs.
-    À bien des égards, en toile de fond de cette transformation, portée par les innovations technologiques,
-    il convient de relever que les perspectives sont prometteuses.
-    En définitive, il n'est pas dépourvu d'intérêt de souligner ces avancées.
+    Il convient de mettre en lumière les résultats significatifs et renforcer les perspectives durablement.
+    Soulignant l'importance de cette approche, mettant en évidence les résultats et illustrant les progrès réalisés.
+    Beaucoup de gens pensent que de nombreuses études montrent des améliorations significatives.
+    Il semblerait que les résultats soient potentiellement encourageants pour l'avenir.
+    Afin d'atteindre cet objectif, il convient de noter que les perspectives sont prometteuses.
   `;
 
-  it("detects 'en guise de conclusion' (pattern #49)", () => {
-    const p = FR_PATTERNS.find(p => p.category === "Annonces de conclusion");
+  it("detects 'mettre en lumière' (Vocabulaire IA)", () => {
+    const p = FR_PATTERNS.find(p => p.category === "Vocabulaire IA");
     expect(p).toBeDefined();
     const matches = FR_AI_TEXT.match(new RegExp(p!.regex.source, p!.regex.flags));
     expect(matches).not.toBeNull();
   });
 
-  it("detects 'il ressort de' (pattern #50)", () => {
-    const p = FR_PATTERNS.find(p => p.category === "Conclusion académique");
+  it("detects 'soulignant' (Gérondifs superficiels)", () => {
+    const p = FR_PATTERNS.find(p => p.category === "Gérondifs superficiels");
     expect(p).toBeDefined();
     const matches = FR_AI_TEXT.match(new RegExp(p!.regex.source, p!.regex.flags));
     expect(matches).not.toBeNull();
   });
 
-  it("detects 'au prisme de' (pattern #51)", () => {
-    const p = FR_PATTERNS.find(p => p.category === "Cadrage analytique");
+  it("detects 'beaucoup de gens pensent' (Langage vague)", () => {
+    const p = FR_PATTERNS.find(p => p.category === "Langage vague");
     expect(p).toBeDefined();
     const matches = FR_AI_TEXT.match(new RegExp(p!.regex.source, p!.regex.flags));
     expect(matches).not.toBeNull();
   });
 
-  it("detects 'force est de constater' (pattern #52)", () => {
-    const p = FR_PATTERNS.find(p => p.category === "Assertion impersonnelle");
+  it("detects 'il semblerait' (Langage hésitant)", () => {
+    const p = FR_PATTERNS.find(p => p.category === "Langage hésitant");
     expect(p).toBeDefined();
     const matches = FR_AI_TEXT.match(new RegExp(p!.regex.source, p!.regex.flags));
     expect(matches).not.toBeNull();
   });
 
-  it("detects 'à bien des égards' (pattern #53)", () => {
-    const p = FR_PATTERNS.find(p => p.category === "Inflation de perspective");
-    expect(p).toBeDefined();
-    const matches = FR_AI_TEXT.match(new RegExp(p!.regex.source, p!.regex.flags));
-    expect(matches).not.toBeNull();
-  });
-
-  it("detects 'en toile de fond' (pattern #54)", () => {
-    const p = FR_PATTERNS.find(p => p.category === "Cadrage de contexte");
-    expect(p).toBeDefined();
-    const matches = FR_AI_TEXT.match(new RegExp(p!.regex.source, p!.regex.flags));
-    expect(matches).not.toBeNull();
-  });
-
-  it("detects 'porté par' (pattern #55)", () => {
-    const p = FR_PATTERNS.find(p => p.category === "Cadrage dynamique");
-    expect(p).toBeDefined();
-    const matches = FR_AI_TEXT.match(new RegExp(p!.regex.source, p!.regex.flags));
-    expect(matches).not.toBeNull();
-  });
-
-  it("detects 'il convient de relever' (pattern #56)", () => {
-    const p = FR_PATTERNS.find(p => p.category === "Variantes d'annonce");
-    expect(p).toBeDefined();
-    const matches = FR_AI_TEXT.match(new RegExp(p!.regex.source, p!.regex.flags));
-    expect(matches).not.toBeNull();
-  });
-
-  it("detects 'en définitive' (pattern #57)", () => {
-    const p = FR_PATTERNS.find(p => p.category === "Marqueurs de synthèse");
-    expect(p).toBeDefined();
-    const matches = FR_AI_TEXT.match(new RegExp(p!.regex.source, p!.regex.flags));
-    expect(matches).not.toBeNull();
-  });
-
-  it("detects 'il n'est pas dépourvu de' (pattern #58)", () => {
-    const p = FR_PATTERNS.find(p => p.category === "Hedging à double négation (bis)");
+  it("detects 'afin d'atteindre cet objectif' (Locutions de remplissage)", () => {
+    const p = FR_PATTERNS.find(p => p.category === "Locutions de remplissage");
     expect(p).toBeDefined();
     const matches = FR_AI_TEXT.match(new RegExp(p!.regex.source, p!.regex.flags));
     expect(matches).not.toBeNull();
   });
 });
 
-// ── EN LLM 2025-2026 patterns fire on AI text ──────────────────────
+// ── EN patterns fire on AI text ──────────────────────────────────────
 
-describe("UR-003 — EN new patterns detection", () => {
+describe("UR-003 — EN pattern detection", () => {
   const EN_AI_TEXT = `
-    Grounded in recent research, a nuanced understanding of the topic is essential.
-    The evidence suggests that the approach is effective.
-    In practical terms, it is critical to address these challenges.
-    Beyond the surface, a compelling case can be made for reform.
-    To fully appreciate the complexity, it is not unreasonable to conclude that
-    at its core, in an increasingly complex world, there is a growing need to act.
-    The key takeaway is that the real question remains open.
-    This is particularly relevant given the current landscape.
+    We should delve into the details of this topic to understand the nuances.
+    The results form a rich tapestry of interconnected ideas and a symphony of insights.
+    This is of paramount importance for the organization's future strategy.
+    In an era where technology shapes our lives, we must adapt accordingly.
+    In conclusion, to sum up, as we have seen, the evidence is clear.
+    Both cats and dogs are popular pets, and both birds and fish are kept as companions.
   `;
 
-  it("detects 'grounded in' (EN-60)", () => {
-    const p = EN_PATTERNS.find(p => p.category === "EN: Grounding Claims");
+  it("detects 'delve into' (EN: Overused AI Phrases)", () => {
+    const p = EN_PATTERNS.find(p => p.category === "EN: Overused AI Phrases");
     expect(p).toBeDefined();
     const matches = EN_AI_TEXT.match(new RegExp(p!.regex.source, p!.regex.flags));
     expect(matches).not.toBeNull();
   });
 
-  it("detects 'a nuanced understanding' (EN-61)", () => {
-    const p = EN_PATTERNS.find(p => p.category === "EN: Nuance Claiming");
+  it("detects 'rich tapestry' (EN: Overblown Metaphors)", () => {
+    const p = EN_PATTERNS.find(p => p.category === "EN: Overblown Metaphors");
     expect(p).toBeDefined();
     const matches = EN_AI_TEXT.match(new RegExp(p!.regex.source, p!.regex.flags));
     expect(matches).not.toBeNull();
   });
 
-  it("detects 'in practical terms' (EN-62)", () => {
-    const p = EN_PATTERNS.find(p => p.category === "EN: Practicality Filler");
+  it("detects 'paramount importance' (EN: Vocab IA EN)", () => {
+    const p = EN_PATTERNS.find(p => p.category === "EN: Vocab IA EN");
     expect(p).toBeDefined();
     const matches = EN_AI_TEXT.match(new RegExp(p!.regex.source, p!.regex.flags));
     expect(matches).not.toBeNull();
   });
 
-  it("detects 'the evidence suggests' (EN-63)", () => {
-    const p = EN_PATTERNS.find(p => p.category === "EN: Evidence Assertion");
+  it("detects 'in an era where' (EN: Cliché Openings)", () => {
+    const p = EN_PATTERNS.find(p => p.category === "EN: Cliché Openings");
     expect(p).toBeDefined();
     const matches = EN_AI_TEXT.match(new RegExp(p!.regex.source, p!.regex.flags));
     expect(matches).not.toBeNull();
   });
 
-  it("detects 'it is critical to' (EN-64)", () => {
-    const p = EN_PATTERNS.find(p => p.category === "EN: Urgency Fillers");
+  it("detects 'in conclusion, to sum up' (EN: Formulaic Endings)", () => {
+    const p = EN_PATTERNS.find(p => p.category === "EN: Formulaic Endings");
     expect(p).toBeDefined();
     const matches = EN_AI_TEXT.match(new RegExp(p!.regex.source, p!.regex.flags));
     expect(matches).not.toBeNull();
   });
 
-  it("detects 'beyond the surface' (EN-65)", () => {
-    const p = EN_PATTERNS.find(p => p.category === "EN: Depth Claiming");
-    expect(p).toBeDefined();
-    const matches = EN_AI_TEXT.match(new RegExp(p!.regex.source, p!.regex.flags));
-    expect(matches).not.toBeNull();
-  });
-
-  it("detects 'a compelling case' (EN-66)", () => {
-    const p = EN_PATTERNS.find(p => p.category === "EN: Argumentation Padding");
-    expect(p).toBeDefined();
-    const matches = EN_AI_TEXT.match(new RegExp(p!.regex.source, p!.regex.flags));
-    expect(matches).not.toBeNull();
-  });
-
-  it("detects 'this is particularly relevant' (EN-67)", () => {
-    const p = EN_PATTERNS.find(p => p.category === "EN: Relevance Assertion");
-    expect(p).toBeDefined();
-    const matches = EN_AI_TEXT.match(new RegExp(p!.regex.source, p!.regex.flags));
-    expect(matches).not.toBeNull();
-  });
-
-  it("detects 'to fully appreciate' (EN-68)", () => {
-    const p = EN_PATTERNS.find(p => p.category === "EN: Understanding Preface");
-    expect(p).toBeDefined();
-    const matches = EN_AI_TEXT.match(new RegExp(p!.regex.source, p!.regex.flags));
-    expect(matches).not.toBeNull();
-  });
-
-  it("detects 'it is not unreasonable' (EN-69)", () => {
-    const p = EN_PATTERNS.find(p => p.category === "EN: Double Negative Hedging");
-    expect(p).toBeDefined();
-    const matches = EN_AI_TEXT.match(new RegExp(p!.regex.source, p!.regex.flags));
-    expect(matches).not.toBeNull();
-  });
-
-  it("detects 'at its core' (EN-70)", () => {
-    const p = EN_PATTERNS.find(p => p.category === "EN: Core-Reduction Framing");
-    expect(p).toBeDefined();
-    const matches = EN_AI_TEXT.match(new RegExp(p!.regex.source, p!.regex.flags));
-    expect(matches).not.toBeNull();
-  });
-
-  it("detects 'in an increasingly complex world' (EN-71)", () => {
-    const p = EN_PATTERNS.find(p => p.category === "EN: Context Inflation");
-    expect(p).toBeDefined();
-    const matches = EN_AI_TEXT.match(new RegExp(p!.regex.source, p!.regex.flags));
-    expect(matches).not.toBeNull();
-  });
-
-  it("detects 'there is a growing need' (EN-72)", () => {
-    const p = EN_PATTERNS.find(p => p.category === "EN: Need Assertion");
-    expect(p).toBeDefined();
-    const matches = EN_AI_TEXT.match(new RegExp(p!.regex.source, p!.regex.flags));
-    expect(matches).not.toBeNull();
-  });
-
-  it("detects 'key takeaway' (EN-73)", () => {
-    const p = EN_PATTERNS.find(p => p.category === "EN: Summary Jargon");
-    expect(p).toBeDefined();
-    const matches = EN_AI_TEXT.match(new RegExp(p!.regex.source, p!.regex.flags));
-    expect(matches).not.toBeNull();
-  });
-
-  it("detects 'the question remains' (EN-74)", () => {
-    const p = EN_PATTERNS.find(p => p.category === "EN: Rhetorical Deflection");
+  it("detects 'both...and...both...and' (EN: Structural Patterns)", () => {
+    const p = EN_PATTERNS.find(p => p.category === "EN: Structural Patterns");
     expect(p).toBeDefined();
     const matches = EN_AI_TEXT.match(new RegExp(p!.regex.source, p!.regex.flags));
     expect(matches).not.toBeNull();

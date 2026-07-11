@@ -6,11 +6,14 @@
  */
 
 import type { ResearchNote, FeatureFlag, Experiment, InnovationRoadmapItem, BenchmarkRun } from './innovationCenter'
+import { analyzeText } from './textAnalysis'
+import type { AIAnalysisResult } from './textAnalysis'
 
 const RESEARCH_KEY = 'unrobot-research-notes'
 const FLAGS_KEY = 'unrobot-feature-flags'
 const BENCHMARKS_KEY = 'unrobot-benchmark-runs'
 const EXPERIMENTS_KEY = 'unrobot-experiments'
+const RESEARCH_SESSION_KEY = 'unrobot-research-session'
 
 function loadJSON<T>(key: string, fallback: T): T {
   try {
@@ -111,4 +114,86 @@ export function saveExperiment(exp: Experiment): void {
 export function deleteExperiment(id: string): void {
   const exps = getExperiments().filter(e => e.id !== id)
   saveJSON(EXPERIMENTS_KEY, exps)
+}
+
+// ── Research Session (comparative analysis) ─────────────────────
+
+interface ResearchAnalysis {
+  id: string;
+  label: string;
+  text: string;
+  timestamp: string;
+  result: AIAnalysisResult;
+}
+
+interface ResearchSession {
+  analyses: ResearchAnalysis[];
+  comparisonIds: string[] | null;
+}
+
+let inMemorySession: ResearchSession | null = null
+
+function loadResearchSession(): ResearchSession {
+  if (inMemorySession) return inMemorySession
+  try {
+    const raw = localStorage.getItem(RESEARCH_SESSION_KEY)
+    if (raw) {
+      inMemorySession = JSON.parse(raw)
+      return inMemorySession!
+    }
+  } catch { /* localStorage unavailable */ }
+  inMemorySession = { analyses: [], comparisonIds: null }
+  return inMemorySession
+}
+
+function saveResearchSession(session: ResearchSession): void {
+  inMemorySession = session
+  try {
+    localStorage.setItem(RESEARCH_SESSION_KEY, JSON.stringify(session))
+  } catch { /* localStorage unavailable */ }
+}
+
+let researchCounter = 0
+
+export function getResearchSession(): ResearchSession {
+  return loadResearchSession()
+}
+
+export function addResearchAnalysis(label: string, text: string): AIAnalysisResult {
+  const session = loadResearchSession()
+  researchCounter++
+  const id = `research-${researchCounter}`
+  const result = analyzeText(text)
+  session.analyses.push({
+    id,
+    label,
+    text,
+    timestamp: new Date().toISOString(),
+    result,
+  })
+  saveResearchSession(session)
+  return result
+}
+
+export function removeResearchAnalysis(id: string): void {
+  const session = loadResearchSession()
+  session.analyses = session.analyses.filter(a => a.id !== id)
+  // Clear comparison if the removed analysis was part of it
+  if (session.comparisonIds && session.comparisonIds.includes(id)) {
+    session.comparisonIds = null
+  }
+  saveResearchSession(session)
+}
+
+export function setComparison(ids: string[] | null): void {
+  const session = loadResearchSession()
+  session.comparisonIds = ids
+  saveResearchSession(session)
+}
+
+export function clearResearchSession(): void {
+  inMemorySession = { analyses: [], comparisonIds: null }
+  try {
+    localStorage.setItem(RESEARCH_SESSION_KEY, JSON.stringify(inMemorySession))
+  } catch { /* localStorage unavailable */ }
 }

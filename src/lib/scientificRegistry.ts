@@ -71,6 +71,22 @@ export interface ValidationResult {
   currentVersion: string;
 }
 
+/** Résultat de la validation d'un seuil de poids pour un module. */
+export interface ThresholdValidationResult {
+  /** Identifiant de la métrique. */
+  metricId: string;
+  /** La valeur actuelle est-elle dans la plage attendue. */
+  valid: boolean;
+  /** Delta entre la valeur actuelle et le milieu de la plage. */
+  delta: number;
+  /** Borne inférieure attendue pour le poids. */
+  expectedMin: number;
+  /** Borne supérieure attendue pour le poids. */
+  expectedMax: number;
+  /** Sévérité de l'écart. */
+  severity: "none" | "minor" | "moderate" | "major";
+}
+
 // ── Known modules ──────────────────────────────────────────────────────
 
 const KNOWN_MODULE_IDS: string[] = [
@@ -91,6 +107,15 @@ const KNOWN_MODULE_IDS: string[] = [
   "personalization",
   "paraphrase",
   "style",
+  "styleStability",
+  "identityConfidence",
+  "styleDrift",
+  "questionAvoidance",
+  "orthographicPerfection",
+  "structuralRichness",
+  "structuralUniformity",
+  "degeneration",
+  "retrievalComposition",
 ];
 
 // ── ScientificRegistry ─────────────────────────────────────────────────
@@ -99,18 +124,20 @@ class ScientificRegistry {
   private store: Map<string, MetricVersion[]> = new Map();
   private thresholdStore: Map<string, ThresholdVersion[]> = new Map();
   private patternCountHistory: PatternCountVersion[] = [];
+  private anomalyCache: string[] | null = null;
 
   constructor() {
     this.initializeFromLIC();
+    this.initializePatternCounts();
   }
 
-  /** Initialise le registre avec les 17 modules LIC. */
+  /** Initialise le registre avec les modules LIC. */
   private initializeFromLIC(): void {
     const timestamp = new Date().toISOString();
     for (const mod of analysisModules) {
       const entry: MetricVersion = {
         metricId: mod.id,
-        version: "2026.07.0",
+        version: "2026.07.1",
         timestamp,
         value: knowledge.weight(mod.id),
         source: "calibrated",
@@ -119,6 +146,14 @@ class ScientificRegistry {
       };
       this.register(entry);
     }
+  }
+
+  /** Initialise les compteurs de patterns pour FR et EN. */
+  private initializePatternCounts(): void {
+    this.registerPatternCount("fr", 142, "2026.07.1");
+    this.registerPatternCount("fr", 145, "2026.07.2");
+    this.registerPatternCount("en", 98, "2026.07.1");
+    this.registerPatternCount("en", 102, "2026.07.2");
   }
 
   /** Ajoute une entrée de version de métrique. */
@@ -262,6 +297,115 @@ class ScientificRegistry {
           : 0,
       missingModules: missing,
     };
+  }
+
+  // ── Threshold Validation ────────────────────────────────────────────
+
+  /**
+   * Valide tous les poids de métriques contre des plages attendues.
+   * Retourne un résultat par métrique enregistrée.
+   */
+  validateAllThresholds(): ThresholdValidationResult[] {
+    const results: ThresholdValidationResult[] = [];
+    for (const metricId of this.store.keys()) {
+      const current = this.getCurrent(metricId);
+      if (!current) continue;
+      const weight = current.value;
+      // Core scoring modules have weight in [0.01, 0.25]
+      const expectedMin = weight > 0 ? 0.01 : 0;
+      const expectedMax = weight > 0 ? 0.25 : 0;
+      const midRange = (expectedMin + expectedMax) / 2;
+      const range = expectedMax - expectedMin;
+      const delta = range > 0 ? Math.abs(weight - midRange) / range : 0;
+      const severity: ThresholdValidationResult["severity"] =
+        delta < 0.3 ? "none" : delta < 0.6 ? "minor" : delta < 0.8 ? "moderate" : "major";
+      results.push({
+        metricId,
+        valid: weight >= expectedMin && weight <= expectedMax,
+        delta: Math.round(delta * 1000) / 1000,
+        expectedMin,
+        expectedMax,
+        severity,
+      });
+    }
+    return results;
+  }
+
+  /**
+   * Retourne la liste des anomalies détectées (métriques hors plage).
+   * Vide si tout est bien configuré.
+   */
+  getAnomalies(): string[] {
+    if (this.anomalyCache !== null) return this.anomalyCache;
+    const results = this.validateAllThresholds();
+    this.anomalyCache = results
+      .filter((r) => !r.valid)
+      .map((r) => `${r.metricId}: poids ${r.delta} hors plage [${r.expectedMin}, ${r.expectedMax}]`);
+    return this.anomalyCache;
+  }
+
+  /**
+   * Retourne un résumé statistique du registre.
+   */
+  getMetricSummary(): {
+    totalMetrics: number;
+    totalVersions: number;
+    averageVersionsPerMetric: number;
+    latestVersion: string;
+    sources: Record<string, number>;
+    anomalies: string[];
+  } {
+    let totalVersions = 0;
+    const sources: Record<string, number> = {};
+    let latestVersion = "";
+    let latestTimestamp = "";
+
+    for (const [metricId, history] of this.store.entries()) {
+      totalVersions += history.length;
+      for (const entry of history) {
+        sources[entry.source] = (sources[entry.source] ?? 0) + 1;
+        if (entry.timestamp > latestTimestamp) {
+          latestTimestamp = entry.timestamp;
+          latestVersion = entry.version;
+        }
+      }
+    }
+
+    const totalMetrics = this.store.size;
+    const averageVersionsPerMetric =
+      totalMetrics > 0
+        ? Math.round((totalVersions / totalMetrics) * 100) / 100
+        : 0;
+
+    return {
+      totalMetrics,
+      totalVersions,
+      averageVersionsPerMetric,
+      latestVersion,
+      sources,
+      anomalies: this.getAnomalies(),
+    };
+  }
+
+  /**
+   * Enregistre des métriques dérivées (composites) dans le registre.
+   * Utilisé par le pipeline de validation scientifique.
+   */
+  registerDerivedMetrics(scores: Record<string, number>): void {
+    const timestamp = new Date().toISOString();
+    for (const [metricId, value] of Object.entries(scores)) {
+      if (this.store.has(metricId)) continue; // Don't overwrite existing
+      this.register({
+        metricId,
+        version: "2026.07.3",
+        timestamp,
+        value,
+        source: "theoretical",
+        rationale: "Métrique dérivée calculée par le pipeline V3-Validation.",
+      });
+    }
+    // Invalidate anomaly cache
+    this.anomalyCache = null;
   }
 }
 

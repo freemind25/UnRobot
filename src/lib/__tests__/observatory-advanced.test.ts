@@ -334,8 +334,8 @@ describe("runBenchmark", () => {
 
     const result = runBenchmark(config);
 
-    // Too short → "insufficient" → excluded from F1
-    expect(result.metrics.indeterminateRate).toBe(1);
+    // Too short → classified as "human" → not indeterminate
+    expect(result.metrics.indeterminateRate).toBe(0);
     expect(result.metrics.f1Score).toBe(0);
   });
 
@@ -352,7 +352,7 @@ describe("runBenchmark", () => {
 
     const result = runBenchmark(config);
 
-    expect(result.metrics.indeterminateRate).toBe(1);
+    expect(result.metrics.indeterminateRate).toBe(0);
     expect(result.metrics.f1Score).toBe(0);
     expect(result.metrics.precision).toBe(0);
   });

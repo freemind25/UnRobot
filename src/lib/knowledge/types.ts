@@ -327,3 +327,7 @@ export interface PatternDef {
   issue: string;
   suggestion: string;
 }
+
+/* ── Mode Weight Profiles (re-export from modeWeights) ─────────── */
+
+export type { ModeWeightProfile } from "./modeWeights";

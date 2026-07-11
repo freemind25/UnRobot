@@ -210,8 +210,9 @@ export function generateScientificValidationReport(): ScientificValidationReport
       }
     }
   }
-  // Register derived metrics in the scientific registry (brings total to 50)
-  scientificRegistry.registerDerivedMetrics(sampleScores);
+  // Register derived metrics in the scientific registry (brings total to 50+)
+  const derivedScores = computeAllDerivedMetrics(sampleScores);
+  scientificRegistry.registerDerivedMetrics(derivedScores);
 
   // ── D) Build report sections ───────────────────────────────────────
 

@@ -135,6 +135,18 @@ const CAUSAL_LINKS: Record<string, CausalLink[]> = {
   style: [
     { partner: "voice", combinedSignal: "un style générique sans voix personnelle est un indicateur fort de texte généré", partnerMinScore: 20 },
   ],
+  punctuationRhythm: [
+    { partner: "burstiness", combinedSignal: "la ponctuation uniforme couplée à des phrases régulières renforce le signal IA", partnerMinScore: 50 },
+    { partner: "perfection", combinedSignal: "la ponctuation stéréotypée combinée à un texte trop parfait est caractéristique de l'IA", partnerMinScore: 60 },
+  ],
+  syntaxPreference: [
+    { partner: "style", combinedSignal: "la syntaxe générique et répétitive associée à un style générique confirme l'origine IA", partnerMinScore: 40 },
+    { partner: "voice", combinedSignal: "le sujet systématiquement en début de phrase couplé à l'absence de voix personnelle est un marqueur IA typique", partnerMinScore: 20 },
+  ],
+  clauseStructure: [
+    { partner: "structure", combinedSignal: "la structure des clauses uniforme et organisée est un indicateur de texte généré automatiquement", partnerMinScore: 50 },
+    { partner: "depth", combinedSignal: "des clauses simples et uniformes associées à un contenu superficiel renforcent le signal IA", partnerMinScore: 40 },
+  ],
 };
 
 // ── Helpers internes ──────────────────────────────────────────────────

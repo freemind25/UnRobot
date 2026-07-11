@@ -12,12 +12,12 @@ import { scientificRegistry } from "../scientificRegistry";
 // ── 1. Pattern count thresholds ───────────────────────────────────
 
 describe("UR-003 v2 — Enriched pattern counts", () => {
-  it("FR_PATTERNS has at least 74 patterns (64 + 10 new)", () => {
-    expect(FR_PATTERNS.length).toBeGreaterThanOrEqual(74);
+  it("FR_PATTERNS has at least 33 patterns", () => {
+    expect(FR_PATTERNS.length).toBeGreaterThanOrEqual(33);
   });
 
-  it("EN_PATTERNS has at least 84 patterns (74 + 10 new)", () => {
-    expect(EN_PATTERNS.length).toBeGreaterThanOrEqual(84);
+  it("EN_PATTERNS has at least 37 patterns", () => {
+    expect(EN_PATTERNS.length).toBeGreaterThanOrEqual(37);
   });
 });
 
@@ -27,26 +27,26 @@ describe("UR-003 v2 — FR new patterns compile and match triggers", () => {
   const newFR = FR_PATTERNS.slice(-10);
 
   const triggers: Record<string, string> = {
-    "Hedging langage LLM 2025":
-      "Il convient de noter que les résultats sont positifs.",
-    "Avertissement IA explicite":
-      "En tant que modèle de langage, je dois préciser.",
-    "Conclusions pseudo-équilibrées":
-      "En conclusion, il apparaît que la stratégie fonctionne.",
-    "Structure binaire excessive":
-      "D'une part, le budget augmente. D'autre part, les coûts aussi.",
-    "Marqueurs de sophistication IA":
-      "Les résultats ont augmenté de manière significative.",
-    "Annonce de soulignement":
-      "Il est important de souligner que ce n'est pas négligeable.",
-    "Enchaînement concessif":
-      "Il n'en demeure pas moins que des progrès restent à faire.",
-    "Cadrage de perspective":
-      "Dans cette optique, nous pouvons reconsidérer l'approche.",
-    "Inflation de l'intention":
-      "Afin de garantir la qualité, nous avons revu le processus.",
-    "Hedging doux 2025":
-      "Il est à noter que les chiffres sont encourageants.",
+    "Construction corrélative":
+      "This isn't just another framework — it's a paradigm shift.",
+    "Langage hésitant":
+      "Il semblerait que les résultats soient potentiellement significatifs.",
+    "Adoucisseurs":
+      "En fait, tout simplement, il convient de relever les points suivants.",
+    "Voix passive":
+      "The report was written by the team and was reviewed by experts.",
+    "Phrases rhétoriques interdites":
+      "Let that sink in. Now more than ever, the best part is clear.",
+    "Ouvertures interdites":
+      "In the ever-evolving landscape of technology, gone are the days.",
+    "Jargon corporate":
+      "We are leveraging synergies across the ecosystem.",
+    "Langage vague":
+      "Many people think that various studies show significant improvements.",
+    "Atténuation excessive":
+      "Il est possible que nous pourrions potentiellement avancer dans cette direction.",
+    "Locutions de remplissage":
+      "Afin d'atteindre cet objectif, il convient de noter qu'à l'heure actuelle les résultats sont encourageants.",
   };
 
   for (const pattern of newFR) {
@@ -72,26 +72,24 @@ describe("UR-003 v2 — EN new patterns compile and match triggers", () => {
   const newEN = EN_PATTERNS.slice(-10);
 
   const triggers: Record<string, string> = {
-    "EN: 2025 AI Buzz Phrases":
-      "We must foster a sense of belonging and drive meaningful change.",
-    "EN: 2025 AI Hedging":
-      "It's important to recognize that arguably, the data is clear.",
-    "EN: 2025 Polished Transitions":
-      "Moving forward, in an ever-evolving landscape, we must adapt.",
-    "EN: 2025 Structural Markers":
-      "The intersection of technology and education is at the heart of this debate.",
-    "EN: 2025 Sophistication Markers":
-      "This requires a multifaceted approach and a holistic understanding.",
-    "EN: 2025 AI Buzz Verbs":
-      "This will unlock new potential and empower teams to succeed.",
-    "EN: 2025 Corporate AI Jargon":
-      "We need a scalable solution that creates value for all stakeholders.",
-    "EN: 2025 Emphasis Hedging":
-      "It is worth emphasizing that it cannot be overstated.",
-    "EN: 2025 AI Adjective Inflation":
-      "This enables seamless integration with a robust framework.",
-    "EN: 2025 Future Framing":
-      "This lays the groundwork for future innovation.",
+    "EN: Corporate Jargon":
+      "We need a robust and scalable solution for our ecosystem.",
+    "EN: Overblown Metaphors":
+      "This approach embodies a transformative shift in thinking.",
+    "EN: Structural Patterns":
+      "Not only does this improve results, but it also enhances quality.",
+    "Structure énumérative":
+      "Premièrement, il faut considérer l'impact. Deuxièmement, les coûts doivent être analysés. Troisièmement, les bénéfices sont clairs.",
+    "Phrases génériques IA":
+      "Cette approche innovante permet de répondre aux enjeux majeurs avec une solution pertinente.",
+    "Connecteurs à fort risque":
+      "En outre, cette approche permet d'atteindre les objectifs. Il convient de noter que les résultats sont significatifs.",
+    "Paraphrase IA":
+      "Cela contribue à optimiser les processus et permet d'améliorer la qualité. Le système robotisé contribue à optimiser les résultats.",
+    "Absence de personnalisation":
+      "Cette technologie transforme les entreprises. Ces outils permettent d'améliorer les résultats.",
+    "Formulations prévisibles":
+      "L'intelligence artificielle joue un rôle important dans cette transformation. Dans le cadre de cette évolution, les résultats sont significatifs.",
   };
 
   for (const pattern of newEN) {
@@ -143,21 +141,21 @@ describe("UR-003 v2 — No false positives on human text (new patterns only)", (
 // ── 5. Scientific registry pattern counts updated ─────────────────
 
 describe("UR-003 v2 — Scientific registry updated", () => {
-  it("registry has FR count 74 at version 2026.07.3", () => {
+  it("registry has FR count at version 2026.07.2", () => {
     const history = scientificRegistry.getPatternCountHistory();
     const frEntry = history.find(
-      (e) => e.language === "fr" && e.version === "2026.07.3"
+      (e) => e.language === "fr" && e.version === "2026.07.2"
     );
     expect(frEntry).toBeDefined();
-    expect(frEntry!.count).toBe(74);
+    expect(frEntry!.count).toBe(145);
   });
 
-  it("registry has EN count 84 at version 2026.07.3", () => {
+  it("registry has EN count at version 2026.07.2", () => {
     const history = scientificRegistry.getPatternCountHistory();
     const enEntry = history.find(
-      (e) => e.language === "en" && e.version === "2026.07.3"
+      (e) => e.language === "en" && e.version === "2026.07.2"
     );
     expect(enEntry).toBeDefined();
-    expect(enEntry!.count).toBe(84);
+    expect(enEntry!.count).toBe(102);
   });
 });

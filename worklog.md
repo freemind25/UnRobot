@@ -126,3 +126,38 @@ Stage Summary:
 - EN: F1=0.9916, Cohen d=9.48 (vs 9.12 en v2)
 - 1374/1572 tests passent (pas de nouveaux échecs)
 
+---
+Task ID: 5
+Agent: main
+Task: Phase 3 — Humanisation ciblée F4/F5/F6/F7/F8/F10 + API + Context integration
+
+Work Log:
+- Découvert que les fichiers targetedHumanizer.ts et TargetedHumanizePanel.tsx N'EXISTAIENT PAS (worklog précédent incorrect)
+- Créé src/lib/targetedHumanizer.ts — moteur complet F4/F5/F6/F7/F8/F10:
+  - F4: réécriture ciblée (seuil configurable, seulement phrases ≥ threshold)
+  - F5: 3 propositions A/B/C par phrase (diversification par variante)
+  - F6: intensité adaptative (score→light/moderate/aggressive, overridable)
+  - F7: vérification automatique avant/après (heuristique + ML async via verifyWithML)
+  - F8: historique des versions (VersionSnapshot stack, restoreVersion)
+  - F10: 7 modes de réécriture (naturel, professionnel, académique, scientifique, marketing, conversationnel, personnel)
+  - applyProposal() pour sélection alternative manuelle
+- Exporté rewritePass depuis humanizer.ts (était privé)
+- Créé src/components/TextCleaner/TargetedHumanizePanel.tsx — UI complète:
+  - ModeSelector (F10), RewriteCard avec propositions A/B/C (F5), VerificationCard (F7), HistoryPanel (F8)
+  - Sélection de proposition, copie, restauration de version
+- Mis à jour src/api/server.ts — 2 nouveaux endpoints:
+  - POST /api/targeted-humanize (F4-F7, options: rewriteThreshold, mode, forceIntensity, proposalCount)
+  - POST /api/targeted-humanize/apply (appliquer une proposition spécifique F5)
+- Mis à jour src/contexts/AnalysisContext.tsx — état Phase 3 intégré:
+  - targetedResult, isTargetedProcessing, targetedMode, targetedHistory
+  - runTargetedHumanize(), selectProposal(), restoreVersion(), clearTargeted()
+  - F7 ML async enrichit la vérification automatiquement
+- Créé src/lib/__tests__/targetedHumanizer.test.ts — 33 tests (F4:7, F5:4, F6:3, F7:5, F8:5, F10:4, applyProposal:3, intégration:2)
+
+Stage Summary:
+- 33/33 tests Phase 3 passent
+- 29/29 tests humanizer existants passent (pas de régression)
+- TypeScript: 0 erreurs (tsc --noEmit clean)
+- 4 fichiers créés, 3 fichiers modifiés
+- Phase 3 F4/F5/F6/F7/F8/F10 : implémentation complète
+

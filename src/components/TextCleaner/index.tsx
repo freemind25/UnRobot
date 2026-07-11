@@ -14,7 +14,7 @@ import { ModeSelector } from "./ModeSelector";
 import { WriterProfilePanel } from "./WriterProfilePanel";
 import { EXAMPLE_TEXTS } from "@/data/exampleTexts";
 import { Button } from "@/components/ui/button";
-import { FileText, FileJson, FileDown, FileCode, ShieldCheck, Brain, FlaskConical, Wrench } from "lucide-react";
+import { FileText, FileJson, FileDown, FileCode, ShieldCheck, Brain, FlaskConical, Wrench, Sparkles } from "lucide-react";
 import { downloadBlob } from "@/lib/utils";
 import type { HybridAnalysis } from "@/lib/ml/types";
 import type { CustomModel } from "@/lib/transfer";
@@ -26,6 +26,7 @@ const AIAnalysis = lazy(() => import("./AIAnalysis").then(m => ({ default: m.AIA
 const PlagiarismPanel = lazy(() => import("./PlagiarismPanel").then(m => ({ default: m.PlagiarismPanel })));
 const TransferLearningPanel = lazy(() => import("./TransferLearningPanel").then(m => ({ default: m.TransferLearningPanel })));
 const BatchProcessor = lazy(() => import("./BatchProcessor").then(m => ({ default: m.BatchProcessor })));
+const TargetedHumanizePanel = lazy(() => import("./TargetedHumanizePanel").then(m => ({ default: m.TargetedHumanizePanel })));
 const FixesPanel = lazy(() => import("./FixesPanel").then(m => ({ default: m.FixesPanel })));
 
 /* Chargement paresseux des rapports */
@@ -62,6 +63,7 @@ export const TextCleaner: React.FC = () => {
   const [showPlagiarism, setShowPlagiarism] = useState(false);
   const [showTransferLearning, setShowTransferLearning] = useState(false);
   const [showFixes, setShowFixes] = useState(false);
+  const [showTargeted, setShowTargeted] = useState(false);
 
   const hasText = text.trim().length > 0;
 
@@ -197,6 +199,9 @@ export const TextCleaner: React.FC = () => {
         <Button variant="outline" size="sm" onClick={() => setShowFixes(p => !p)} className={showFixes ? "border-signal/50 text-signal" : ""} disabled={!analysis}>
           <Wrench className="w-3.5 h-3.5" /> Suggestions de correction
         </Button>
+        <Button variant="outline" size="sm" onClick={() => setShowTargeted(p => !p)} className={showTargeted ? "border-blue-500/50 text-blue-500" : ""}>
+          <Sparkles className="w-3.5 h-3.5" /> Humanisation ciblée
+        </Button>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -246,6 +251,17 @@ export const TextCleaner: React.FC = () => {
       {showFixes && (
         <Suspense fallback={<PanelFallback />}>
           <FixesPanel result={analysis} />
+        </Suspense>
+      )}
+
+      {showTargeted && (
+        <Suspense fallback={<PanelFallback />}>
+          <TargetedHumanizePanel
+            text={text}
+            onTextChange={setText}
+            mlAnalyze={analyzeWithML}
+            rewriteThreshold={40}
+          />
         </Suspense>
       )}
 

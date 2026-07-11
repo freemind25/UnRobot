@@ -1289,7 +1289,7 @@ const RULES: Rule[] = [
 ];
 
 /** Un seul passage de réécriture. Retourne le texte + le journal. */
-function rewritePass(text: string, intensity: HumanizeIntensity, mode: HumanizeMode): { text: string; changeLog: ChangeLog[] } {
+export function rewritePass(text: string, intensity: HumanizeIntensity, mode: HumanizeMode): { text: string; changeLog: ChangeLog[] } {
   let result = text;
   const changeLog: ChangeLog[] = [];
   const rank = INTENSITY_RANK[intensity];

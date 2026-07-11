@@ -1,0 +1,40 @@
+{
+  "timestamp": "2026-07-10T20:09:03.219Z",
+  "metric": "structuralUniformity",
+  "languages": {
+    "en": {
+      "aiCount": 1853,
+      "humanCount": 2095,
+      "cohensD": 0.104,
+      "bestThreshold": 20,
+      "bestF1": 0.658,
+      "bestPrecision": 0.524,
+      "bestRecall": 0.882,
+      "signals": {
+        "aiParaCV": 0.531,
+        "huParaCV": 0.572,
+        "aiSentCV": 0.488,
+        "huSentCV": 0.477,
+        "aiHeadGapCV": 0.046,
+        "huHeadGapCV": 0.001
+      }
+    },
+    "fr": {
+      "aiCount": 1575,
+      "humanCount": 1678,
+      "cohensD": 1.937,
+      "bestThreshold": 20,
+      "bestF1": 0.881,
+      "bestPrecision": 0.857,
+      "bestRecall": 0.905,
+      "signals": {
+        "aiParaCV": 0.562,
+        "huParaCV": 0.078,
+        "aiSentCV": 0.396,
+        "huSentCV": 0.557,
+        "aiHeadGapCV": 0.13,
+        "huHeadGapCV": 0.026
+      }
+    }
+  }
+}

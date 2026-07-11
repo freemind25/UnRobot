@@ -31,3 +31,9 @@ dist-ssr
 skills/
 tool-results/
 scripts/gen-icons.py
+
+# Dataset cache (large binary/raw files)
+datasets/_cache/
+
+# Temporary download artifacts
+download/

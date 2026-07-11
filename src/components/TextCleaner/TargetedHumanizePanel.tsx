@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import {
   performTargetedHumanize,
   verifyWithML,
+  verifyPerSentenceWithML,
   restoreVersion,
   applyProposal,
   TARGETED_MODES,
@@ -446,6 +447,7 @@ export function TargetedHumanizePanel({
 
         // F7 async : lancer la vérification ML en parallèle si disponible
         if (mlAnalyze) {
+          // ML global (rapide)
           verifyWithML(text, res.humanizedText, mlAnalyze)
             .then(mlData => {
               setResult(prev => prev ? {
@@ -458,6 +460,26 @@ export function TargetedHumanizePanel({
               } : prev);
             })
             .catch(() => { /* ML non disponible — on garde la vérification heuristique */ });
+
+          // F7 amélioré : ML par phrase (plus précis, plus lent)
+          if (res.rewrites.length > 0 && res.rewrites.length <= 20) {
+            verifyPerSentenceWithML(
+              res.rewrites.map(rw => ({ sentenceId: rw.sentenceId, originalText: rw.originalText })),
+              res.humanizedText,
+              res.verification.perSentence,
+              mlAnalyze,
+            )
+              .then(enriched => {
+                setResult(prev => prev ? {
+                  ...prev,
+                  verification: {
+                    ...prev.verification,
+                    perSentence: enriched,
+                  },
+                } : prev);
+              })
+              .catch(() => { /* fallback silencieux */ });
+          }
         }
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Erreur pendant l'humanisation ciblée.");

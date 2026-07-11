@@ -99,6 +99,9 @@ export interface PerSentenceVerification {
   scoreAfter: number;
   improved: boolean;
   worsened: boolean;
+  /** Scores ML par phrase si disponibles */
+  mlScoreBefore?: number;
+  mlScoreAfter?: number;
 }
 
 /** F8 : Snapshot d'une version */
@@ -416,11 +419,49 @@ export function performTargetedHumanize(
 }
 
 /**
- * F7 async — Vérification avec ML réelle (à appeler depuis l'UI après performTargetedHumanize).
- * Enrichit la verification avec les scores ML avant/après.
+ * F7 async — Vérification ML par phrase individuelle.
+ * Enrichit chaque PerSentenceVerification avec mlScoreBefore et mlScoreAfter.
+ * Plus précis que verifyWithML (global) mais plus lent.
  */
-export async function verifyWithML(
-  originalText: string,
+export async function verifyPerSentenceWithML(
+  rewrites: { sentenceId: number; originalText: string }[],
+  humanizedText: string,
+  perSentenceVerif: PerSentenceVerification[],
+ mlAnalyze: (text: string) => Promise<HybridAnalysis>,
+): Promise<PerSentenceVerification[]> {
+  // Analyser chaque phrase originale avec ML
+  const mlBeforeResults = await Promise.all(
+    rewrites.map(rw => mlAnalyze(rw.originalText).then(h => ({ sentenceId: rw.sentenceId, combined: h.combinedScore }))).catch(() => [])
+  );
+
+  // Extraire les phrases après humanisation
+  const afterSpans = splitWithOffsets(humanizedText);
+
+  // Analyser chaque phrase réécrite avec ML
+  const mlAfterPromises = perSentenceVerif.map(ps => {
+    const span = afterSpans.find(s => s.id === ps.sentenceId);
+    const afterText = span?.text ?? ps.text;
+    return mlAnalyze(afterText)
+      .then(h => ({ sentenceId: ps.sentenceId, combined: h.combinedScore }))
+      .catch(() => ({ sentenceId: ps.sentenceId, combined: -1 }));
+  });
+  const mlAfterResults = await Promise.all(mlAfterPromises);
+
+  // Enrichir les résultats
+  const beforeMap = new Map(mlBeforeResults.map(r => [r.sentenceId, r.combined]));
+  const afterMap = new Map(mlAfterResults.map(r => [r.sentenceId, r.combined]));
+
+  return perSentenceVerif.map(ps => ({
+    ...ps,
+    mlScoreBefore: beforeMap.get(ps.sentenceId) ?? -1,
+    mlScoreAfter: afterMap.get(ps.sentenceId) ?? -1,
+  }));
+}
+
+/**
+ * F7 async — Vérification ML globale (texte complet avant/après).
+ */
+export async function verifyWithML(originalText: string,
   humanizedText: string,
   mlAnalyze: (text: string) => Promise<HybridAnalysis>,
 ): Promise<{ mlBefore: { heuristic: number; ml: number; combined: number }; mlAfter: { heuristic: number; ml: number; combined: number } }> {

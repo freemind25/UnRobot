@@ -197,10 +197,7 @@ export const TextCleaner: React.FC = () => {
           <Brain className="w-3.5 h-3.5" /> Transfer Learning
         </Button>
         <Button variant="outline" size="sm" onClick={() => setShowFixes(p => !p)} className={showFixes ? "border-signal/50 text-signal" : ""} disabled={!analysis}>
-          <Wrench className="w-3.5 h-3.5" /> Suggestions de correction
-        </Button>
-        <Button variant="outline" size="sm" onClick={() => setShowTargeted(p => !p)} className={showTargeted ? "border-blue-500/50 text-blue-500" : ""}>
-          <Sparkles className="w-3.5 h-3.5" /> Humanisation ciblée
+          <Wrench className="w-3.5 h-3.5" /> Suggestions
         </Button>
       </div>
 
@@ -248,13 +245,8 @@ export const TextCleaner: React.FC = () => {
         </Suspense>
       )}
 
-      {showFixes && (
-        <Suspense fallback={<PanelFallback />}>
-          <FixesPanel result={analysis} />
-        </Suspense>
-      )}
-
-      {showTargeted && (
+      {/* Humanisation ciblée — affiché après analyse si score > 40, ou manuel */}
+      {(showTargeted || (analysis && analysis.score > 40)) && (
         <Suspense fallback={<PanelFallback />}>
           <TargetedHumanizePanel
             text={text}
@@ -262,6 +254,12 @@ export const TextCleaner: React.FC = () => {
             mlAnalyze={analyzeWithML}
             rewriteThreshold={40}
           />
+        </Suspense>
+      )}
+
+      {showFixes && (
+        <Suspense fallback={<PanelFallback />}>
+          <FixesPanel result={analysis} />
         </Suspense>
       )}
 

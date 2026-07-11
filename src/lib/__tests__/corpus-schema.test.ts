@@ -324,13 +324,13 @@ describe("computeManifest", () => {
 // ===========================================================================
 
 describe("CORPUS_DEFINITIONS", () => {
-  it("has exactly 6 definitions", () => {
-    expect(CORPUS_DEFINITIONS).toHaveLength(6);
+  it("has exactly 8 definitions", () => {
+    expect(CORPUS_DEFINITIONS).toHaveLength(8);
   });
 
-  it("covers S-001 through S-006", () => {
+  it("covers S-001 through S-008", () => {
     const ids = CORPUS_DEFINITIONS.map((d) => d.corpusId);
-    expect(ids).toEqual(["S-001", "S-002", "S-003", "S-004", "S-005", "S-006"]);
+    expect(ids).toEqual(["S-001", "S-002", "S-003", "S-004", "S-005", "S-006", "S-007", "S-008"]);
   });
 
   it("S-001 targets 500 academic texts", () => {

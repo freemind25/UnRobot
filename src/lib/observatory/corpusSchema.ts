@@ -398,6 +398,24 @@ export const CORPUS_DEFINITIONS: CorpusDefinition[] = [
     language: ["en"],
     targetSize: 1500,
   },
+  {
+    corpusId: "S-007",
+    name: "Corpus Cross-Domain",
+    description:
+      "Cross-domain corpus combining academic, journalistic, technical, creative, and conversational text. Used for domain-agnostic detection benchmarking.",
+    version: "2026.07.0",
+    language: ["fr", "en"],
+    targetSize: 0,
+  },
+  {
+    corpusId: "S-008",
+    name: "Corpus MULTITuDE Multilingue",
+    description:
+      "Multilingual AI-text detection corpus inspired by MULTITuDE (Macko et al., EMNLP 2023). 3 languages (FR, EN, AR), journalistic + essay domains. Balanced 200H+200AI per language. Used for per-language calibration.",
+    version: "2026.07.0",
+    language: ["ar", "en", "fr"],
+    targetSize: 1200,
+  },
 ];
 
 // ---------------------------------------------------------------------------
@@ -415,7 +433,7 @@ const VALID_DOMAINS = new Set<string>([
 
 const VALID_SOURCES = new Set<string>(["human", "ai", "humanized"]);
 
-const VALID_LANGUAGES = new Set<string>(["fr", "en"]);
+const VALID_LANGUAGES = new Set<string>(["fr", "en", "ar"]);
 
 const VALID_LLM_MODELS = new Set<string>(["gpt-5", "claude", "gemini", "mistral"]);
 

@@ -459,8 +459,8 @@ describe("CleaningStats", () => {
     expect(screen.getByText("1")).toBeInTheDocument();
     // otherInvisibleCount = 2
     expect(screen.getByText("2")).toBeInTheDocument();
-    // totalCleaned = 6
-    expect(screen.getByText("supprimé(s)")).toBeInTheDocument();
+    // totalCleaned = 6 — le label a changé de "supprimé(s)" à "Total remplacés"
+    expect(screen.getByText("Total remplacés")).toBeInTheDocument();
   });
 });
 

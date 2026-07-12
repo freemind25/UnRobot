@@ -161,3 +161,17 @@ Stage Summary:
 - 4 fichiers créés, 3 fichiers modifiés
 - Phase 3 F4/F5/F6/F7/F8/F10 : implémentation complète
 
+---
+Task ID: 1-6
+Agent: main
+Task: Finaliser les 6 points en suspens (GPTZero UI + tests)
+
+Work Log:
+- Analysé l'état réel : Fixes 1 (finalAdjustedScore), 3 (HMM highlighting), 5 (permissions), 6 (benchmarks) étaient déjà résolus dans le code existant et git était clean
+- Fix 2 : Amélioré l'affichage documentWeighting dans AIAnalysis.tsx — grille 2 colonnes montrant variance, skewness, kurtosis, nombre de phrases + raison d'ajustement en tooltip
+- Fix 4 : Corrigé le test pages-components.test.tsx ligne 463 — "supprimé(s)" remplacé par "Total remplacés" pour matcher le composant CleaningStats actualisé
+- Build Vite OK, 2135/2135 tests passent, 0 échec
+
+Stage Summary:
+- 2 fichiers modifiés : AIAnalysis.tsx (documentWeighting détaillé), pages-components.test.tsx (assertion corrigée)
+- Tous les 6 points en suspens sont maintenant finalisés

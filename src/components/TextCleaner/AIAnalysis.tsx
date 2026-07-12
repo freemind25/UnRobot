@@ -273,17 +273,25 @@ export const AIAnalysis: React.FC<AIAnalysisProps> = ({ result, isAnalyzing, hyb
       {/* ── GPTZero: Document Weighting + HMM Sentence Detail ──── */}
       {gz && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {/* Document Weighting */}
+          {/* Document Weighting — détails complets */}
           <div className={`rounded-md border p-2.5 ${gz.documentWeighting.adjustmentFactor !== 1 ? "border-violet-500/20 bg-violet-500/5" : "border-border bg-card/50"}`}>
-            <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Distribution</div>
+            <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Pondération document</div>
             <div className={`text-xs font-semibold ${gz.documentWeighting.adjustmentFactor !== 1 ? "text-violet-500" : "text-muted-foreground"}`}>
               {gz.documentWeighting.adjustmentFactor !== 1
-                ? `\u00d7${gz.documentWeighting.adjustmentFactor} (var. ${Math.round(Math.sqrt(gz.documentWeighting.variance))}, skew ${gz.documentWeighting.skewness})`
-                : "Normale"}
+                ? `Facteur \u00d7${gz.documentWeighting.adjustmentFactor}`
+                : "Distribution normale"}
             </div>
-            <div className="text-[10px] text-muted-foreground mt-0.5">
-              {gz.documentWeighting.sentenceCount} phrases, kurtosis {gz.documentWeighting.kurtosis}
+            <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 mt-1 text-[10px] text-muted-foreground">
+              <span>Variance</span><span className="text-right font-mono">{gz.documentWeighting.variance}</span>
+              <span>Skewness</span><span className="text-right font-mono">{gz.documentWeighting.skewness}</span>
+              <span>Kurtosis</span><span className="text-right font-mono">{gz.documentWeighting.kurtosis}</span>
+              <span>Phrases</span><span className="text-right font-mono">{gz.documentWeighting.sentenceCount}</span>
             </div>
+            {gz.documentWeighting.adjustmentReason && gz.documentWeighting.adjustmentReason !== "Distribution normale — aucun ajustement" && (
+              <div className="text-[10px] text-violet-400/80 mt-1 truncate" title={gz.documentWeighting.adjustmentReason}>
+                {gz.documentWeighting.adjustmentReason}
+              </div>
+            )}
           </div>
 
           {/* HMM Sentence detail toggle */}

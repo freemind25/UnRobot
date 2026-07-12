@@ -30,6 +30,7 @@ import type { MixedClassificationResult } from "./mixedClassifier";
 import type { DocumentWeightingResult } from "./documentWeighting";
 import type { ESLResult } from "./eslPreClassifier";
 import type { ParaphraseShieldResult } from "./paraphraseShield";
+import type { HMMSentenceResult } from "./hmmSmoother";
 
 export interface GPTZeroEnhancement {
   confidence: ConfidenceResult;
@@ -37,8 +38,12 @@ export interface GPTZeroEnhancement {
   documentWeighting: DocumentWeightingResult;
   esl: ESLResult;
   paraphraseShield: ParaphraseShieldResult;
-  /** Score final ajusté (après ESL + distribution) */
+  /** Score final ajusté (après ESL + distribution + paraphrase) */
   finalAdjustedScore: number;
+  /** Résultats HMM par phrase (highlighting) */
+  hmmResults: HMMSentenceResult[];
+  /** Phrases du document (pour correspondance UI) */
+  sentences: string[];
 }
 
 // ── Pipeline ───────────────────────────────────────────────────────
@@ -48,6 +53,8 @@ import { classifyDocument } from "./mixedClassifier";
 import { weightByDistribution } from "./documentWeighting";
 import { classifyESL, getESLAdjustment } from "./eslPreClassifier";
 import { detectBypassAttempt } from "./paraphraseShield";
+import { smoothWithHMM } from "./hmmSmoother";
+import { splitSentences } from "../utils";
 
 /**
  * Enrichit une analyse avec les 6 améliorations GPTZero-style.
@@ -63,20 +70,23 @@ export function enhanceAnalysis(
   // 1. Confidence categories (5 niveaux)
   const confidence = computeConfidenceCategory(compositeScore, text);
 
-  // 2. Mixed classification (HUMAN / MIXED / AI)
+  // 2. Mixed classification (HUMAN / MIXED / AI) — fournit aussi les scores par phrase
   const mixedClassification = classifyDocument(text, compositeScore);
 
-  // 3. Document weighting (variance, skewness, kurtosis)
+  // 3. HMM smoothing des scores par phrase
+  const hmmResults = smoothWithHMM(mixedClassification.sentenceScores);
+
+  // 4. Document weighting (variance, skewness, kurtosis)
   const documentWeighting = weightByDistribution(text, compositeScore);
 
-  // 4. ESL pre-classifier
+  // 5. ESL pre-classifier
   const esl = classifyESL(text);
   const eslAdjustment = getESLAdjustment(esl);
 
-  // 5. Paraphrase shield
+  // 6. Paraphrase shield
   const paraphraseShield = detectBypassAttempt(text);
 
-  // 6. Score final ajusté
+  // 7. Score final ajusté
   // Appliquer : ESL adjustment → distribution weighting → paraphrase boost
   let finalScore = compositeScore;
 
@@ -102,5 +112,7 @@ export function enhanceAnalysis(
     esl,
     paraphraseShield,
     finalAdjustedScore: Math.max(0, Math.min(100, finalScore)),
+    hmmResults,
+    sentences: splitSentences(text),
   };
 }

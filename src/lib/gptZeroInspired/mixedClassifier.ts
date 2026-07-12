@@ -12,7 +12,6 @@
  */
 
 import { splitSentences } from "../utils";
-import { analyzeText } from "../textAnalysis";
 
 // ── Types ──────────────────────────────────────────────────────────
 
@@ -33,6 +32,8 @@ export interface MixedClassificationResult {
   documentScore: number;
   /** Nombre total de phrases */
   sentenceCount: number;
+  /** Scores par phrase (bruts) — réutilisés par HMM et documentWeighting */
+  sentenceScores: number[];
 }
 
 // ── Seuils ─────────────────────────────────────────────────────────
@@ -69,11 +70,42 @@ function stdDev(values: number[]): number {
 
 // ── Score rapide par phrase ─────────────────────────────────────────
 
-/** Score heuristique rapide d'une phrase (réutilise analyzeText) */
+/**
+ * Heuristique légère pour scorer une phrase sans appeler analyzeText.
+ * Évite la récursion enhanceAnalysis → classifyDocument → analyzeText.
+ */
+function heuristicQuickScore(sentence: string): number {
+  let score = 20;
+  const lower = sentence.toLowerCase();
+  const words = lower.match(/\b[\wàâäéèêëîïôöùûüç]+\b/g) || [];
+  if (words.length === 0) return 20;
+
+  const aiConnectors = /\b(en outre|par conséquent|il est important de noter|en d'autres termes|de plus|en effet|il convient de|il faut noter|d'une part|d'autre part|il s'ensuit|en somme|en conclusion|premièrement|deuxièmement|en premier lieu|en second lieu)\b/i;
+  const connectorMatches = lower.match(aiConnectors);
+  if (connectorMatches) score += connectorMatches.length * 8;
+
+  const unique = new Set(words).size;
+  const uniqueRatio = unique / words.length;
+  if (uniqueRatio < 0.6) score += 15;
+  else if (uniqueRatio < 0.75) score += 5;
+
+  const hasPersonalPronoun = /\b(je|nous|mon|ma|mes|notre|nos|tu|vos|je me|j'en|j'y|mien|nôtre)\b/i.test(lower);
+  if (!hasPersonalPronoun && words.length > 8) score += 10;
+
+  if (words.length > 25) score += 5;
+
+  return Math.min(100, score);
+}
+
+/** Score heuristique rapide d'une phrase (sans récursion via analyzeText).
+ *  Les phrases < 20 chars → humain (15).
+ *  Les phrases 20-49 chars → neutre (25).
+ *  Les phrases ≥ 50 chars → heuristique rapide (pas d'analyzeText).
+ */
 function scoreSentence(sentence: string): number {
-  if (sentence.trim().length < 20) return 15; // phrases très courtes = probablement humaines
-  const analysis = analyzeText(sentence);
-  return analysis.score;
+  if (sentence.trim().length < 20) return 15;
+  if (sentence.length < 50) return 25;
+  return heuristicQuickScore(sentence);
 }
 
 // ── API publique ────────────────────────────────────────────────────
@@ -89,7 +121,7 @@ export function classifyDocument(
   text: string,
   precomputedDocumentScore?: number,
 ): MixedClassificationResult {
-  const documentScore = precomputedDocumentScore ?? analyzeText(text).score;
+  const documentScore = precomputedDocumentScore ?? 0;
   const sentences = splitSentences(text);
 
   // Pour les très courts textes, se baser sur le score document
@@ -104,6 +136,7 @@ export function classifyDocument(
       humanSentenceRatio: documentScore < 30 ? 1 : 0,
       documentScore,
       sentenceCount: sentences.length,
+      sentenceScores: [documentScore],
     };
   }
 
@@ -111,6 +144,17 @@ export function classifyDocument(
   const sentenceScores = sentences.map(s => scoreSentence(s));
   const avg = mean(sentenceScores);
   const sd = stdDev(sentenceScores);
+
+  // Pré-calcul pour les retours
+  const baseResult = {
+    avgSentenceScore: Math.round(avg * 10) / 10,
+    stdDev: Math.round(sd * 10) / 10,
+    aiSentenceRatio: 0,
+    humanSentenceRatio: 0,
+    documentScore,
+    sentenceCount: sentences.length,
+    sentenceScores,
+  };
 
   const aiCount = sentenceScores.filter(s => s >= SENTENCE_AI_THRESHOLD).length;
   const humanCount = sentenceScores.filter(s => s <= SENTENCE_HUMAN_THRESHOLD).length;
@@ -124,41 +168,14 @@ export function classifyDocument(
   const highVariance = sd >= MIN_MIXED_STD_DEV;
 
   if (hasBothSides && highVariance) {
-    return {
-      classification: "mixed",
-      label: "Contenu mixte IA/Humain",
-      avgSentenceScore: Math.round(avg * 10) / 10,
-      stdDev: Math.round(sd * 10) / 10,
-      aiSentenceRatio: Math.round(aiRatio * 1000) / 1000,
-      humanSentenceRatio: Math.round(humanRatio * 1000) / 1000,
-      documentScore,
-      sentenceCount: sentences.length,
-    };
+    return { ...baseResult, classification: "mixed", label: "Contenu mixte IA/Humain", aiSentenceRatio: Math.round(aiRatio * 1000) / 1000, humanSentenceRatio: Math.round(humanRatio * 1000) / 1000 };
   }
 
   // AI : majorité de phrases au-dessus du seuil
   if (aiRatio > 0.6) {
-    return {
-      classification: "ai",
-      label: "Généré par IA",
-      avgSentenceScore: Math.round(avg * 10) / 10,
-      stdDev: Math.round(sd * 10) / 10,
-      aiSentenceRatio: Math.round(aiRatio * 1000) / 1000,
-      humanSentenceRatio: Math.round(humanRatio * 1000) / 1000,
-      documentScore,
-      sentenceCount: sentences.length,
-    };
+    return { ...baseResult, classification: "ai", label: "Généré par IA", aiSentenceRatio: Math.round(aiRatio * 1000) / 1000, humanSentenceRatio: Math.round(humanRatio * 1000) / 1000 };
   }
 
   // HUMAN : majorité de phrases en dessous du seuil
-  return {
-    classification: "human",
-    label: "Écriture humaine",
-    avgSentenceScore: Math.round(avg * 10) / 10,
-    stdDev: Math.round(sd * 10) / 10,
-    aiSentenceRatio: Math.round(aiRatio * 1000) / 1000,
-    humanSentenceRatio: Math.round(humanRatio * 1000) / 1000,
-    documentScore,
-    sentenceCount: sentences.length,
-  };
+  return { ...baseResult, classification: "human", label: "Écriture humaine", aiSentenceRatio: Math.round(aiRatio * 1000) / 1000, humanSentenceRatio: Math.round(humanRatio * 1000) / 1000 };
 }

@@ -2,7 +2,7 @@ import React from "react";
 import { AIAnalysisResult } from "@/hooks/useAIDetector";
 import { HybridAnalysis, ModelInfo, ModelState } from "@/lib/ml/types";
 import { MLStatus } from "./MLStatus";
-import { AlertTriangle, CheckCircle, XCircle, Bot, Brain, Sparkles, MessageSquare, Gauge, BookOpen, Layers, Wand2, Check, X, Shield, Eye, Fingerprint, TrendingUp, Activity, BarChart3 } from "lucide-react";
+import { AlertTriangle, CheckCircle, XCircle, Bot, Brain, Sparkles, MessageSquare, Gauge, BookOpen, Layers, Wand2, Check, X, Shield, Eye, Fingerprint, TrendingUp, Activity, BarChart3, ChevronDown, ChevronUp, Highlighter } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MetricCard, EvidenceCard } from "@/components/ui/cards";
 import { ZoneLabel } from "./Header";
@@ -18,7 +18,7 @@ const CLASSIFICATION_CONFIG: Record<string, { label: string; color: string; bgCo
     icon: <CheckCircle className="w-4 h-4 text-success" />,
   },
   ai: {
-    label: "IA brute",
+    label: "IA probable",
     color: "text-destructive",
     bgColor: "bg-destructive/10",
     borderColor: "border-destructive/30",
@@ -37,6 +37,20 @@ const CLASSIFICATION_CONFIG: Record<string, { label: string; color: string; bgCo
     bgColor: "bg-warning/10",
     borderColor: "border-warning/30",
     icon: <Eye className="w-4 h-4 text-warning" />,
+  },
+  indeterminate: {
+    label: "Indéterminé",
+    color: "text-muted-foreground",
+    bgColor: "bg-muted/10",
+    borderColor: "border-border",
+    icon: <AlertTriangle className="w-4 h-4 text-muted-foreground" />,
+  },
+  insufficient: {
+    label: "Analyse insuffisante",
+    color: "text-muted-foreground",
+    bgColor: "bg-muted/10",
+    borderColor: "border-border",
+    icon: <AlertTriangle className="w-4 h-4 text-muted-foreground" />,
   },
 };
 
@@ -139,6 +153,8 @@ const AnalysisSkeleton: React.FC = () => (
 );
 
 export const AIAnalysis: React.FC<AIAnalysisProps> = ({ result, isAnalyzing, hybrid, modelState, modelInfo, isMLInitializing }) => {
+  const [showSentenceDetail, setShowSentenceDetail] = React.useState(false);
+
   if (isAnalyzing) {
     return <AnalysisSkeleton />;
   }
@@ -147,14 +163,20 @@ export const AIAnalysis: React.FC<AIAnalysisProps> = ({ result, isAnalyzing, hyb
     return null;
   }
 
-  const { label, color, bgColor, icon } = getScoreLabel(result.score);
   const cls = CLASSIFICATION_CONFIG[result.classification] || CLASSIFICATION_CONFIG.human;
   const gz = result.gptZero;
+
+  // Utiliser le score ajusté GPTZero si disponible, sinon le score brut
+  const displayScore = gz?.finalAdjustedScore ?? result.score;
+  const scoreDiff = gz ? gz.finalAdjustedScore - result.score : 0;
+  const showScoreBar = result.classification !== "indeterminate" && result.classification !== "insufficient";
+  const { label, color, bgColor, icon } = showScoreBar ? getScoreLabel(displayScore) : { label: "", color: "text-muted-foreground", bgColor: "bg-muted", icon: null };
 
   return (
     <div className="space-y-4 p-4 sm:p-6 rounded-lg border border-border bg-card/80 animate-fade-in" role="region" aria-label="Résultats de l'analyse IA" aria-live="polite">
       <ZoneLabel variant="machine">Analyse IA</ZoneLabel>
       {/* Main score */}
+      {showScoreBar && (
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3">
           {icon}
@@ -164,18 +186,30 @@ export const AIAnalysis: React.FC<AIAnalysisProps> = ({ result, isAnalyzing, hyb
           </div>
         </div>
         <div className="text-right">
-          <div className={`text-3xl font-bold ${color}`}>{result.score}%</div>
-          <p className="text-xs text-muted-foreground">Score de détection</p>
+          <div className="flex items-center justify-end gap-1.5">
+            <div className={`text-3xl font-bold ${color}`}>{displayScore}%</div>
+            {gz && scoreDiff !== 0 && (
+              <span className={`text-xs font-medium px-1.5 py-0.5 rounded ${scoreDiff > 0 ? "text-red-500 bg-red-500/10" : "text-emerald-500 bg-emerald-500/10"}`}>
+                {scoreDiff > 0 ? "+" : ""}{scoreDiff}
+              </span>
+            )}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {gz ? "Score ajusté GPTZero" : "Score de détection"}
+          </p>
         </div>
       </div>
+      )}
 
       {/* Overall progress */}
+      {showScoreBar && (
       <div className="h-2 bg-secondary rounded-full overflow-hidden">
         <div
           className={`h-full transition-all duration-700 ${bgColor}`}
-          style={{ width: `${result.score}%` }}
+          style={{ width: `${displayScore}%` }}
         />
       </div>
+      )}
 
       {/* ── GPTZero-inspired enhancements ────────────────────────── */}
       {gz && (
@@ -232,6 +266,72 @@ export const AIAnalysis: React.FC<AIAnalysisProps> = ({ result, isAnalyzing, hyb
                 ? `${gz.paraphraseShield.signals.filter(s => s.detected).map(s => s.name).join(", ")}`
                 : "Aucun signal de contournement"}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── GPTZero: Document Weighting + HMM Sentence Detail ──── */}
+      {gz && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {/* Document Weighting */}
+          <div className={`rounded-md border p-2.5 ${gz.documentWeighting.adjustmentFactor !== 1 ? "border-violet-500/20 bg-violet-500/5" : "border-border bg-card/50"}`}>
+            <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Distribution</div>
+            <div className={`text-xs font-semibold ${gz.documentWeighting.adjustmentFactor !== 1 ? "text-violet-500" : "text-muted-foreground"}`}>
+              {gz.documentWeighting.adjustmentFactor !== 1
+                ? `\u00d7${gz.documentWeighting.adjustmentFactor} (var. ${Math.round(Math.sqrt(gz.documentWeighting.variance))}, skew ${gz.documentWeighting.skewness})`
+                : "Normale"}
+            </div>
+            <div className="text-[10px] text-muted-foreground mt-0.5">
+              {gz.documentWeighting.sentenceCount} phrases, kurtosis {gz.documentWeighting.kurtosis}
+            </div>
+          </div>
+
+          {/* HMM Sentence detail toggle */}
+          <button
+            type="button"
+            onClick={() => setShowSentenceDetail(prev => !prev)}
+            className="rounded-md border border-border bg-card/50 p-2.5 text-left hover:bg-accent/50 transition-colors"
+          >
+            <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1 flex items-center justify-between">
+              <span className="flex items-center gap-1"><Highlighter className="w-2.5 h-2.5" /> Analyse par phrase (HMM)</span>
+              {showSentenceDetail ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+            </div>
+            <div className="text-xs font-semibold text-muted-foreground">
+              {gz.hmmResults.filter(r => r.wasReclassified).length} phrases reclass\u00e9es
+            </div>
+            <div className="text-[10px] text-muted-foreground mt-0.5">
+              {gz.hmmResults.filter(r => r.state === "A").length} IA / {gz.hmmResults.filter(r => r.state === "H").length} humaines
+            </div>
+          </button>
+        </div>
+      )}
+
+      {/* ── HMM Sentence highlighting ──────────────────────────── */}
+      {gz && showSentenceDetail && gz.sentences.length > 0 && (
+        <div className="space-y-2">
+          <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
+            <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" /> Humain</span>
+            <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-500 inline-block" /> Incertain</span>
+            <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-red-500 inline-block" /> IA</span>
+            <span className="ml-auto text-muted-foreground/60">Score brut \u2192 liss\u00e9 HMM</span>
+          </div>
+          <div className="space-y-1 max-h-60 overflow-y-auto pr-1">
+            {gz.sentences.map((sentence, i) => {
+              const hmm = gz.hmmResults[i];
+              if (!hmm) return null;
+              const bgClass = hmm.state === "H" ? "bg-emerald-500/10 border-emerald-500/20" : hmm.smoothedScore >= 60 ? "bg-red-500/10 border-red-500/20" : "bg-amber-500/10 border-amber-500/20";
+              return (
+                <div key={i} className={`flex items-start gap-2 p-1.5 rounded border ${bgClass} ${hmm.wasReclassified ? "ring-1 ring-dashed ring-violet-500/30" : ""}`}>
+                  <span className="text-[10px] font-mono text-muted-foreground shrink-0 w-12 text-right pt-0.5">
+                    {hmm.originalScore}\u2192{hmm.smoothedScore}
+                  </span>
+                  <p className="text-xs leading-relaxed line-clamp-3">{sentence}</p>
+                  {hmm.wasReclassified && (
+                    <span className="text-[9px] text-violet-500 shrink-0 pt-0.5" title="Reclass\u00e9e par le HMM">\u21bb</span>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       )}

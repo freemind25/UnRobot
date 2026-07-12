@@ -180,13 +180,15 @@ describe("mixedClassifier", () => {
     expect(r).toHaveProperty("stdDev");
     expect(r).toHaveProperty("aiSentenceRatio");
     expect(r).toHaveProperty("sentenceCount");
+    expect(r).toHaveProperty("sentenceScores");
+    expect(Array.isArray(r.sentenceScores)).toBe(true);
   });
 });
 
 // ── Pipeline ─────────────────────────────────────────────────────
 
 describe("enhanceAnalysis (pipeline)", () => {
-  it("returns all 6 enhancement results", () => {
+  it("returns all 6 enhancement results + HMM", () => {
     const text = "Ceci est un texte de test. Il contient plusieurs phrases. " +
       "Chaque phrase est différente. Le résultat est cohérent.";
 
@@ -198,12 +200,17 @@ describe("enhanceAnalysis (pipeline)", () => {
     expect(result).toHaveProperty("esl");
     expect(result).toHaveProperty("paraphraseShield");
     expect(result).toHaveProperty("finalAdjustedScore");
+    expect(result).toHaveProperty("hmmResults");
+    expect(result).toHaveProperty("sentences");
 
     expect(result.confidence.category).toBeDefined();
     expect(result.esl.nativenessScore).toBeGreaterThanOrEqual(0);
     expect(result.paraphraseShield.score).toBeGreaterThanOrEqual(0);
     expect(result.finalAdjustedScore).toBeGreaterThanOrEqual(0);
     expect(result.finalAdjustedScore).toBeLessThanOrEqual(100);
+    expect(Array.isArray(result.hmmResults)).toBe(true);
+    expect(Array.isArray(result.sentences)).toBe(true);
+    expect(result.hmmResults.length).toBe(result.sentences.length);
   });
 
   it("bypass text gets higher paraphrase score", () => {

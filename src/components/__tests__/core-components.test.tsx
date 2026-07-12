@@ -128,6 +128,7 @@ function createMockResult(overrides: Partial<AIAnalysisResult> = {}): AIAnalysis
     classification: "ai",
     classificationLabel: "Texte probablement généré par IA",
     humanizationDetection: null,
+    gptZero: null,
     ...overrides,
   };
 }
@@ -247,8 +248,8 @@ describe("AIAnalysis", () => {
     // The overall h-2 progress bar should also be hidden
     const progressBar = document.querySelector(".h-2.bg-secondary");
     expect(progressBar).not.toBeInTheDocument();
-    // But the classification label should still be there
-    expect(screen.getByText("Analyse non concluante")).toBeInTheDocument();
+    // The classification badge should still be visible
+    expect(screen.getAllByText("Indéterminé").length).toBeGreaterThanOrEqual(1);
   });
 
   it("hides the score bar and big score for insufficient classification", () => {
@@ -261,7 +262,7 @@ describe("AIAnalysis", () => {
     expect(screen.queryByText("Score de détection")).not.toBeInTheDocument();
     const progressBar = document.querySelector(".h-2.bg-secondary");
     expect(progressBar).not.toBeInTheDocument();
-    expect(screen.getByText("Analyse non réalisable")).toBeInTheDocument();
+    expect(screen.getByText("Analyse insuffisante")).toBeInTheDocument();
   });
 
   // ── Classification label display ──

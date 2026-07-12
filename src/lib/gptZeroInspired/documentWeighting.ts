@@ -12,7 +12,24 @@
  */
 
 import { splitSentences } from "../utils";
-import { analyzeText } from "../textAnalysis";
+
+// ── Heuristique rapide (sans récursion) ──────────────────────────────
+
+function quickSentenceScore(sentence: string): number {
+  if (sentence.trim().length < 20) return 15;
+  if (sentence.length < 50) return 25;
+  const lower = sentence.toLowerCase();
+  const words = lower.match(/\b[\wàâäéèêëîïôöùûüç]+\b/g) || [];
+  if (words.length === 0) return 20;
+  let score = 20;
+  const aiConnectors = /\b(en outre|par conséquent|il est important de noter|en d'autres termes|de plus|en effet|il convient de)\b/i;
+  const m = lower.match(aiConnectors);
+  if (m) score += m.length * 8;
+  const uniqueRatio = new Set(words).size / words.length;
+  if (uniqueRatio < 0.6) score += 15;
+  if (!/\b(je|nous|mon|ma|mes|notre)\b/i.test(lower) && words.length > 8) score += 10;
+  return Math.min(100, score);
+}
 
 // ── Types ──────────────────────────────────────────────────────────
 
@@ -164,7 +181,7 @@ export function weightByDistribution(
 
   // Scorifier chaque phrase (seulement les phrases >= 20 chars)
   const scorableSentences = sentences.filter(s => s.trim().length >= 20);
-  const sentenceScores = scorableSentences.map(s => analyzeText(s).score);
+  const sentenceScores = scorableSentences.map(s => quickSentenceScore(s));
 
   if (sentenceScores.length < 3) {
     return {

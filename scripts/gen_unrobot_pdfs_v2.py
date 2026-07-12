@@ -499,6 +499,7 @@ def build_benchmark(output_path):
             ['Humanisation Integree', 'Oui (Adaptative)', 'Non', 'Non', 'Oui (Rewriter basique)'],
             ['Approche Scientifique', 'Oui (Corpus, SVP)', 'Non (Black box)', 'Non (Black box)', 'Non'],
             ['Analyse Forensique', 'Oui (Timeline, Heatmap)', 'Non', 'Oui (PDF Reports)', 'Non'],
+            ['Humanisation LLM', 'Oui (OmniRoute, 236 providers)', 'Non', 'Non', 'Non'],
             ['Modele de Prix', 'Gratuit / Open Source', 'Freemium ($10.40/mo)', 'Abonnement ($14.95/mo)', 'Freemium ($7.49/mo)'],
         ],
         cw
@@ -536,7 +537,22 @@ def build_benchmark(output_path):
         "soucieux de preserver leur identite d'ecriture.",
         s_body))
 
-    story.append(add_heading('3.4. Modele Economique', s_h2, 1))
+    story.append(add_heading('3.4. Avantage OmniRoute : Humanisation LLM Locale', s_h2, 1))
+    story.append(Paragraph(
+        "UnRobot est le seul outil du benchmark a integrer <b>OmniRoute</b>, un routeur AI open-source (omniroute.online) "
+        "qui donne acces a 236 fournisseurs d'IA via un seul endpoint local. Cette fonctionnalite permet une humanisation par LLM "
+        "de qualite superieure tout en conservant le traitement en local. Aucun concurrent du marche ne propose cette capacite : "
+        "TextSight se limite a une reecriture basique, et les autres outils n'offrent aucune fonctionnalite d'humanisation.",
+        s_body))
+    story.append(Paragraph(
+        "L'architecture hybride d'UnRobot combine le moteur regex local avec la reecriture LLM via OmniRoute, offrant un "
+        "fallback automatique si OmniRoute est indisponible. Les 236 fournisseurs incluent plus de 90 providers gratuits, soit "
+        "environ 1,6 milliard de tokens gratuits par mois. La compression integree (5 niveaux, de 15 a 95%) optimise la "
+        "consommation de tokens. Cette combinaison fait d'UnRobot la solution la plus complete et la plus economique pour "
+        "l'humanisation de textes, sans compromis sur la confidentialite.",
+        s_body))
+
+    story.append(add_heading('3.5. Modele Economique', s_h2, 1))
     story.append(Paragraph(
         "La plupart des solutions cloud (GPTZero, Originality.ai, Copyleaks) fonctionnent sur un modele d'abonnement recurrent souvent "
         "couteux pour les utilisateurs intensifs. UnRobot, en tant que solution Open Source et statique, est gratuit a l'utilisation et "
@@ -578,8 +594,8 @@ def build_benchmark(output_path):
     story.append(Paragraph(
         "L'absence de couts recourants et la possibilite d'executer l'outil hors ligne font d'UnRobot une alternative perenne et ethique "
         "dans un ecosysteme domine par des boites noires commerciales. Sa differentiation repose sur des criteres mesurables et verifiables : "
-        "traitement local, explicabilite par 20 modules independants, fingerprint linguistique personnalise, humanisation adaptative, "
-        "approche scientifique avec corpus de reference et protocoles de validation reproductibles.",
+        "traitement local, explicabilite par 20 modules independants, fingerprint linguistique personnalise, humanisation adaptative "
+        "avec OmniRoute (236 providers LLM), approche scientifique avec corpus de reference et protocoles de validation reproductibles.",
         s_body))
 
     doc = TocDocTemplate(output_path, pagesize=A4,

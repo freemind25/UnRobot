@@ -9,7 +9,7 @@
  * - Historique des versions (F8)
  */
 
-import React, { useState, useCallback, useMemo } from "react";
+import React, { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import {
   performTargetedHumanize,
@@ -25,6 +25,22 @@ import {
   type RewriteVerification,
   type VersionSnapshot,
 } from "@/lib/targetedHumanizer";
+import {
+  checkOmniRoute,
+  saveOmniRouteConfig,
+  loadOmniRouteConfig,
+  getGateway,
+  type OmniRouteStatus,
+} from "@/lib/llmGateway";
+import {
+  humanizeBatchWithLLM,
+  humanizeSentenceWithLLM,
+  isLLMAvailable,
+  type LLMHumanizeOptions,
+  type LLMRewriteResult,
+} from "@/lib/llmHumanizer";
+import { splitSentences } from "@/lib/utils";
+import { analyzeText } from "@/lib/textAnalysis";
 
 // ── Icons (lucide) ─────────────────────────────────────────────────
 
@@ -72,6 +88,23 @@ function CopyIcon({ className = "h-4 w-4" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
       <rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+    </svg>
+  );
+}
+
+function ZapIcon({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+    </svg>
+  );
+}
+
+function SettingsIcon({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+      <circle cx="12" cy="12" r="3" />
     </svg>
   );
 }
@@ -418,76 +451,225 @@ export function TargetedHumanizePanel({
   const [showHistory, setShowHistory] = useState(false);
   const [history, setHistory] = useState<VersionSnapshot[]>([]);
 
-  const handleHumanize = useCallback(() => {
+  // ── OmniRoute state ───────────────────────────────────────────
+  const [useLLM, setUseLLM] = useState(() => {
+    const saved = loadOmniRouteConfig();
+    return (saved as Record<string, unknown>)?.useLLM === true;
+  });
+  const [omniStatus, setOmniStatus] = useState<OmniRouteStatus | null>(null);
+  const [showOmniSettings, setShowOmniSettings] = useState(false);
+  const [omniApiKey, setOmniApiKey] = useState(() => {
+    const saved = loadOmniRouteConfig();
+    return (saved as Record<string, unknown>)?.apiKey ?? "";
+  });
+  const [omniBaseUrl, setOmniBaseUrl] = useState(() => {
+    const saved = loadOmniRouteConfig();
+    return (saved as Record<string, unknown>)?.baseUrl ?? "http://localhost:20128";
+  });
+  const [llmProgress, setLlmProgress] = useState<{ current: number; total: number } | null>(null);
+  const [llmTokensUsed, setLlmTokensUsed] = useState(0);
+
+  // Vérifier OmniRoute au montage et quand la config change
+  useEffect(() => {
+    let cancelled = false;
+    const check = async () => {
+      // Appliquer la config avant de vérifier
+      if (omniApiKey || omniBaseUrl !== "http://localhost:20128") {
+        getGateway().updateConfig({ apiKey: omniApiKey, baseUrl: omniBaseUrl });
+      }
+      const status = await checkOmniRoute();
+      if (!cancelled) setOmniStatus(status);
+    };
+    check();
+    const interval = setInterval(check, 30_000);
+    return () => { cancelled = true; clearInterval(interval); };
+  }, [omniApiKey, omniBaseUrl]);
+
+  // Persister le toggle LLM
+  useEffect(() => {
+    saveOmniRouteConfig({ useLLM, apiKey: omniApiKey, baseUrl: omniBaseUrl });
+  }, [useLLM, omniApiKey, omniBaseUrl]);
+
+  const handleHumanize = useCallback(async () => {
     if (!text.trim()) {
       toast.error("Entrez un texte à analyser.");
       return;
     }
     setIsProcessing(true);
-    // Exécuter de façon synchrone (le moteur est 100% local)
-    window.requestAnimationFrame(() => {
-      try {
-        const res = performTargetedHumanize(text, {
-          rewriteThreshold,
-          mode,
-          previousHistory: history,
-        });
-        setResult(res);
-        setHistory(res.history);
-        onTextChange(res.humanizedText);
+    setLlmProgress(null);
+    setLlmTokensUsed(0);
 
-        if (res.rewrittenCount === 0) {
-          toast.info("Aucune phrase à réécrire — le texte semble déjà naturel.");
-        } else {
-          toast.success(
-            `${res.rewrittenCount} phrase${res.rewrittenCount > 1 ? "s" : ""} réécrite${res.rewrittenCount > 1 ? "s" : ""} — ` +
-            `score : ${Math.round(res.scoreBefore)}% → ${Math.round(res.scoreAfter)}%`
-          );
+    try {
+      // ── Étape 1 : Analyse locale (identifie les phrases à réécrire) ──
+      const localResult = performTargetedHumanize(text, {
+        rewriteThreshold,
+        mode,
+        previousHistory: history,
+      });
+
+      // Si aucune phrase à réécrire, on s'arrête
+      if (localResult.rewrites.length === 0) {
+        setResult(localResult);
+        setHistory(localResult.history);
+        onTextChange(localResult.humanizedText);
+        toast.info("Aucune phrase à réécrire — le texte semble déjà naturel.");
+        setIsProcessing(false);
+        return;
+      }
+
+      // ── Étape 2 : Si LLM activé + OmniRoute dispo, réécrire via LLM ──
+      let finalResult = localResult;
+      const totalTokens = { used: 0 };
+
+      if (useLLM && omniStatus?.available) {
+        const sentencesToRewrite = localResult.rewrites.map(rw => ({
+          id: rw.sentenceId,
+          text: rw.originalText,
+          score: rw.originalScore,
+        }));
+
+        setLlmProgress({ current: 0, total: sentencesToRewrite.length });
+
+        try {
+          const llmResults = await humanizeBatchWithLLM(sentencesToRewrite, {
+            mode,
+            intensity: "moderate",
+            variantCount: 2,
+            compression: "standard",
+            onProgress: (current, total) => setLlmProgress({ current, total }),
+          });
+
+          // Fusionner les résultats LLM avec le résultat local
+          const llmMap = new Map(llmResults.map(r => [r.sentenceId, r]));
+
+          const mergedRewrites = localResult.rewrites.map(rw => {
+            const llmRewrite = llmMap.get(rw.sentenceId);
+            if (llmRewrite && llmRewrite.proposals.length > 0) {
+              // Fusionner : propositions LLM en premier, puis les locales
+              const mergedProposals = [
+                ...llmRewrite.proposals.map(p => ({
+                  ...p,
+                  changes: [
+                    { type: "llm", original: rw.originalText, replacement: p.text, reason: `LLM via ${llmRewrite.provider ?? "auto"}` },
+                  ],
+                })),
+                ...rw.proposals,
+              ];
+
+              // Sélectionner la meilleure (LLM ou local)
+              let bestIdx = 0;
+              let bestScore = mergedProposals[0]?.estimatedScore ?? 100;
+              for (let i = 1; i < mergedProposals.length; i++) {
+                if (mergedProposals[i].estimatedScore < bestScore) {
+                  bestScore = mergedProposals[i].estimatedScore;
+                  bestIdx = i;
+                }
+              }
+
+              totalTokens.used += llmRewrite.tokensUsed ?? 0;
+
+              return {
+                ...rw,
+                proposals: mergedProposals,
+                selectedProposal: bestIdx,
+              };
+            }
+            return rw;
+          });
+
+          // Reconstruire le texte avec les meilleures propositions
+          let rebuiltText = text;
+          const spans = [] as { id: number; text: string; start: number; end: number }[];
+          const sentences = splitSentences(text);
+          let searchFrom = 0;
+          for (let i = 0; i < sentences.length; i++) {
+            const idx = text.indexOf(sentences[i], searchFrom);
+            if (idx === -1) continue;
+            spans.push({ id: i + 1, text: sentences[i], start: idx, end: idx + sentences[i].length });
+            searchFrom = idx + sentences[i].length;
+          }
+
+          const sortedMerged = [...mergedRewrites]
+            .filter(r => r.proposals[r.selectedProposal]?.text !== r.originalText)
+            .sort((a, b) => {
+              const sA = spans.find(s => s.id === a.sentenceId)!;
+              const sB = spans.find(s => s.id === b.sentenceId)!;
+              return sB.start - sA.start;
+            });
+
+          for (const rw of sortedMerged) {
+            const span = spans.find(s => s.id === rw.sentenceId)!;
+            const selected = rw.proposals[rw.selectedProposal];
+            if (selected) {
+              rebuiltText =
+                rebuiltText.substring(0, span.start) +
+                selected.text +
+                rebuiltText.substring(span.end);
+            }
+          }
+
+          const globalAfter = analyzeText(rebuiltText).score;
+
+          finalResult = {
+            ...localResult,
+            humanizedText: rebuiltText,
+            rewrites: mergedRewrites,
+            scoreAfter: globalAfter,
+          };
+        } catch (llmErr) {
+          toast.warning(`LLM indisponible, fallback sur le moteur local. (${llmErr instanceof Error ? llmErr.message : String(llmErr)})`);
+          // On garde le résultat local comme fallback
         }
+      }
 
-        // F7 async : lancer la vérification ML en parallèle si disponible
-        if (mlAnalyze) {
-          // ML global (rapide)
-          verifyWithML(text, res.humanizedText, mlAnalyze)
-            .then(mlData => {
+      setLlmTokensUsed(totalTokens.used);
+      setResult(finalResult);
+      setHistory(finalResult.history);
+      onTextChange(finalResult.humanizedText);
+
+      const improved = finalResult.rewrittenCount > 0;
+      const llmNote = useLLM && omniStatus?.available ? " (LLM OmniRoute)" : "";
+      if (improved) {
+        toast.success(
+          `${finalResult.rewrittenCount} phrase${finalResult.rewrittenCount > 1 ? "s" : ""} réécrite${finalResult.rewrittenCount > 1 ? "s" : ""}${llmNote} — ` +
+          `score : ${Math.round(finalResult.scoreBefore)}% → ${Math.round(finalResult.scoreAfter)}%`
+        );
+      }
+
+      // F7 async : vérification ML en parallèle
+      if (mlAnalyze) {
+        verifyWithML(text, finalResult.humanizedText, mlAnalyze)
+          .then(mlData => {
+            setResult(prev => prev ? {
+              ...prev,
+              verification: { ...prev.verification, mlBefore: mlData.mlBefore, mlAfter: mlData.mlAfter },
+            } : prev);
+          })
+          .catch(() => {});
+
+        if (finalResult.rewrites.length > 0 && finalResult.rewrites.length <= 20) {
+          verifyPerSentenceWithML(
+            finalResult.rewrites.map(rw => ({ sentenceId: rw.sentenceId, originalText: rw.originalText })),
+            finalResult.humanizedText,
+            finalResult.verification.perSentence,
+            mlAnalyze,
+          )
+            .then(enriched => {
               setResult(prev => prev ? {
                 ...prev,
-                verification: {
-                  ...prev.verification,
-                  mlBefore: mlData.mlBefore,
-                  mlAfter: mlData.mlAfter,
-                },
+                verification: { ...prev.verification, perSentence: enriched },
               } : prev);
             })
-            .catch(() => { /* ML non disponible — on garde la vérification heuristique */ });
-
-          // F7 amélioré : ML par phrase (plus précis, plus lent)
-          if (res.rewrites.length > 0 && res.rewrites.length <= 20) {
-            verifyPerSentenceWithML(
-              res.rewrites.map(rw => ({ sentenceId: rw.sentenceId, originalText: rw.originalText })),
-              res.humanizedText,
-              res.verification.perSentence,
-              mlAnalyze,
-            )
-              .then(enriched => {
-                setResult(prev => prev ? {
-                  ...prev,
-                  verification: {
-                    ...prev.verification,
-                    perSentence: enriched,
-                  },
-                } : prev);
-              })
-              .catch(() => { /* fallback silencieux */ });
-          }
+            .catch(() => {});
         }
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Erreur pendant l'humanisation ciblée.");
-      } finally {
-        setIsProcessing(false);
       }
-    });
-  }, [text, mode, rewriteThreshold, history, mlAnalyze, onTextChange]);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erreur pendant l'humanisation ciblée.");
+    } finally {
+      setIsProcessing(false);
+      setLlmProgress(null);
+    }
+  }, [text, mode, rewriteThreshold, history, mlAnalyze, onTextChange, useLLM, omniStatus]);
 
   const handleProposalSelect = useCallback((sentenceId: number, proposalIndex: number) => {
     if (!result) return;
@@ -578,12 +760,114 @@ export function TargetedHumanizePanel({
       {/* F10 : Mode selector */}
       <ModeSelector selected={mode} onSelect={setMode} />
 
+      {/* ── OmniRoute LLM Toggle ────────────────────────────────── */}
+      <div className="rounded-lg border border-border bg-card/50 p-3 space-y-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <ZapIcon className="h-4 w-4 text-amber-500" />
+            <span className="text-xs font-semibold text-foreground">OmniRoute (LLM)</span>
+            <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${
+              omniStatus?.available
+                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                : "bg-muted text-muted-foreground"
+            }`}>
+              {omniStatus === null
+                ? "Vérification..."
+                : omniStatus.available
+                  ? `${omniStatus.modelCount ?? "?"} modèles`
+                  : "Non détecté"}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowOmniSettings(p => !p)}
+              className="text-muted-foreground hover:text-foreground transition-colors"
+              title="Configuration OmniRoute"
+            >
+              <SettingsIcon className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={useLLM}
+              onClick={() => setUseLLM(p => !p)}
+              disabled={!omniStatus?.available && useLLM === false}
+              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                useLLM
+                  ? "bg-amber-500"
+                  : "bg-muted"
+              } ${!omniStatus?.available && useLLM === false ? "opacity-50" : ""}`}
+            >
+              <span
+                className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
+                  useLLM ? "translate-x-4.5" : "translate-x-0.5"
+                }`}
+              />
+            </button>
+          </div>
+        </div>
+
+        {useLLM && omniStatus?.available && (
+          <p className="text-[10px] text-muted-foreground leading-relaxed">
+            OmniRoute réécrit les phrases suspectes via un LLM (236 providers, auto-fallback).
+            Les propositions locales sont gardées en fallback. Latence : {omniStatus.latencyMs ?? "?"}ms.
+          </p>
+        )}
+
+        {!omniStatus?.available && (
+          <p className="text-[10px] text-muted-foreground leading-relaxed">
+            Installez OmniRoute (
+            <span className="text-blue-500 cursor-pointer hover:underline" onClick={() => window.open("https://omniroute.online/#quickstart", "_blank")}>
+              npm i -g omniroute
+            </span>
+            ), puis lancez-le sur le port 20128 pour activer l'humanisation LLM gratuite.
+          </p>
+        )}
+
+        {/* Settings panel */}
+        {showOmniSettings && (
+          <div className="border-t border-border pt-3 space-y-2">
+            <label className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider block">
+              Configuration OmniRoute
+            </label>
+            <div className="space-y-2">
+              <input
+                type="text"
+                value={omniBaseUrl}
+                onChange={e => setOmniBaseUrl(e.target.value)}
+                placeholder="http://localhost:20128"
+                className="w-full text-xs bg-muted/50 border border-border rounded-md px-2.5 py-1.5 text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-blue-500/50"
+              />
+              <input
+                type="password"
+                value={omniApiKey}
+                onChange={e => setOmniApiKey(e.target.value)}
+                placeholder="Clé API (optionnel — vide = auth dashboard)"
+                className="w-full text-xs bg-muted/50 border border-border rounded-md px-2.5 py-1.5 text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-blue-500/50"
+              />
+              {omniStatus && (
+                <div className="text-[10px] text-muted-foreground">
+                  {omniStatus.available
+                    ? `Connecté — ${omniStatus.modelCount} modèles, ${omniStatus.latencyMs}ms`
+                    : `Erreur : ${omniStatus.error}`}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
       {/* Launch button */}
       <button
         type="button"
         onClick={handleHumanize}
         disabled={isProcessing || !text.trim()}
-        className="w-full rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium py-2.5 px-4 flex items-center justify-center gap-2 transition-colors"
+        className={`w-full rounded-lg disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium py-2.5 px-4 flex items-center justify-center gap-2 transition-colors ${
+          useLLM && omniStatus?.available
+            ? "bg-gradient-to-r from-blue-600 to-amber-500 hover:from-blue-700 hover:to-amber-600"
+            : "bg-blue-600 hover:bg-blue-700"
+        }`}
       >
         {isProcessing ? (
           <>
@@ -591,12 +875,20 @@ export function TargetedHumanizePanel({
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
             </svg>
-            Analyse en cours…
+            {llmProgress
+              ? `LLM : ${llmProgress.current}/${llmProgress.total} phrases…`
+              : "Analyse en cours…"}
           </>
         ) : (
           <>
-            <SparklesIcon className="h-4 w-4" />
-            {result ? "Relancer l'humanisation" : "Lancer l'humanisation ciblée"}
+            {useLLM && omniStatus?.available
+              ? <ZapIcon className="h-4 w-4" />
+              : <SparklesIcon className="h-4 w-4" />}
+            {result
+              ? "Relancer l'humanisation"
+              : useLLM && omniStatus?.available
+                ? "Lancer l'humanisation LLM"
+                : "Lancer l'humanisation ciblée"}
           </>
         )}
       </button>
@@ -611,6 +903,12 @@ export function TargetedHumanizePanel({
             <span>{result.ignoredCount} conservée{result.ignoredCount > 1 ? "s" : ""}</span>
             <span className="text-border">|</span>
             <span>Global : {Math.round(result.scoreBefore)}% → {Math.round(result.scoreAfter)}%</span>
+            {llmTokensUsed > 0 && (
+              <>
+                <span className="text-border">|</span>
+                <span className="text-amber-500 font-medium">{llmTokensUsed} tokens LLM</span>
+              </>
+            )}
           </div>
 
           {/* F7 : Verification */}

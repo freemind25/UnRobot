@@ -199,7 +199,7 @@ function splitWithOffsets(text: string): SentenceSpan[] {
 }
 
 /** Score rapide basé sur les patterns (sans ML) */
-function quickHeuristicScore(text: string): number {
+export function quickHeuristicScore(text: string): number {
   const analysis = analyzeText(text);
   return analysis.score;
 }

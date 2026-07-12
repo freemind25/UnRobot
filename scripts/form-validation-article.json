@@ -1,0 +1,38 @@
+{
+  "code": 200,
+  "data": {
+    "description": "",
+    "external": {
+      "icon": {
+        "https://www.thelazydeveloper.org/thelazydevelop-logo.jpg": {
+          "type": "image/x-icon"
+        }
+      },
+      "preconnect": {
+        "https://fonts.googleapis.com/": {},
+        "https://fonts.gstatic.com/": {
+          "crossorigin": ""
+        }
+      }
+    },
+    "html": "<html lang=\"en\"><head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    \n    <link rel=\"icon\" type=\"image/x-icon\" href=\"/thelazydevelop-logo.jpg\">\n    \n    \n\n    \n    \n    \n\n    <!-- Google Fonts - Manrope -->\n    <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n    <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin=\"\">\n    <link href=\"https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;display=swap\" rel=\"stylesheet\">\n\n    <!-- Google Analytics 4 (Enhanced Configuration) -->\n    <script async=\"\" src=\"https://www.googletagmanager.com/gtag/js?id=G-686QYLEFFD\"></script>\n    <script>\n      window.dataLayer = window.dataLayer || [];\n      function gtag(){dataLayer.push(arguments);}\n      gtag('js', new Date());\n\n      gtag('config', 'G-686QYLEFFD', {\n        page_title: document.title,\n        page_location: window.location.href,\n        send_page_view: true,\n        allow_enhanced_conversions: true,\n        allow_google_signals: true,\n        allow_ad_personalization_signals: true,\n        cookie_flags: 'SameSite=None;Secure'\n      });\n    </script></head></html>",
+    "httpStatus": 200,
+    "httpStatusText": "OK",
+    "metadata": {
+      "lang": "en",
+      "viewport": "width=device-width, initial-scale=1.0"
+    },
+    "publishedTime": "Sun, 12 Jul 2026 10:36:01 GMT",
+    "title": "",
+    "url": "https://www.thelazydeveloper.org/form-validation-guide",
+    "usage": {
+      "tokens": 306
+    }
+  },
+  "meta": {
+    "usage": {
+      "tokens": 306
+    }
+  },
+  "status": 20000
+}

@@ -361,6 +361,46 @@ def build_presentation(output_path):
         "aux utilisateurs de comprendre comment leur style evolue, notamment sous l'influence d'outils d'ecriture assistee.",
         s_body))
 
+    story.append(add_heading('3.4. Integration OmniRoute : Humanisation LLM Locale', s_h2, 1))
+    story.append(Paragraph(
+        "UnRobot integre nativement <b>OmniRoute</b>, un routeur AI open-source (omniroute.online) qui expose 236 fournisseurs d'IA via "
+        "un seul endpoint local (port 20128). Cette integration constitue un atout strategique majeur : elle permet de combiner le moteur "
+        "d'humanisation regex local avec une reecriture par LLM de qualite superieure, le tout sans jamais envoyer de donnees texte vers "
+        "un serveur distant. OmniRoute fonctionne entierement en local sur la machine de l'utilisateur.",
+        s_body))
+
+    avail_or = A4[0] - 60*mm
+    t_or = make_table(
+        ['Caracteristique', 'Detail'],
+        [
+            ['Fournisseurs', '236 providers IA accessibles via un seul endpoint'],
+            ['Cout', '90+ providers gratuits, environ 1.6 milliard de tokens gratuits par mois'],
+            ['Performance', 'Auto-fallback entre providers en environ 8 ms'],
+            ['Compression', 'Compression integrée des tokens de 15 a 95% (5 niveaux : lite, standard, aggressive, ultra)'],
+            ['Installation', 'Installation en un clic depuis l\'interface UnRobot (npm i -g omniroute)'],
+            ['Interface', 'Detection automatique, configuration API key, indicateur de statut en temps reel'],
+        ],
+        [avail_or*0.25, avail_or*0.75]
+    )
+    story.append(t_or)
+    story.append(Spacer(1, 8))
+
+    story.append(Paragraph(
+        "Le fonctionnement concret est le suivant : le moteur d'humanisation ciblee (targetedHumanizer) identifie d'abord les phrases "
+        "suspectes via des heuristiques locales. Si OmniRoute est actif, chaque phrase est ensuite envoyee a un LLM pour generer 1 a 3 "
+        "variantes de reecriture. Chaque variante est verifiee avec le score heuristique et le modele ML d'UnRobot, et la meilleure "
+        "proposition est conservee. Si OmniRoute est indisponible, le moteur regex local sert de fallback automatique, garantissant "
+        "que l'humanisation fonctionne toujours, avec ou sans LLM.",
+        s_body))
+
+    story.append(Paragraph(
+        "Cette architecture hybride offre le meilleur des deux mondes : la fiabilite et la rapidite du traitement local d'une part, "
+        "et la qualite de reecriture d'un modele de langage d'autre part. L'utilisateur reste completement maitre de son experience : "
+        "un simple toggle dans l'interface permet d'activer ou desactiver l'humanisation LLM. Les parametres OmniRoute (URL de base, "
+        "cle API, niveau de compression) sont configurables directement depuis la page Intelligence d'UnRobot, et l'etat de connexion "
+        "est affiche en temps reel avec la latence et le nombre de modeles disponibles.",
+        s_body))
+
     # ── Section 4: Vision Strategique ──
     story.append(add_heading('4. Vision Strategique et Roadmap', s_h1, 0))
     story.append(Paragraph(

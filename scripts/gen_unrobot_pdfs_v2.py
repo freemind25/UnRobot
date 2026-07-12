@@ -58,6 +58,7 @@ styles = getSampleStyleSheet()
 s_title = ParagraphStyle('s_title', fontName='FreeSansB', fontSize=22, leading=28, textColor=HEADER_FILL, spaceAfter=12, spaceBefore=24)
 s_h1 = ParagraphStyle('s_h1', fontName='FreeSansB', fontSize=16, leading=22, textColor=HEADER_FILL, spaceAfter=10, spaceBefore=20)
 s_h2 = ParagraphStyle('s_h2', fontName='FreeSansB', fontSize=13, leading=18, textColor=ICON, spaceAfter=8, spaceBefore=14)
+s_h3 = ParagraphStyle('s_h3', fontName='FreeSansB', fontSize=11, leading=15, textColor=HEADER_FILL, spaceAfter=6, spaceBefore=10)
 s_body = ParagraphStyle('s_body', fontName='FreeSerif', fontSize=10.5, leading=16, textColor=TEXT_PRIMARY, alignment=TA_JUSTIFY, spaceAfter=8)
 s_body_indent = ParagraphStyle('s_body_indent', parent=s_body, leftIndent=18)
 s_bullet = ParagraphStyle('s_bullet', parent=s_body, leftIndent=24, bulletIndent=12, spaceAfter=4)
@@ -611,7 +612,8 @@ def build_notice(output_path):
         "L'application est basee sur une architecture React 19 avec TypeScript, Vite et Tailwind CSS. Le stockage des donnees "
         "s'effectue localement via IndexedDB et localStorage, garantissant que vos empreintes stylistiques et historiques d'analyse "
         "restent strictement confidentiels sur votre appareil. Un mode ML optionnel utilise ONNX Runtime Web pour des fonctionnalites "
-        "avancees de detection, toujours sans appel reseau.",
+        "avancees de detection, toujours sans appel reseau. En complement, UnRobot integre <b>OmniRoute</b>, un routeur AI open-source "
+        "(omniroute.online) permettant d'activer une humanisation par LLM locale et facultative, decrite en detail dans la section 3.5.",
         s_body))
 
     # ── Section 2 ──
@@ -705,6 +707,98 @@ def build_notice(output_path):
         "de modeles de langage distants.",
         s_body))
 
+    # ── Section 3.5 : OmniRoute ──
+    story.append(add_heading('3.5. Utiliser OmniRoute pour l\'Humanisation LLM', s_h2, 1))
+    story.append(Paragraph(
+        "<b>OmniRoute</b> (omniroute.online) est un routeur AI open-source integre nativement dans UnRobot. Il permet d'acceder "
+        "a 236 fournisseurs d'IA via un seul endpoint local (port 20128), dont plus de 90 providers gratuits, pour un total d'environ "
+        "1,6 milliard de tokens gratuits par mois. OmniRoute fonctionne entierement en local sur votre machine : aucune donnee "
+        "texte n'est envoyee vers un serveur distant. Son role dans UnRobot est d'enrichir le moteur d'humanisation regex local "
+        "en proposant une reecriture par LLM de qualite superieure pour les phrases identifiees comme suspectes par l'analyse LIC.",
+        s_body))
+
+    story.append(add_heading('Installation d\'OmniRoute', s_h3, 2))
+    story.append(Paragraph(
+        "Pour installer OmniRoute, deux methodes sont disponibles. La premiere, la plus simple, consiste a utiliser le bouton "
+        "d'installation integre directement dans l'interface UnRobot (page Intelligence, section OmniRoute). Ce bouton tente "
+        "d'executer la commande d'installation automatiquement et copie la commande dans votre presse-papiers en cas de "
+        "restriction du navigateur. La seconde methode est une installation manuelle via le terminal :",
+        s_body))
+
+    or_install_steps = [
+        "Installez OmniRoute globalement : npm i -g omniroute",
+        "Lancez le serveur OmniRoute : omniroute",
+        "Le serveur demarre sur le port 20128 par defaut.",
+        "Retournez dans UnRobot, page Intelligence, section OmniRoute.",
+    ]
+    for i, step in enumerate(or_install_steps, 1):
+        story.append(Paragraph(f"<b>{i}.</b> {step}", s_body_indent))
+
+    story.append(Spacer(1, 6))
+    story.append(Paragraph(
+        "Une fois OmniRoute lance, UnRobot le detecte automatiquement en quelques secondes et affiche le nombre de modeles "
+        "disponibles ainsi que la latence de connexion. Si la detection automatique echoue, verifiez que le port 20128 n'est pas "
+        "bloque par un pare-feu et que le processus omniroute est bien actif dans votre terminal.",
+        s_body))
+
+    story.append(add_heading('Configuration depuis UnRobot', s_h3, 2))
+    story.append(Paragraph(
+        "Depuis la page Intelligence, la section OmniRoute offre plusieurs options de configuration. Un toggle principal "
+        "permet d'activer ou de desactiver l'humanisation LLM en un clic. Le bouton de configuration (icone d'engrenage) "
+        "ouvre un panneau ou vous pouvez modifier l'URL de base du gateway (par defaut http://localhost:20128), saisir votre "
+        "cle API OmniRoute obtenue depuis le dashboard du site omniroute.online, et ajuster le niveau de compression des "
+        "tokens (none, lite, standard, aggressive, ultra). La compression reduit la consommation de tokens de 15 a 95%% "
+        "selon le niveau choisi, ce qui permet d'optimiser les couts et la vitesse de reponse.",
+        s_body))
+
+    avail_or = A4[0] - 60*mm
+    t_or = make_table(
+        ['Parametre', 'Description'],
+        [
+            ['Toggle OmniRoute', 'Active/desactive l\'humanisation LLM via OmniRoute'],
+            ['URL de base', 'Adresse du gateway (par defaut : http://localhost:20128)'],
+            ['Cle API', 'Cle personnelle depuis le dashboard omniroute.online'],
+            ['Compression', 'Niveau de reduction des tokens : none, lite, standard, aggressive, ultra'],
+            ['Modele', 'Modele LLM utilise (par defaut : auto, selection automatique par OmniRoute)'],
+        ],
+        [avail_or*0.3, avail_or*0.7]
+    )
+    story.append(t_or)
+    story.append(Spacer(1, 8))
+
+    story.append(add_heading('Fonctionnement de l\'Humanisation avec OmniRoute', s_h3, 2))
+    story.append(Paragraph(
+        "Le processus d'humanisation avec OmniRoute se deroule en deux etapes coordonnees. Premiere etape : le moteur "
+        "d'humanisation ciblee (targetedHumanizer) identifie les phrases suspectes dans votre texte en utilisant des "
+        "heuristiques locales (meme methode que le moteur regex standard). Deuxieme etape : si OmniRoute est actif, chaque "
+        "phrase suspecte est envoyee au LLM via OmniRoute pour generer 1 a 3 variantes de reecriture. Chaque variante est "
+        "ensuite verifiee avec le score heuristique et le modele ML d'UnRobot, et seule la meilleure proposition est conservee. "
+        "Cette double verification garantit que la reecriture ameliore reellement le score d'humanite du texte.",
+        s_body))
+    story.append(Paragraph(
+        "Si OmniRoute est indisponible (non installe, serveur eteint, ou erreur de connexion), le moteur regex local prend "
+        "automatiquement le relais en tant que fallback. L'humanisation fonctionne donc toujours, avec ou sans OmniRoute. "
+        "L'indicateur de statut en temps reel dans l'interface vous informe de la disponibilite d'OmniRoute et du nombre de "
+        "modeles accessibles, vous permettant de prendre une decision eclairee avant de lancer une humanisation LLM.",
+        s_body))
+
+    story.append(add_heading('Avantages d\'OmniRoute dans UnRobot', s_h3, 2))
+    avail_or2 = A4[0] - 60*mm
+    t_or2 = make_table(
+        ['Avantage', 'Detail'],
+        [
+            ['Cout', '90+ providers gratuits, environ 1,6 milliard de tokens gratuits par mois'],
+            ['Performance', 'Auto-fallback entre providers en environ 8 ms de latence'],
+            ['Souverainete', 'Fonctionne en local, aucune donnee envoyee a un serveur distant'],
+            ['Compatibilite', 'Format 100%% compatible OpenAI, fonctionne avec tous les providers'],
+            ['Compression', 'Reduction des tokens de 15 a 95%% selon 5 niveaux de compression'],
+            ['Resilience', 'Fallback automatique vers le moteur regex si OmniRoute est indisponible'],
+        ],
+        [avail_or2*0.25, avail_or2*0.75]
+    )
+    story.append(t_or2)
+    story.append(Spacer(1, 8))
+
     # ── Section 4 ──
     story.append(add_heading('4. Bonnes Pratiques et Conseils', s_h1, 0))
     story.append(Paragraph(
@@ -759,6 +853,22 @@ def build_notice(output_path):
     story.append(Paragraph(
         "<b>Les Knowledge Packs ne fonctionnent pas :</b> Assurez-vous que le fichier ZIP importe respecte le schema de metadonnees "
         "attendu. Consultez la documentation technique pour le format exact des Knowledge Packs compatibles.",
+        s_body))
+    story.append(Paragraph(
+        "<b>OmniRoute n'est pas detecte :</b> Verifiez que le serveur OmniRoute est bien en cours d'execution dans votre terminal "
+        "(commande : omniroute). Assurez-vous que le port 20128 n'est pas bloque par votre pare-feu. Vous pouvez tester "
+        "manuellement la connexion en ouvrant http://localhost:20128/v1/models dans votre navigateur. Si le probleme "
+        "persiste, essayez de redemarrer OmniRoute ou de modifier l'URL de base dans la configuration OmniRoute d'UnRobot.",
+        s_body))
+    story.append(Paragraph(
+        "<b>L'humanisation LLM est lente :</b> La vitesse depend du provider selectionne par OmniRoute et du niveau de "
+        "compression. Essayez de passer au niveau de compression 'standard' ou 'aggressive' pour reduire le nombre de tokens "
+        "envoyes. Si la latence reste elevee, OmniRoute basculera automatiquement vers un autre provider disponible.",
+        s_body))
+    story.append(Paragraph(
+        "<b>Erreur 'OmniRoute indisponible' lors de l'humanisation :</b> Cette erreur signifie que le gateway OmniRoute n'est "
+        "pas accessible. Activez le toggle OmniRoute pour revenir au moteur regex local, ou relancez le serveur OmniRoute "
+        "dans votre terminal. L'humanisation regex fonctionnera toujours, meme sans OmniRoute.",
         s_body))
 
     doc = TocDocTemplate(output_path, pagesize=A4,

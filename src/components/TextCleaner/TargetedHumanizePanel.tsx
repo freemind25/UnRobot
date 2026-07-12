@@ -468,22 +468,81 @@ export function TargetedHumanizePanel({
   });
   const [llmProgress, setLlmProgress] = useState<{ current: number; total: number } | null>(null);
   const [llmTokensUsed, setLlmTokensUsed] = useState(0);
+  const [isInstalling, setIsInstalling] = useState(false);
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Vérifier OmniRoute au montage et quand la config change
+  const doCheck = useCallback(async () => {
+    if (omniApiKey || omniBaseUrl !== "http://localhost:20128") {
+      getGateway().updateConfig({ apiKey: omniApiKey, baseUrl: omniBaseUrl });
+    }
+    return checkOmniRoute();
+  }, [omniApiKey, omniBaseUrl]);
+
   useEffect(() => {
     let cancelled = false;
     const check = async () => {
-      // Appliquer la config avant de vérifier
-      if (omniApiKey || omniBaseUrl !== "http://localhost:20128") {
-        getGateway().updateConfig({ apiKey: omniApiKey, baseUrl: omniBaseUrl });
-      }
-      const status = await checkOmniRoute();
+      const status = await doCheck();
       if (!cancelled) setOmniStatus(status);
     };
     check();
     const interval = setInterval(check, 30_000);
     return () => { cancelled = true; clearInterval(interval); };
-  }, [omniApiKey, omniBaseUrl]);
+  }, [doCheck]);
+
+  // ── Installation OmniRoute via bouton ─────────────────────────
+  const handleInstallOmniRoute = useCallback(async () => {
+    setIsInstalling(true);
+    toast.info("Installation d'OmniRoute en cours...");
+
+    try {
+      // Tenter d'utiliser l'API Tauri shell si disponible (app desktop)
+      const tauri = (window as Record<string, unknown>).__TAURI__;
+      if (tauri) {
+        const { Command } = await import("@tauri-apps/plugin-shell");
+        const install = Command.create("npm", ["install", "-g", "omniroute"]);
+        await install.execute();
+        const launch = Command.create("omniroute", []);
+        await launch.spawn();
+
+        toast.success("OmniRoute installé et lancé. Connexion en cours...");
+      } else {
+        // Mode web : copier la commande dans le presse-papier et ouvrir le lien doc
+        await navigator.clipboard.writeText("npm i -g omniroute && omniroute");
+        toast.success("Commande copiée ! Collez-la dans un terminal puis attendez la connexion automatique.");
+        window.open("https://omniroute.online/#quickstart", "_blank");
+      }
+
+      // Polling rapide (toutes les 2s) pour détecter quand OmniRoute est prêt
+      if (pollRef.current) clearInterval(pollRef.current);
+      let attempts = 0;
+      const maxAttempts = 60; // 2 minutes max
+      pollRef.current = setInterval(async () => {
+        attempts++;
+        const status = await doCheck();
+        setOmniStatus(status);
+        if (status.available || attempts >= maxAttempts) {
+          if (pollRef.current) clearInterval(pollRef.current);
+          pollRef.current = null;
+          setIsInstalling(false);
+          if (status.available) {
+            setUseLLM(true);
+            toast.success(`OmniRoute connecté — ${status.modelCount} modèles disponibles !`);
+          } else if (attempts >= maxAttempts) {
+            toast.error("OmniRoute n'a pas pu être détecté. Vérifiez votre terminal.");
+          }
+        }
+      }, 2_000);
+    } catch (err) {
+      setIsInstalling(false);
+      toast.error(`Erreur : ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }, [doCheck]);
+
+  // Nettoyer le polling au démontage
+  useEffect(() => {
+    return () => { if (pollRef.current) clearInterval(pollRef.current); };
+  }, []);
 
   // Persister le toggle LLM
   useEffect(() => {
@@ -816,13 +875,38 @@ export function TargetedHumanizePanel({
         )}
 
         {!omniStatus?.available && (
-          <p className="text-[10px] text-muted-foreground leading-relaxed">
-            Installez OmniRoute (
-            <span className="text-blue-500 cursor-pointer hover:underline" onClick={() => window.open("https://omniroute.online/#quickstart", "_blank")}>
-              npm i -g omniroute
-            </span>
-            ), puis lancez-le sur le port 20128 pour activer l'humanisation LLM gratuite.
-          </p>
+          <div className="space-y-2">
+            <button
+              type="button"
+              onClick={handleInstallOmniRoute}
+              disabled={isInstalling}
+              className={`w-full rounded-lg text-white text-xs font-medium py-2 px-3 flex items-center justify-center gap-2 transition-colors ${
+                isInstalling
+                  ? "bg-amber-500/70 cursor-wait"
+                  : "bg-amber-500 hover:bg-amber-600"
+              }`}
+            >
+              {isInstalling ? (
+                <>
+                  <svg className="h-3.5 w-3.5 animate-spin" viewBox="0 0 24 24" fill="none">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                  </svg>
+                  Détection en cours…
+                </>
+              ) : (
+                <>
+                  <ZapIcon className="h-3.5 w-3.5" />
+                  Installer & lancer OmniRoute
+                </>
+              )}
+            </button>
+            {isInstalling && (
+              <p className="text-[10px] text-muted-foreground text-center animate-pulse">
+                Recherche d'OmniRoute sur le port 20128…
+              </p>
+            )}
+          </div>
         )}
 
         {/* Settings panel */}

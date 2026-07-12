@@ -1,0 +1,47 @@
+Constats clés sur UnRobot
+
+Sources examinées : README.md, package.json, upload/Benchmark_critique.md, upload/Document.md, upload/eve.md, upload/REP.pdf (pages 1-5), divers fichiers upload.
+
+Synthèse produit :
+- UnRobot est présenté comme un moteur d'intelligence linguistique personnelle (PLI) fonctionnant 100% localement dans le navigateur.
+- Proposition de valeur centrale : découvrir, mesurer, expliquer, protéger et améliorer l'identité d'écriture de l'utilisateur.
+- Positionnement différenciant : analyse locale, explicabilité, fingerprint stylistique, humanisation pilotée, forensics, knowledge packs, approche orientée R&D/science.
+
+Fonctionnalités identifiées :
+- Analyse IA via 20 modules LIC.
+- Pages principales : Analyse, Intelligence, Forensics, Labs, Innovation.
+- Fonctions avancées : Style Distance, Consistency Lab, Writing Coach, Goal Profiles, Evolution Engine, Signature Drift, Research Mode, Humanization, Humanization Detection, Forensics Lab, Knowledge Packs.
+- Benchmarks annoncés dans le README : temps cumulé < 25 ms pour 10 modules/fonctions clés de démonstration.
+
+Architecture et stack :
+- Frontend React 19 + TypeScript + Vite + Tailwind + shadcn/ui.
+- Stockage local : IndexedDB + localStorage.
+- Option ML locale via ONNX Runtime Web.
+- Déploiement en SPA statique (Vercel, Netlify, etc.).
+- Présence d'une extension VS Code et de traces Tauri, mais l'application principale est web.
+
+Vision stratégique issue des documents upload :
+- Passer d'un simple détecteur IA à un laboratoire d'identité linguistique.
+- Axes forts : Linguistic Fingerprint Database, Adaptive Humanization, Corpus Manager, Rule Marketplace, Evidence Explorer, Explainability Report.
+- Importance croissante d'une roadmap scientifique parallèle à la roadmap produit/technique.
+
+Réserves/limites relevées :
+- Le benchmark actuel est jugé démonstratif plutôt que scientifique.
+- Manque de corpus de référence massifs et versionnés.
+- Manque de ground truth, validation statistique, benchmark par module/règle, protocoles de reproductibilité, benchmark concurrentiel objectivable.
+
+Points extraits du PDF REP.pdf :
+- Le besoin prioritaire est un pipeline qualité plutôt qu'une simple checklist QA exhaustive.
+- Proposition de Scientific Validation Protocol (SVP).
+- Recommandation de structurer les corpus en plusieurs niveaux : developer corpus, scientific corpus, research corpus.
+- La couverture de 90% doit être une cible finale, non immédiate.
+- Recommandations : mutation testing, property-based testing, validation logicielle/scientifique/linguistique/produit, quality score automatisé.
+
+Consignes de rédaction à retenir pour les 3 documents :
+- Rapport de présentation : valoriser la proposition de valeur, l'architecture locale, les modules, les cas d'usage, la différenciation et la vision stratégique.
+- Benchmark concurrentiel : comparer surtout sur offline/local, explicabilité, fingerprint, humanisation, corpus/knowledge packs, approche scientifique, personnalisation du style, forensics.
+- Notice d'utilisation : décrire le parcours par pages (Analyse, Intelligence, Forensics, Labs, Innovation), import de texte, lecture des scores, humanisation, comparaison, rapports, bonnes pratiques et limites.
+
+Concurrents probables à étudier : GPTZero, Originality.ai, Winston AI, Copyleaks AI Detector, Sapling AI Detector, ZeroGPT. Possibles comparateurs indirects : QuillBot / WriteHuman / StealthWriter pour la couche humanisation, mais plutôt à distinguer que comparer frontalement.
+
+Décision rédactionnelle : produire des documents professionnels orientés présentation commerciale + produit, tout en restant exacts sur les limites scientifiques actuelles et sur le positionnement différenciant de long terme.

@@ -149,6 +149,7 @@ export const AIAnalysis: React.FC<AIAnalysisProps> = ({ result, isAnalyzing, hyb
 
   const { label, color, bgColor, icon } = getScoreLabel(result.score);
   const cls = CLASSIFICATION_CONFIG[result.classification] || CLASSIFICATION_CONFIG.human;
+  const gz = result.gptZero;
 
   return (
     <div className="space-y-4 p-4 sm:p-6 rounded-lg border border-border bg-card/80 animate-fade-in" role="region" aria-label="Résultats de l'analyse IA" aria-live="polite">
@@ -175,6 +176,65 @@ export const AIAnalysis: React.FC<AIAnalysisProps> = ({ result, isAnalyzing, hyb
           style={{ width: `${result.score}%` }}
         />
       </div>
+
+      {/* ── GPTZero-inspired enhancements ────────────────────────── */}
+      {gz && (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {/* Confidence category */}
+          <div className={`rounded-md border p-2.5 ${gz.confidence.category.includes("human") ? "border-emerald-500/20 bg-emerald-500/5" : gz.confidence.category === "uncertain" ? "border-amber-500/20 bg-amber-500/5" : "border-red-500/20 bg-red-500/5"}`}>
+            <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Confiance</div>
+            <div className={`text-xs font-semibold ${gz.confidence.category.includes("human") ? "text-emerald-600 dark:text-emerald-400" : gz.confidence.category === "uncertain" ? "text-amber-500" : "text-red-600 dark:text-red-400"}`}>
+              {gz.confidence.label}
+            </div>
+            <div className="text-[10px] text-muted-foreground mt-0.5">
+              Erreur &lt;{(gz.confidence.estimatedErrorRate * 100).toFixed(1)}%
+            </div>
+          </div>
+
+          {/* Mixed classification */}
+          <div className={`rounded-md border p-2.5 ${
+            gz.mixedClassification.classification === "human" ? "border-emerald-500/20 bg-emerald-500/5" :
+            gz.mixedClassification.classification === "ai" ? "border-red-500/20 bg-red-500/5" :
+            "border-blue-500/20 bg-blue-500/5"
+          }`}>
+            <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Classification</div>
+            <div className={`text-xs font-semibold ${
+              gz.mixedClassification.classification === "human" ? "text-emerald-600 dark:text-emerald-400" :
+              gz.mixedClassification.classification === "ai" ? "text-red-600 dark:text-red-400" :
+              "text-blue-600 dark:text-blue-400"
+            }`}>
+              {gz.mixedClassification.label}
+            </div>
+            <div className="text-[10px] text-muted-foreground mt-0.5">
+              {gz.mixedClassification.sentenceCount} phrases, {gz.mixedClassification.aiSentenceRatio > 0 ? `${Math.round(gz.mixedClassification.aiSentenceRatio * 100)}% IA` : "0% IA"}
+            </div>
+          </div>
+
+          {/* ESL / Nativeness */}
+          <div className={`rounded-md border p-2.5 ${gz.esl.isESL ? "border-amber-500/20 bg-amber-500/5" : "border-border bg-card/50"}`}>
+            <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Nativité</div>
+            <div className={`text-xs font-semibold ${gz.esl.isESL ? "text-amber-500" : "text-emerald-600 dark:text-emerald-400"}`}>
+              {gz.esl.isESL ? `ESL détecté (${Math.round(gz.esl.confidence * 100)}%)` : "Natif"}
+            </div>
+            <div className="text-[10px] text-muted-foreground mt-0.5">
+              Score nativité : {gz.esl.nativenessScore}%
+            </div>
+          </div>
+
+          {/* Paraphrase Shield */}
+          <div className={`rounded-md border p-2.5 ${gz.paraphraseShield.bypassDetected ? "border-orange-500/20 bg-orange-500/5" : "border-border bg-card/50"}`}>
+            <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Anti-bypass</div>
+            <div className={`text-xs font-semibold ${gz.paraphraseShield.bypassDetected ? "text-orange-500" : "text-emerald-600 dark:text-emerald-400"}`}>
+              {gz.paraphraseShield.bypassDetected ? `Suspicion (${gz.paraphraseShield.score}%)` : "Clean"}
+            </div>
+            <div className="text-[10px] text-muted-foreground mt-0.5">
+              {gz.paraphraseShield.signals.filter(s => s.detected).length > 0
+                ? `${gz.paraphraseShield.signals.filter(s => s.detected).map(s => s.name).join(", ")}`
+                : "Aucun signal de contournement"}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Classification badge + humanization probability */}
       <div className={`flex flex-wrap items-center gap-3 p-3 rounded-md border ${cls.borderColor} ${cls.bgColor}`}>

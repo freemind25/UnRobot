@@ -18,6 +18,7 @@ import { knowledge } from "./knowledge/registry";
 import { runPatternEngine } from "./patternEngine";
 import { runForensics, type ForensicsResult } from "./forensicsEngine";
 import { getResearchWeights } from "./researchMode";
+import { enhanceAnalysis, type GPTZeroEnhancement } from "./gptZeroInspired";
 
 // ── Ré-exports pour compatibilité ────────────────────────────────────
 export type { PatternDef } from "./patterns";
@@ -76,6 +77,8 @@ export interface AIAnalysisResult {
   classification: TextClassification;
   classificationLabel: string;
   humanizationDetection: HumanizationDetectionResult | null;
+  /* ── GPTZero-inspired enhancements ── */
+  gptZero: GPTZeroEnhancement | null;
 }
 
 export interface AnalysisDetail {
@@ -253,6 +256,7 @@ export function analyzeText(text: string): AIAnalysisResult {
       humanizationDetection: null,
       forensicsScore: 0,
       forensics: null,
+      gptZero: null,
     };
   }
 
@@ -442,6 +446,9 @@ export function analyzeText(text: string): AIAnalysisResult {
   // ── Forensics (Sprint 9) ───────────────────────────────────────────
   const forensics = runForensics(text);
 
+  // ── GPTZero-inspired enhancements ──────────────────────────────────
+  const gptZero = text.length >= MIN_ANALYSIS_LENGTH ? enhanceAnalysis(text, score) : null;
+
   return {
     score,
     perplexityScore,
@@ -479,5 +486,6 @@ export function analyzeText(text: string): AIAnalysisResult {
     humanizationDetection,
     forensicsScore: forensics.score,
     forensics,
+    gptZero,
   };
 }

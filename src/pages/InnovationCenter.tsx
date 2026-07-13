@@ -37,7 +37,7 @@ const STATUS_MAP: Record<string, InnovationRoadmapItem['status']> = {
 
 const InnovationCenter: React.FC = () => {
   const [tab, setTab] = useState<Tab>('roadmap')
-  const flags = getFeatureFlags()
+  const [flags, setFlags] = useState(() => getFeatureFlags())
   const fallbackRoadmap = getInnovationRoadmap()
   const [roadmap, setRoadmap] = useState(fallbackRoadmap)
   const notes = getResearchNotes()
@@ -219,7 +219,7 @@ const InnovationCenter: React.FC = () => {
                     </div>
                   </div>
                   <button
-                    onClick={() => toggleFeatureFlag(flag.id)}
+                    onClick={() => setFlags(toggleFeatureFlag(flag.id))}
                     className="shrink-0 p-1 rounded hover:bg-secondary transition-colors"
                     aria-label={flag.enabled ? 'Désactiver' : 'Activer'}
                   >

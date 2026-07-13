@@ -175,3 +175,49 @@ Work Log:
 Stage Summary:
 - 2 fichiers modifiés : AIAnalysis.tsx (documentWeighting détaillé), pages-components.test.tsx (assertion corrigée)
 - Tous les 6 points en suspens sont maintenant finalisés
+
+---
+Task ID: 2-a
+Agent: main
+Task: Action #2 — Waterfall chart Recharts (composant + intégration UI)
+
+Work Log:
+- Créé /src/components/charts/WaterfallChart.tsx (composant Recharts waterfall horizontal)
+- Intégré dans AIAnalysis.tsx entre la progress bar et les scores détaillés
+- Import de computeModuleContributions pour alimenter le chart
+- 0 erreurs TypeScript
+
+Stage Summary:
+- Nouveau composant WaterfallChart avec tooltip détaillé (score brut, poids, contribution)
+- Intégré dans l'UI principale — visible après chaque analyse
+
+---
+Task ID: 2-b
+Agent: subagent (full-stack-developer)
+Task: Action #4 — 3 nouvelles heuristiques paraphrase shield
+
+Work Log:
+- Ajouté detectTokenRatioAnomaly() — anomalie du ratio token/caractère par phrase (CV)
+- Ajouté detectPunctuationAnomaly() — uniformité anormale de la ponctuation
+- Ajouté detectSentenceStartUniformity() — manque de diversité des débuts de phrases
+- Mis à jour computeBypassScore avec nouveaux poids
+- Intégré dans detectBypassAttempt()
+
+Stage Summary:
+- 9 signaux de détection (était 6) dans paraphraseShield.ts
+- Poids redistribués : homoglyphes 0.25, zero_width 0.25, case 0.08, paraphrase 0.15, structural 0.10, voice_tense 0.12, token_ratio 0.10, punct 0.08, sentence_start 0.12
+
+---
+Task ID: 2-c
+Agent: subagent (full-stack-developer)
+Task: Action #5 — RRF fusion expérimental derrière feature flag
+
+Work Log:
+- Ajouté computeRRFScore() dans textAnalysis.ts (k=60, normalisation 0-100)
+- Branchement conditionnel dans analyzeText() derrière flag "rrf-fusion"
+- Feature flag enregistré dans innovationCenterStore.ts (disabled par défaut, dev only)
+- Zéro overhead quand le flag est désactivé
+
+Stage Summary:
+- RRF accessible via Innovation Center → Feature Flags → "RRF Fusion (expérimental)"
+- Score composite alternatif sans modifier le comportement par défaut

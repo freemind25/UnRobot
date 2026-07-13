@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import type { CustomModel } from "@/lib/transfer";
 import { isResearchModeActive, setResearchMode } from "@/lib/researchMode";
 import { downloadReportPDFNative } from "@/lib/reportPdf";
+import { computeModuleContributions } from "@/lib/textAnalysis";
 
 const AIAnalysis = lazy(() =>
   import("@/components/TextCleaner/AIAnalysis").then((m) => ({ default: m.AIAnalysis }))
@@ -92,6 +93,7 @@ const Analyse: React.FC = () => {
       text: a.text,
       analysis: a.analysis,
       humanize: null,
+      moduleContributions: computeModuleContributions(a.analysis),
     });
   }, [a.text, a.analysis]);
 

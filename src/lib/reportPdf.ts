@@ -9,6 +9,7 @@ import type { AIAnalysisResult } from "./textAnalysis";
 import type { HumanizeStats } from "./humanizer";
 import { downloadBlob } from "./utils";
 import { toast } from "sonner";
+import { getModelState, getModelInfo } from "./ml/modelService";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -17,6 +18,16 @@ export interface ReportData {
   text: string;
   analysis: AIAnalysisResult | null;
   humanize: HumanizeStats | null;
+  /** Waterfall des contributions au score (optionnel — wigolo-style transparency) */
+  moduleContributions?: ModuleContribution[];
+}
+
+export interface ModuleContribution {
+  id: string;
+  label: string;
+  score: number;
+  weight: number;
+  contribution: number;
 }
 
 export interface OwnerInfo {
@@ -170,6 +181,29 @@ export function downloadReportPDFNative(data: ReportData) {
   doc.text("Reference : " + ref, margin, y);
   y += 8;
 
+  // ── Model integrity banner (inspired by wigolo's "degraded state is always surfaced") ──
+  const modelState = getModelState();
+  const modelInfo = getModelInfo();
+  if (modelState === "ready" && modelInfo?.source === "builtin") {
+    doc.setFillColor(193, 127, 74); // amber
+    doc.roundedRect(margin, y, contentW, 14, 2, 2, "F");
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8);
+    doc.setTextColor(255, 255, 255);
+    doc.text("AVERTISSEMENT — Mode de secours actif", margin + 4, y + 5);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7);
+    doc.text("Le modele ONNX n'a pas pu etre charge. Les resultats utilisent le modele de secours integre (~2 Ko).", margin + 4, y + 10);
+    doc.text("La precision est reduite par rapport au modele XGBoost v3 (F1=0.97). Verifiez que /models/ est accessible.", margin + 4, y + 13.5);
+    y += 18;
+  } else if (modelInfo) {
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7);
+    doc.setTextColor(138, 133, 120);
+    doc.text("Modele : " + modelInfo.name + " (v" + modelInfo.version + ")", margin, y);
+    y += 5;
+  }
+
   if (a) {
     // ── Score Hero Box ──
     const mainScore = a.score;
@@ -204,7 +238,122 @@ export function downloadReportPDFNative(data: ReportData) {
     doc.setTextColor(138, 133, 120);
     doc.text(`${wc} mots | ${sc} phrases | ${data.text.length} car. | ${a.patternCount} motif(s) IA`, margin + 40, y + 17);
 
+    // Bypass alert (paraphrase shield — inspired by wigolo's degraded state transparency)
+    if (a.gptZero?.paraphraseShield?.bypassDetected) {
+      const shield = a.gptZero.paraphraseShield;
+      y += 2;
+      doc.setFillColor(180, 74, 74);
+      doc.roundedRect(margin, y, contentW, 8, 2, 2, "F");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(7.5);
+      doc.setTextColor(255, 255, 255);
+      doc.text("ALERTTE CONTOURNEMENT — Score de contournement : " + shield.score + "%", margin + 4, y + 5.2);
+      const activeSignals = shield.signals.filter(s => s.detected).map(s => s.name).join(", ");
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(7);
+      doc.text("Signaux actifs : " + activeSignals, margin + contentW * 0.55, y + 5.2);
+      y += 12;
+    }
+
     y += 42;
+
+    // ── Waterfall: Module Contributions (wigolo-style score decomposition) ──
+    if (data.moduleContributions && data.moduleContributions.length > 0) {
+      if (y > 240) { doc.addPage(); y = 25; }
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(12);
+      doc.setTextColor(78, 71, 50);
+      doc.text("Decomposition du Score", margin, y);
+      y += 7;
+
+      // Sort by absolute contribution
+      const sorted = [...data.moduleContributions].sort((a, b) => Math.abs(b.contribution) - Math.abs(a.contribution));
+      const maxAbs = Math.max(...sorted.map(c => Math.abs(c.contribution)), 1);
+      const barMaxW = contentW * 0.35;
+
+      // Table header
+      doc.setFillColor(78, 71, 50);
+      doc.rect(margin, y, contentW, 7, "F");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8);
+      doc.setTextColor(255, 255, 255);
+      doc.text("Module", margin + 3, y + 5);
+      doc.text("Score", margin + contentW * 0.4, y + 5);
+      doc.text("Poids", margin + contentW * 0.52, y + 5);
+      doc.text("Contribution", margin + contentW * 0.64, y + 5);
+      y += 8;
+
+      let runningTotal = 0;
+      doc.setFont("helvetica", "normal");
+      for (const c of sorted) {
+        if (y > 272) { doc.addPage(); y = 25; }
+
+        const contribPct = c.contribution;
+        runningTotal += contribPct;
+        const isPositive = contribPct >= 0;
+
+        // Row background
+        const rowIdx = sorted.indexOf(c);
+        if (rowIdx % 2 === 0) {
+          doc.setFillColor(245, 245, 244);
+          doc.rect(margin, y - 3, contentW, 6, "F");
+        }
+
+        // Label
+        doc.setTextColor(45, 42, 38);
+        doc.setFontSize(8);
+        doc.text(c.label, margin + 3, y);
+
+        // Score with color
+        const sc = scoreColorHex(c.score);
+        const sr = parseInt(sc.slice(1, 3), 16);
+        const sg = parseInt(sc.slice(3, 5), 16);
+        const sb = parseInt(sc.slice(5, 7), 16);
+        doc.setTextColor(sr, sg, sb);
+        doc.setFont("helvetica", "bold");
+        doc.text(`${c.score}%`, margin + contentW * 0.4, y);
+
+        // Weight
+        doc.setTextColor(138, 133, 120);
+        doc.setFont("helvetica", "normal");
+        doc.text(`x${c.weight.toFixed(3)}`, margin + contentW * 0.52, y);
+
+        // Contribution bar
+        const barX = margin + contentW * 0.64;
+        const barW = (Math.abs(contribPct) / maxAbs) * barMaxW;
+        const barH = 3;
+        doc.setFillColor(228, 228, 231);
+        doc.rect(barX, y - barH / 2 - 0.5, barMaxW, barH, "F");
+        doc.setFillColor(isPositive ? 180 : 74, isPositive ? 74 : 124, isPositive ? 74 : 74);
+        if (isPositive) {
+          doc.rect(barX, y - 1.5, barW, 3, "F");
+        } else {
+          doc.rect(barX + barMaxW - barW, y - 1.5, barW, 3, "F");
+        }
+
+        // Contribution value
+        doc.setTextColor(45, 42, 38);
+        doc.setFont("helvetica", "bold");
+        doc.text((isPositive ? "+" : "") + contribPct.toFixed(1), margin + contentW * 0.88, y);
+
+        doc.setFont("helvetica", "normal");
+        y += 6;
+      }
+
+      // Running total line
+      if (y > 268) { doc.addPage(); y = 25; }
+      y += 1;
+      doc.setDrawColor(78, 71, 50);
+      doc.setLineWidth(0.4);
+      doc.line(margin + contentW * 0.64, y - 2, margin + contentW, y - 2);
+      y += 1;
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(9);
+      doc.setTextColor(78, 71, 50);
+      doc.text("Total modules : " + runningTotal.toFixed(1), margin + contentW * 0.64, y + 3);
+      doc.setFont("helvetica", "normal");
+      y += 10;
+    }
 
     // ── Detailed Scores Table ──
     doc.setFont("helvetica", "bold");

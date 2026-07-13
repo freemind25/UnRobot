@@ -28,6 +28,16 @@ export { WEIGHTED_CONNECTORS } from "./knowledge/phrases";
 
 // ── Types publics ─────────────────────────────────────────────────────
 
+/** Contribution individuelle d'un module au score composite (wigolo-style transparency). */
+export interface ModuleContribution {
+  id: string;
+  label: string;
+  score: number;
+  weight: number;
+  /** score × weight — contribution réelle au score final */
+  contribution: number;
+}
+
 export interface StyleFingerprint {
   sentenceLength: number;
   vocabularyDensity: number;
@@ -211,6 +221,47 @@ function evaluateDetails(
   }
 
   return results;
+}
+
+// ── Reciprocal Rank Fusion (experiment behind feature flag) ─────────
+
+/**
+ * Reciprocal Rank Fusion — experiment behind feature flag.
+ * Inspired by wigolo's "code beats model" philosophy:
+ * combine rankings rather than raw scores for more robust detection.
+ *
+ * RRF formula: score(d) = Σ 1/(k + rank(d)) for each ranking
+ * where k=60 (standard constant)
+ */
+function computeRRFScore(
+  scoreMap: Record<string, number>,
+  weightMap: Record<string, number>
+): number {
+  const K = 60;
+
+  // Create ranking by weighted score (descending)
+  const entries = Object.entries(scoreMap)
+    .filter(([id]) => (weightMap[id] ?? 0) > 0)
+    .map(([id, score]) => ({ id, score, weighted: score * (weightMap[id] ?? 0) }))
+    .sort((a, b) => b.weighted - a.weighted);
+
+  // RRF: sum of 1/(K + rank) for all modules
+  // Higher score modules contribute more (lower rank number)
+  let rrfSum = 0;
+  for (let i = 0; i < entries.length; i++) {
+    const rank = i + 1;
+    const rrfScore = 1 / (K + rank);
+    // Amplify by the weighted score to preserve magnitude
+    rrfSum += rrfScore * entries[i].weighted;
+  }
+
+  // Normalize to 0-100 range
+  // Max possible RRF happens when all modules score 100 with max weights
+  const maxPossible = entries.length > 0
+    ? entries.reduce((sum, _, i) => sum + (1 / (K + i + 1)) * 100 * Math.max(...Object.values(weightMap)), 0)
+    : 1;
+
+  return Math.round(Math.min(100, Math.max(0, (rrfSum / Math.max(maxPossible, 0.001)) * 100)));
 }
 
 // ── Orchestrateur principal ──────────────────────────────────────────
@@ -398,7 +449,39 @@ export function analyzeText(text: string): AIAnalysisResult {
     orthographicPerfectionScore * (effectiveWeights.orthographicPerfection ?? W.orthographicPerfection);
 
   const maxPP = knowledge.global().maxPatternPoints;
-  const score = clamp(weightedSubScores + Math.min(maxPP, patternPoints));
+
+  // RRF experiment (behind feature flag "rrf-fusion")
+  const useRRF = (() => {
+    try {
+      const flags = JSON.parse(localStorage.getItem('unrobot-feature-flags') || '[]');
+      return flags.some((f: any) => f.id === 'rrf-fusion' && f.enabled);
+    } catch { return false; }
+  })();
+
+  let score: number;
+
+  if (useRRF) {
+    const rawScoreMap: Record<string, number> = {
+      burstiness: burstinessScore,
+      transition: transitionScore,
+      perfection: perfectionScore,
+      voice: voiceScore,
+      perplexity: perplexityScore,
+      vocabulary: vocabularyScore,
+      depth: depthScore,
+      structure: structureScore,
+      semanticRepetition: semanticRepetitionScore,
+      personalization: personalizationScore,
+      paraphrase: paraphraseScore,
+      style: styleScore,
+      questionAvoidance: questionAvoidanceScore,
+      orthographicPerfection: orthographicPerfectionScore,
+    };
+    const rrfBase = computeRRFScore(rawScoreMap, effectiveWeights);
+    score = clamp(rrfBase + Math.min(maxPP, patternPoints));
+  } else {
+    score = clamp(weightedSubScores + Math.min(maxPP, patternPoints));
+  }
   const humanizationScore = clamp(100 - score);
 
   // ── Score SUCKS (config via LIC) ───────────────────────────────────
@@ -488,4 +571,40 @@ export function analyzeText(text: string): AIAnalysisResult {
     forensics,
     gptZero,
   };
+}
+
+/**
+ * Calcule la contribution de chaque module au score composite.
+ * Inspire de wigolo : chaque resultat porte un score decompose.
+ * Appelable separement pour alimenter le rapport PDF.
+ */
+export function computeModuleContributions(result: AIAnalysisResult): ModuleContribution[] {
+  const W = knowledge.compositeWeights();
+  const RW = getResearchWeights();
+  const effectiveWeights = RW ?? W;
+
+  const entries: [string, number, number, string][] = [
+    ["burstiness", result.burstinessScore, effectiveWeights.burstiness ?? W.burstiness, "Burstiness"],
+    ["transition", result.transitionScore, effectiveWeights.transition ?? W.transition, "Transitions"],
+    ["perfection", result.perfectionScore, effectiveWeights.perfection ?? W.perfection, "Perfection"],
+    ["voice", result.voiceScore, effectiveWeights.voice ?? W.voice, "Voix generique"],
+    ["perplexity", result.perplexityScore, effectiveWeights.perplexity ?? W.perplexity, "Perplexite"],
+    ["vocabulary", result.vocabularyScore, effectiveWeights.vocabulary ?? W.vocabulary, "Vocabulaire"],
+    ["depth", result.depthScore, effectiveWeights.depth ?? W.depth, "Profondeur"],
+    ["structure", result.structureScore, effectiveWeights.structure ?? W.structure, "Structure IA"],
+    ["semanticRepetition", result.semanticRepetitionScore, effectiveWeights.semanticRepetition ?? W.semanticRepetition, "Rep. semantique"],
+    ["personalization", result.personalizationScore, effectiveWeights.personalization ?? W.personalization, "Personnalisation"],
+    ["paraphrase", result.paraphraseScore, effectiveWeights.paraphrase ?? W.paraphrase, "Paraphrase IA"],
+    ["style", result.styleScore, effectiveWeights.style ?? W.style, "Style"],
+    ["questionAvoidance", result.questionAvoidanceScore, effectiveWeights.questionAvoidance ?? W.questionAvoidance, "Evitement questions"],
+    ["orthographicPerfection", result.orthographicPerfectionScore, effectiveWeights.orthographicPerfection ?? W.orthographicPerfection, "Perfection ortho."],
+  ];
+
+  return entries.map(([id, score, weight, label]) => ({
+    id,
+    label,
+    score: Math.round(score),
+    weight,
+    contribution: Math.round(score * weight * 10) / 10,
+  }));
 }

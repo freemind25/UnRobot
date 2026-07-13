@@ -14,16 +14,42 @@ import type {
 } from "./types";
 import type { TfIdfVector } from "./minhash";
 import { DEFAULT_CONFIG } from "./types";
+import {
+  loadCorpusFromDB, saveDocToDB,
+  removeDocFromDB, clearCorpusDB,
+} from "./corpusStore";
 
 let corpus: ReferenceDocument[] = [];
 let cachedParams: Array<{ a: number; b: number }> | null = null;
 let cachedIdf: Map<string, number> | null = null;
+let dbLoaded = false;
+let dbLoadPromise: Promise<void> | null = null;
 
 function getHashParams(numHash: number) {
   if (!cachedParams || cachedParams.length !== numHash) {
     cachedParams = generateHashParams(numHash);
   }
   return cachedParams;
+}
+
+/**
+ * Charge le corpus depuis IndexedDB au premier appel.
+ * Inspiré du wigolo pattern : cache = instant, cross-session.
+ * Retourne une promise qui se résout quand le corpus est prêt.
+ */
+export function ensureCorpusLoaded(): Promise<void> {
+  if (dbLoaded) return Promise.resolve();
+  if (dbLoadPromise) return dbLoadPromise;
+
+  dbLoadPromise = loadCorpusFromDB().then((docs) => {
+    corpus = docs;
+    cachedIdf = null; // invalidate IDF — will rebuild on next analysis
+    dbLoaded = true;
+  }).catch(() => {
+    dbLoaded = true; // don't retry on persistent failure
+  });
+
+  return dbLoadPromise;
 }
 
 /** Rebuild IDF from current corpus. Called when corpus changes. */
@@ -68,6 +94,8 @@ export function addReference(text: string, name: string, config: PlagiarismConfi
   };
   corpus.push(doc);
   cachedIdf = null; // invalidate IDF cache
+  // Persist to IndexedDB (fire-and-forget, like wigolo's cache write)
+  saveDocToDB(doc).catch(() => {});
   return doc;
 }
 
@@ -76,6 +104,8 @@ export function removeReference(id: string): boolean {
   if (i === -1) return false;
   corpus.splice(i, 1);
   cachedIdf = null;
+  // Remove from IndexedDB (fire-and-forget)
+  removeDocFromDB(id).catch(() => {});
   return true;
 }
 
@@ -86,13 +116,17 @@ export function getCorpus(): ReferenceDocument[] {
 export function clearCorpus(): void {
   corpus = [];
   cachedIdf = null;
+  // Clear IndexedDB (fire-and-forget)
+  clearCorpusDB().catch(() => {});
 }
 
 export function getCorpusSize(): number {
   return corpus.length;
 }
 
-export function analyzePlagiarism(text: string, config: PlagiarismConfig = {}): PlagiarismResult {
+export async function analyzePlagiarism(text: string, config: PlagiarismConfig = {}): Promise<PlagiarismResult> {
+  // Ensure corpus is loaded from IndexedDB before analysis
+  await ensureCorpusLoaded();
   const start = performance.now();
   const cfg = { ...DEFAULT_CONFIG, ...config };
 

@@ -154,9 +154,9 @@ describe("paraphraseShield", () => {
     expect(r.signals.find(s => s.name === "paraphrase_patterns")?.detected).toBe(true);
   });
 
-  it("always returns 4 signals", () => {
+  it("always returns 6 signals (4 original + 2 structural heuristics)", () => {
     const r = detectBypassAttempt("some text");
-    expect(r.signals).toHaveLength(4);
+    expect(r.signals).toHaveLength(6);
   });
 });
 

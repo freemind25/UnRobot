@@ -51,6 +51,7 @@ const DEFAULT_FLAGS: FeatureFlag[] = [
   { id: 'forensics-v2', name: 'Forensics V2', description: 'Nouveaux moteurs forensiques (timeline, graph, simulation)', enabled: true, environments: ['dev', 'staging', 'production'], metricsToMonitor: ['forensicsScore'], createdAt: new Date().toISOString(), rolloutPercent: 100 },
   { id: 'humanization-modes', name: 'Modes d\'humanisation', description: 'Sélecteur de 7 modes stylistiques', enabled: true, environments: ['dev', 'staging'], metricsToMonitor: ['humanizationScore'], createdAt: new Date().toISOString(), rolloutPercent: 50 },
   { id: 'knowledge-packs', name: 'Knowledge Packs', description: 'Système de mise à jour par packs versionnés', enabled: false, environments: ['dev'], metricsToMonitor: [], createdAt: new Date().toISOString(), rolloutPercent: 0 },
+  { id: 'rrf-fusion', name: 'RRF Fusion (expérimental)', description: 'Utilise Reciprocal Rank Fusion au lieu de la somme pondérée pour le score composite.', enabled: false, environments: ['dev'], createdAt: new Date().toISOString(), rolloutPercent: 0 },
 ]
 
 export function getFeatureFlags(): FeatureFlag[] {

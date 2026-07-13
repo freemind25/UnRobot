@@ -10,6 +10,9 @@
  * 3. Perturbation de casse inhabituelle
  * 4. Remplacement de ponctuation par des variantes
  * 5. Patterns de paraphrase automatique (synonymes remplacés)
+ * 6. Anomalie du ratio caractères/mots par phrase
+ * 7. Anomalie de ponctuation (diversité réduite)
+ * 8. Uniformité des débuts de phrase
  */
 
 // ── Types ──────────────────────────────────────────────────────────
@@ -175,6 +178,19 @@ const PARAPHRASE_PATTERNS = [
   { pattern: /\bnevertheless\b/gi, name: "nevertheless" },
   { pattern: /\bnonetheless\b/gi, name: "nonetheless" },
   { pattern: /\bparadigme?\b/gi, name: "paradigm" },
+  // AI-typical buzzwords often introduced during humanization
+  { pattern: /\bharnesse?\b/gi, name: "harness" },
+  { pattern: /\bleverage\b/gi, name: "leverage" },
+  { pattern: /\bfacilitat\w+\b/gi, name: "facilitate" },
+  { pattern: /\bcomprehensif\b/gi, name: "comprehensive" },
+  { pattern: /\bnuanc\w+\b/gi, name: "nuance" },
+  { pattern: /\bdelv\w+\b/gi, name: "delve" },
+  { pattern: /\bunderscor\w+\b/gi, name: "underscore" },
+  { pattern: /\bpivotal\b/gi, name: "pivotal" },
+  { pattern: /\bseamless\w*\b/gi, name: "seamless" },
+  { pattern: /\brobuste?\b/gi, name: "robust" },
+  { pattern: /\btaillor\w*\b/gi, name: "tailored" },
+  { pattern: /\bmultifacett\w*\b/gi, name: "multifaceted" },
 ];
 
 function detectParaphrasePatterns(text: string): BypassSignal {
@@ -206,17 +222,226 @@ function detectParaphrasePatterns(text: string): BypassSignal {
   };
 }
 
+// ── 5. Structural heuristics (code beats model — inspired by wigolo) ─────
+
+/**
+ * Detects systematic synonym replacement by analyzing sentence-level
+ * vowel/consonant ratios. Human writing has natural variation;
+ * AI humanization tends to produce unnaturally consistent ratios.
+ */
+function detectStructuralInconsistency(text: string): BypassSignal {
+  const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 10);
+  if (sentences.length < 4) return { name: "structural_inconsistency", detected: false, score: 0, description: "Trop court pour l'analyse structurelle", positions: [] };
+
+  const complexities = sentences.map(s => {
+    const words = s.trim().split(/\s+/);
+    const avgWordLen = words.reduce((sum, w) => sum + w.length, 0) / Math.max(words.length, 1);
+    const uniqueRatio = new Set(words.map(w => w.toLowerCase())).size / Math.max(words.length, 1);
+    return { avgWordLen, uniqueRatio };
+  });
+
+  // AI-humanized text shows abnormally LOW variance in word length
+  const avgWordLens = complexities.map(c => c.avgWordLen);
+  const mean = avgWordLens.reduce((a, b) => a + b, 0) / avgWordLens.length;
+  const variance = avgWordLens.reduce((s, v) => s + (v - mean) ** 2, 0) / avgWordLens.length;
+  const stdDev = Math.sqrt(variance);
+  const cv = mean > 0 ? stdDev / mean : 0;
+
+  // Natural text CV ~ 0.15-0.35; AI-humanized often < 0.10
+  const cvScore = cv < 0.08 ? 80 : cv < 0.12 ? 50 : cv < 0.15 ? 25 : 0;
+
+  const uniqueRatios = complexities.map(c => c.uniqueRatio);
+  const urMean = uniqueRatios.reduce((a, b) => a + b, 0) / uniqueRatios.length;
+  const urVariance = uniqueRatios.reduce((s, v) => s + (v - urMean) ** 2, 0) / uniqueRatios.length;
+  const uniformityScore = urVariance < 0.001 ? 60 : urVariance < 0.003 ? 30 : 0;
+
+  const score = Math.min(100, Math.round(cvScore * 0.6 + uniformityScore * 0.4));
+  return {
+    name: "structural_inconsistency",
+    detected: score >= 25,
+    score,
+    description: score >= 25
+      ? `Variation structurelle anormale (CV=${cv.toFixed(3)}, var.unicite=${urVariance.toFixed(4)})`
+      : "Variation structurelle naturelle",
+    positions: [],
+  };
+}
+
+/**
+ * Detects voice/tense inconsistency from partial humanization.
+ * AI text is uniform; humanization may introduce inconsistencies.
+ */
+function detectVoiceTenseShift(text: string): BypassSignal {
+  const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 15);
+  if (sentences.length < 5) return { name: "voice_tense_shift", detected: false, score: 0, description: "Trop court", positions: [] };
+
+  // Passive construction detection (FR + EN)
+  const passivePattern = /\b(est|sont|suis|es|etes|was|were|been|being)\s+(\w+\s+)?(par|by)\b/gi;
+  const passivePerSent = sentences.map(s => {
+    const matches = s.match(passivePattern);
+    return matches ? matches.length / Math.max(s.split(/\s+/).length, 1) : 0;
+  });
+
+  const highPassive = passivePerSent.filter(r => r > 0.05).length;
+  const ratio = highPassive / passivePerSent.length;
+  const mean = passivePerSent.reduce((a, b) => a + b, 0) / passivePerSent.length;
+  const variance = passivePerSent.reduce((s, v) => s + (v - mean) ** 2, 0) / passivePerSent.length;
+
+  const score = (ratio > 0.2 && ratio < 0.8 && variance > 0.0005) ? Math.min(100, Math.round(variance * 3000)) : 0;
+
+  return {
+    name: "voice_tense_shift",
+    detected: score >= 30,
+    score,
+    description: score >= 30
+      ? `Inconsistance voix/temps (${highPassive}/${sentences.length} phrases passives, var=${variance.toFixed(4)})`
+      : "Voix/temps coherents",
+    positions: [],
+  };
+}
+
+// ── 6. Anomalie du ratio caractères/mots ─────────────────────────
+
+/**
+ * Les outils d'humanisation IA normalisent le texte de façon à créer
+ * des ratios caractères/mots anormalement cohérents d'une phrase à l'autre.
+ * Le texte humain naturel présente une variance plus importante.
+ */
+function detectTokenRatioAnomaly(text: string): BypassSignal {
+  const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 10);
+  if (sentences.length < 4) return { name: "token_ratio_anomaly", detected: false, score: 0, description: "Trop court pour l'analyse des ratios", positions: [] };
+
+  const ratios = sentences.map(s => {
+    const trimmed = s.trim();
+    const chars = trimmed.length;
+    const words = trimmed.split(/\s+/).length;
+    return chars / Math.max(words, 1);
+  });
+
+  const mean = ratios.reduce((a, b) => a + b, 0) / ratios.length;
+  const variance = ratios.reduce((s, v) => s + (v - mean) ** 2, 0) / ratios.length;
+  const cv = mean > 0 ? Math.sqrt(variance) / mean : 0;
+
+  // Texte naturel CV ~ 0.08-0.20 ; texte humanisé IA souvent < 0.06
+  const score = cv < 0.04 ? 80 : cv < 0.06 ? 50 : cv < 0.08 ? 25 : 0;
+
+  return {
+    name: "token_ratio_anomaly",
+    detected: score >= 25,
+    score,
+    description: score >= 25
+      ? `Cohérence anormale des ratios caractères/mots (CV=${cv.toFixed(3)})`
+      : "Ratios caractères/mots naturels",
+    positions: [],
+  };
+}
+
+// ── 7. Anomalie de ponctuation ───────────────────────────────────
+
+/**
+ * Le texte IA tend à utiliser un ensemble très restreint de signes de
+ * ponctuation (virgules et points principalement), tandis que le texte
+ * humain présente davantage de variété (tirets, points-virgules, etc.).
+ */
+function detectPunctuationAnomaly(text: string): BypassSignal {
+  const allPunct = text.match(/[.,;:!?—\-–()\[\]{}"'«»''…\/]/g) ?? [];
+  const totalPunct = allPunct.length;
+  if (totalPunct < 5) return { name: "punctuation_anomaly", detected: false, score: 0, description: "Trop peu de ponctuation pour l'analyse", positions: [] };
+
+  const uniqueTypes = new Set(allPunct).size;
+  const uniqueRatio = uniqueTypes / totalPunct;
+
+  const commaPeriod = allPunct.filter(p => p === "." || p === ",").length;
+  const commaPeriodRatio = commaPeriod / totalPunct;
+
+  let score = 0;
+
+  // Texte long avec proportion virgules+points très élevée
+  if (text.length > 200 && commaPeriodRatio > 0.92) {
+    score = 70;
+  } else if (commaPeriodRatio > 0.88) {
+    score = 40;
+  }
+
+  // Peu de diversité de ponctuation
+  if (uniqueRatio < 0.15) {
+    score = Math.min(100, score + 20);
+  }
+
+  return {
+    name: "punctuation_anomaly",
+    detected: score >= 30,
+    score,
+    description: score >= 30
+      ? `Ponctuation peu variée (types uniques=${uniqueTypes}, virgule+point=${(commaPeriodRatio * 100).toFixed(0)}%)`
+      : "Diversité de ponctuation naturelle",
+    positions: [],
+  };
+}
+
+// ── 8. Uniformité des débuts de phrase ────────────────────────────
+
+/**
+ * Les rédacteurs humains varient la façon dont ils commencent leurs phrases.
+ * L'humanisation IA a tendance à réutiliser les mêmes débuts (articles,
+ * pronoms, démonstratifs) de manière répétitive.
+ */
+function detectSentenceStartUniformity(text: string): BypassSignal {
+  const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 5);
+  if (sentences.length < 4) return { name: "sentence_start_uniformity", detected: false, score: 0, description: "Trop court pour l'analyse des débuts de phrase", positions: [] };
+
+  const starters: string[] = [];
+  for (const s of sentences) {
+    const trimmed = s.trim();
+    const firstWord = trimmed.split(/\s+/)[0].toLowerCase().replace(/[^a-zàâäéèêëîïôöùûüç]/g, "");
+    if (firstWord.length > 0) starters.push(firstWord);
+  }
+
+  if (starters.length < 4) return { name: "sentence_start_uniformity", detected: false, score: 0, description: "Trop peu de débuts de phrase exploitables", positions: [] };
+
+  const uniqueStarterRatio = new Set(starters).size / starters.length;
+
+  // Compter le début de phrase le plus fréquent
+  const freq: Record<string, number> = {};
+  for (const st of starters) freq[st] = (freq[st] ?? 0) + 1;
+  const topStarterCount = Math.max(...Object.values(freq));
+  const topStarterRatio = topStarterCount / starters.length;
+
+  // Texte naturel ratio ~ 0.5-0.8 ; texte humanisé IA souvent < 0.35
+  let score = uniqueStarterRatio < 0.25 ? 70 : uniqueStarterRatio < 0.35 ? 45 : uniqueStarterRatio < 0.45 ? 20 : 0;
+
+  // Pénalité si un même début dépasse 30%
+  if (topStarterRatio > 0.30) {
+    score = Math.min(100, score + 20);
+  }
+
+  return {
+    name: "sentence_start_uniformity",
+    detected: score >= 25,
+    score,
+    description: score >= 25
+      ? `Débuts de phrase peu variés (diversité=${(uniqueStarterRatio * 100).toFixed(0)}%, top=${topStarterCount}/${starters.length})`
+      : "Variété naturelle des débuts de phrase",
+    positions: [],
+  };
+}
+
 // ── Score composite ────────────────────────────────────────────────
 
 function computeBypassScore(signals: BypassSignal[]): number {
   if (signals.length === 0) return 0;
 
-  // Pondérations : homoglyphes et zero-width sont les plus suspects
+  // Weights: homoglyphes/zero-width most suspicious, structural heuristics moderate
   const weights: Record<string, number> = {
-    homoglyphes: 0.35,
-    zero_width_chars: 0.35,
-    case_perturbation: 0.10,
-    paraphrase_patterns: 0.20,
+    homoglyphes: 0.25,
+    zero_width_chars: 0.25,
+    case_perturbation: 0.08,
+    paraphrase_patterns: 0.15,
+    structural_inconsistency: 0.10,
+    voice_tense_shift: 0.12,
+    token_ratio_anomaly: 0.10,
+    punctuation_anomaly: 0.08,
+    sentence_start_uniformity: 0.12,
   };
 
   let weightedSum = 0;
@@ -245,6 +470,11 @@ export function detectBypassAttempt(text: string): ParaphraseShieldResult {
     detectZeroWidth(text),
     detectCasePerturbation(text),
     detectParaphrasePatterns(text),
+    detectStructuralInconsistency(text),
+    detectVoiceTenseShift(text),
+    detectTokenRatioAnomaly(text),
+    detectPunctuationAnomaly(text),
+    detectSentenceStartUniformity(text),
   ];
 
   const score = computeBypassScore(signals);

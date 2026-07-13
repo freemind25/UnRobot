@@ -6,6 +6,8 @@ import { AlertTriangle, CheckCircle, XCircle, Bot, Brain, Sparkles, MessageSquar
 import { Skeleton } from "@/components/ui/skeleton";
 import { MetricCard, EvidenceCard } from "@/components/ui/cards";
 import { ZoneLabel } from "./Header";
+import { WaterfallChart } from "@/components/charts/WaterfallChart";
+import { computeModuleContributions } from "@/lib/textAnalysis";
 
 /* ── Classification badge ──────────────────────────────── */
 
@@ -423,6 +425,11 @@ export const AIAnalysis: React.FC<AIAnalysisProps> = ({ result, isAnalyzing, hyb
           </div>
         </div>
       )}
+
+      {/* Waterfall: module contributions (wigolo-style transparency) */}
+      <div className="pt-2">
+        <WaterfallChart contributions={computeModuleContributions(result)} />
+      </div>
 
       {/* Detailed scores */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">

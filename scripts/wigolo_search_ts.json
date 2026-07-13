@@ -1,0 +1,20 @@
+{
+  "code": 200,
+  "data": {
+    "description": "",
+    "html": "<html><head><meta name=\"color-scheme\" content=\"light dark\"></head><body><pre style=\"word-wrap: break-word; white-space: pre-wrap;\">import type {\n  SearchInput,\n  SearchOutput,\n  SearchEngine,\n  ProgressCallback,\n  StageResult,\n} from '../types.js';\nimport type { SmartRouter } from '../fetch/router.js';\nimport type { BackendStatus } from '../server/backend-status.js';\nimport type { SamplingCapableServer } from '../search/sampling.js';\nimport { getSearchProvider } from '../providers/search-provider.js';\n\n/**\n * Thin handler — validates wiring args and delegates to the selected search\n * provider (core by default, searxng opt-in via WIGOLO_SEARCH=searxng, hybrid\n * via WIGOLO_SEARCH=hybrid).\n *\n * Core orchestration lives in `src/search/core/`; the legacy SearXNG\n * orchestrator lives in `src/search/legacy/`.\n */\nexport async function handleSearch(\n  input: SearchInput,\n  engines: SearchEngine[],\n  router: SmartRouter,\n  backendStatus?: BackendStatus,\n  samplingServer?: SamplingCapableServer,\n  onProgress?: ProgressCallback,\n): Promise<StageResult<SearchOutput>> {\n  const provider = await getSearchProvider();\n  return provider.search(input, {\n    engines,\n    router,\n    backendStatus,\n    samplingServer,\n    onProgress,\n  });\n}\n</pre></body></html>",
+    "httpStatus": 200,
+    "httpStatusText": "",
+    "title": "",
+    "url": "https://raw.githubusercontent.com/KnockOutEZ/wigolo/main/src/tools/search.ts",
+    "usage": {
+      "tokens": 302
+    }
+  },
+  "meta": {
+    "usage": {
+      "tokens": 302
+    }
+  },
+  "status": 20000
+}

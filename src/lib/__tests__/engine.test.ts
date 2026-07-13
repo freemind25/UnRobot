@@ -187,17 +187,17 @@ describe("plagiarism engine", () => {
     clearCorpus();
   });
 
-  it("empty corpus returns zero score", () => {
-    const result = analyzePlagiarism("texte test");
+  it("empty corpus returns zero score", async () => {
+    const result = await analyzePlagiarism("texte test");
     expect(result.overallScore).toBe(0);
     expect(result.matches.length).toBe(0);
   });
 
-  it("detects copy-paste plagiarism", () => {
+  it("detects copy-paste plagiarism", async () => {
     const original = "L'intelligence artificielle transforme profondément notre société. Elle impacte tous les secteurs économiques et modifie nos modes de vie de manière irréversible.";
     addReference(original, "source-A");
     const stolen = original + " C'est un fait indéniable.";
-    const result = analyzePlagiarism(stolen);
+    const result = await analyzePlagiarism(stolen);
     expect(result.overallScore).toBeGreaterThan(50);
   });
 

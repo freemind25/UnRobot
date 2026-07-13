@@ -321,6 +321,20 @@ def build_presentation(output_path):
     story.append(t)
     story.append(Spacer(1, 8))
 
+    # Chart: LIC Module Weights
+    _charts_dir = '/home/z/my-project/upload/charts'
+    _avail_w = A4[0] - 50*mm
+    story.append(Image(os.path.join(_charts_dir, 'lic_weights.png'), width=_avail_w, height=_avail_w*0.75))
+    story.append(Spacer(1, 8))
+
+    story.append(Paragraph(
+        "Le graphique ci-dessus illustre la repartition des poids des 15 modules composites qui composent le score global. "
+        "La perplexite (0.14) et la burstiness (0.13) sont les contributeurs les plus importants, refletant le fait que la "
+        "regularite statistique et l'uniformite des longueurs de phrases sont les indicateurs les plus fiables de l'origine IA. "
+        "Cette repartition a ete calibree sur des corpus de reference et peut etre ajustee selon les modes d'analyse "
+        "(academique, creatif, journalistique, technique) via le moteur LKE.",
+        s_body))
+
     story.append(Paragraph(
         "L'interface utilisateur est structuree autour de cinq pages principales offrant une experience complete et coherente. "
         "La page Analyse fournit un score composite detaille via le LIC, accompagne d'une checklist pre-envoi et d'un mode Recherche "
@@ -334,6 +348,33 @@ def build_presentation(output_path):
         "linguistique et analyser l'historique des analyses. Enfin, la page Innovation herberge les bancs d'essai, les experiences A/B "
         "et la gestion des Knowledge Packs.",
         s_body))
+
+    # Chart: Architecture 3 Pillars
+    story.append(Image(os.path.join(_charts_dir, 'architecture_3pillars.png'), width=_avail_w, height=_avail_w*0.61))
+    story.append(Spacer(1, 6))
+
+    story.append(Paragraph(
+        "L'architecture d'UnRobot repose sur trois piliers technologiques complementaires. Le LIC (Linguistic Intelligence Core) "
+        "constitue le moteur d'analyse avec ses 29 modules, le systeme de patterns et le moteur forensique. Le LKE (Linguistic "
+        "Knowledge Engine) fournit la base de connaissances avec les modes de ponderation, les packs de connaissances et le mode "
+        "recherche. Enfin, le PLI (Personal Linguistic Intelligence) gerer l'identite linguistique personnelle avec le fingerprint "
+        "6D, le moteur d'evolution et l'analyse de la derive de signature.",
+        s_body))
+
+    # Chart: Pipeline
+    story.append(Image(os.path.join(_charts_dir, 'pipeline_flow.png'), width=_avail_w, height=_avail_w*0.50))
+    story.append(Spacer(1, 6))
+
+    story.append(Paragraph(
+        "Le pipeline de traitement illustre le flux complet depuis la saisie du texte jusqu'au rendu dans l'interface. "
+        "Chaque etape est deterministe et locale : les 29 modules LIC produisent des scores individuels, le Pattern Engine "
+        "ajoute des points de pattern, puis le score composite est calcule selon la formule Somme(score_i x poids_i) + points_pattern. "
+        "Les resultats sont enrichis par le detecteur d'humanisation et le moteur forensique avant d'etre consolides et affiches.",
+        s_body))
+
+    # Chart: Score Thresholds
+    story.append(Image(os.path.join(_charts_dir, 'score_thresholds.png'), width=_avail_w, height=_avail_w*0.44))
+    story.append(Spacer(1, 6))
 
     # ── Section 3: Fonctions Avancees ──
     story.append(add_heading('3. Fonctions Avancees et Differentiation', s_h1, 0))
@@ -401,6 +442,10 @@ def build_presentation(output_path):
         "cle API, niveau de compression) sont configurables directement depuis la page Intelligence d'UnRobot, et l'etat de connexion "
         "est affiche en temps reel avec la latence et le nombre de modeles disponibles.",
         s_body))
+
+    # Chart: OmniRoute Flow
+    story.append(Image(os.path.join(_charts_dir, 'omniroute_flow.png'), width=_avail_w, height=_avail_w*0.56))
+    story.append(Spacer(1, 6))
 
     # ── Section 4: Vision Strategique ──
     story.append(add_heading('4. Vision Strategique et Roadmap', s_h1, 0))

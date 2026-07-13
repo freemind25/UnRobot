@@ -24,11 +24,12 @@ import {
 import { useAnalysis } from "@/contexts/AnalysisContext";
 import {
   downloadReportJSON,
-  downloadReportPDF,
   downloadScientificReport,
   downloadReportDOCX,
   type ReportData,
 } from "@/lib/report";
+import { downloadReportPDFNative, type ReportData as NativeReportData } from "@/lib/reportPdf";
+import { computeModuleContributions } from "@/lib/textAnalysis";
 import { downloadMarkdownReport } from "@/lib/scientificReport";
 
 import type { AIAnalysisResult } from "@/lib/textAnalysis";
@@ -82,8 +83,19 @@ const ExportToolbar: React.FC<ExportToolbarProps> = ({
   }, [reportData]);
 
   const handlePDF = useCallback(() => {
-    downloadReportPDF(reportData);
-  }, [reportData]);
+    if (!analysis) {
+      toast.error(t("exportToolbar.noAnalysis"));
+      return;
+    }
+    const nativeData: NativeReportData = {
+      generatedAt: reportData.generatedAt,
+      text: reportData.text,
+      analysis: reportData.analysis,
+      humanize: reportData.humanize,
+      moduleContributions: computeModuleContributions(analysis),
+    };
+    downloadReportPDFNative(nativeData);
+  }, [reportData, analysis]);
 
   const handleScientificPDF = useCallback(() => {
     if (!hasAnalysis) {

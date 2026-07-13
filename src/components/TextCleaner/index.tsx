@@ -16,6 +16,8 @@ import { EXAMPLE_TEXTS } from "@/data/exampleTexts";
 import { Button } from "@/components/ui/button";
 import { FileText, FileJson, FileDown, FileCode, ShieldCheck, Brain, FlaskConical, Wrench, Sparkles } from "lucide-react";
 import { downloadBlob } from "@/lib/utils";
+import { downloadReportPDFNative } from "@/lib/reportPdf";
+import { computeModuleContributions } from "@/lib/textAnalysis";
 import type { HybridAnalysis } from "@/lib/ml/types";
 import type { CustomModel } from "@/lib/transfer";
 
@@ -120,9 +122,11 @@ export const TextCleaner: React.FC = () => {
   }, [hasText, text, analysis, humanizeStats]);
 
   const handleReportPDF = useCallback(async () => {
-    if (!hasText) return;
-    const { downloadReportPDF } = await getReport();
-    downloadReportPDF({ generatedAt: new Date().toISOString(), text, analysis, humanize: humanizeStats });
+    if (!hasText || !analysis) return;
+    downloadReportPDFNative({
+      generatedAt: new Date().toISOString(), text, analysis, humanize: humanizeStats,
+      moduleContributions: computeModuleContributions(analysis),
+    });
   }, [hasText, text, analysis, humanizeStats]);
 
   const handleScientificReport = useCallback(async () => {

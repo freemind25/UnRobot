@@ -1,107 +1,107 @@
 {
   "version": "v2.0-alpha",
-  "date": "2026-07-13T14:12:38.252Z",
+  "date": "2026-07-13T15:05:27.441Z",
   "node": "v24.18.0",
   "measurements": [
     {
       "wordCount": 1008,
       "style": "ai",
       "iterations": 20,
-      "totalTimeMs": 117.68,
-      "avgTimeMs": 5.88,
-      "minTimeMs": 5.63,
-      "maxTimeMs": 6.38,
-      "wordsPerSecond": 171315,
-      "memoryDeltaMB": -23.04
+      "totalTimeMs": 117.39,
+      "avgTimeMs": 5.87,
+      "minTimeMs": 5.66,
+      "maxTimeMs": 6.42,
+      "wordsPerSecond": 171737,
+      "memoryDeltaMB": -23.09
     },
     {
       "wordCount": 990,
       "style": "human",
       "iterations": 20,
-      "totalTimeMs": 98.07,
-      "avgTimeMs": 4.9,
-      "minTimeMs": 4.69,
-      "maxTimeMs": 5.18,
-      "wordsPerSecond": 201900,
-      "memoryDeltaMB": 38.65
+      "totalTimeMs": 100.77,
+      "avgTimeMs": 5.04,
+      "minTimeMs": 4.7,
+      "maxTimeMs": 5.49,
+      "wordsPerSecond": 196485,
+      "memoryDeltaMB": 37.86
     },
     {
       "wordCount": 9756,
       "style": "ai",
       "iterations": 10,
-      "totalTimeMs": 485.35,
-      "avgTimeMs": 48.54,
-      "minTimeMs": 48.01,
-      "maxTimeMs": 49.05,
-      "wordsPerSecond": 201008,
-      "memoryDeltaMB": -2.37
+      "totalTimeMs": 494.09,
+      "avgTimeMs": 49.41,
+      "minTimeMs": 48.77,
+      "maxTimeMs": 51.31,
+      "wordsPerSecond": 197454,
+      "memoryDeltaMB": -1.63
     },
     {
       "wordCount": 9690,
       "style": "human",
       "iterations": 10,
-      "totalTimeMs": 406.3,
-      "avgTimeMs": 40.63,
-      "minTimeMs": 39.88,
-      "maxTimeMs": 41.48,
-      "wordsPerSecond": 238491,
-      "memoryDeltaMB": 20.42
+      "totalTimeMs": 413.43,
+      "avgTimeMs": 41.34,
+      "minTimeMs": 40.14,
+      "maxTimeMs": 42.16,
+      "wordsPerSecond": 234378,
+      "memoryDeltaMB": 18.92
     },
     {
       "wordCount": 48672,
       "style": "ai",
       "iterations": 5,
-      "totalTimeMs": 2333.52,
-      "avgTimeMs": 466.7,
-      "minTimeMs": 376.06,
-      "maxTimeMs": 507.36,
-      "wordsPerSecond": 104289,
-      "memoryDeltaMB": 15.08
+      "totalTimeMs": 1688.81,
+      "avgTimeMs": 337.76,
+      "minTimeMs": 331.12,
+      "maxTimeMs": 346.06,
+      "wordsPerSecond": 144101,
+      "memoryDeltaMB": 19.01
     },
     {
       "wordCount": 48390,
       "style": "human",
       "iterations": 5,
-      "totalTimeMs": 1450.03,
-      "avgTimeMs": 290.01,
-      "minTimeMs": 288.11,
-      "maxTimeMs": 292.95,
-      "wordsPerSecond": 166859,
+      "totalTimeMs": 1446.56,
+      "avgTimeMs": 289.31,
+      "minTimeMs": 287.38,
+      "maxTimeMs": 290.89,
+      "wordsPerSecond": 167258,
       "memoryDeltaMB": 41.45
     },
     {
       "wordCount": 97308,
       "style": "ai",
       "iterations": 3,
-      "totalTimeMs": 2011,
-      "avgTimeMs": 670.33,
-      "minTimeMs": 652.39,
-      "maxTimeMs": 688.65,
-      "wordsPerSecond": 145164,
-      "memoryDeltaMB": 58.08
+      "totalTimeMs": 2007.18,
+      "avgTimeMs": 669.06,
+      "minTimeMs": 657.35,
+      "maxTimeMs": 691.45,
+      "wordsPerSecond": 145440,
+      "memoryDeltaMB": 36.18
     },
     {
       "wordCount": 96780,
       "style": "human",
       "iterations": 3,
-      "totalTimeMs": 1728.29,
-      "avgTimeMs": 576.1,
-      "minTimeMs": 548.95,
-      "maxTimeMs": 609.66,
-      "wordsPerSecond": 167992,
-      "memoryDeltaMB": -101.36
+      "totalTimeMs": 1753.79,
+      "avgTimeMs": 584.6,
+      "minTimeMs": 555.8,
+      "maxTimeMs": 620.75,
+      "wordsPerSecond": 165550,
+      "memoryDeltaMB": -94.16
     }
   ],
   "memoryLeak": {
     "iterations": 20,
     "memoryStartMB": 67,
-    "memoryEndMB": 68,
-    "growthMB": 1.61,
-    "growthPercent": 2.41,
+    "memoryEndMB": 69,
+    "growthMB": 1.62,
+    "growthPercent": 2.42,
     "passed": true
   },
   "bundle": {
-    "totalSizeKB": 28927,
+    "totalSizeKB": 28928,
     "mainChunkKB": 58,
     "onnxChunkKB": 387,
     "chunkCount": 51,
@@ -111,15 +111,15 @@
         "sizeKB": 26199
       },
       {
-        "name": "index-MB1N3q8N.js",
-        "sizeKB": 1131
+        "name": "index-Dp8tJrm1.js",
+        "sizeKB": 1132
       },
       {
         "name": "onnx-1SmNj7FJ.js",
         "sizeKB": 387
       },
       {
-        "name": "AIAnalysis-BnTyRdTO.js",
+        "name": "AIAnalysis-YrOEFpau.js",
         "sizeKB": 381
       },
       {
@@ -131,7 +131,7 @@
         "sizeKB": 195
       },
       {
-        "name": "index.es-BJKc5yqH.js",
+        "name": "index.es-BW0wsmsX.js",
         "sizeKB": 148
       },
       {
@@ -143,35 +143,35 @@
         "sizeKB": 26
       },
       {
-        "name": "TransferLearningPanel-CU_x-xRF.js",
+        "name": "TransferLearningPanel-D6HoZrsV.js",
         "sizeKB": 23
       },
       {
-        "name": "FixesPanel-KSdbufO4.js",
+        "name": "FixesPanel-BA3sd014.js",
         "sizeKB": 18
       },
       {
-        "name": "WritingCoachPanel-BEcXMYDQ.js",
+        "name": "WritingCoachPanel-BY80lgfy.js",
         "sizeKB": 18
       },
       {
-        "name": "ConsistencyLabPanel-1-zJM25q.js",
+        "name": "ConsistencyLabPanel-BLG91hGc.js",
         "sizeKB": 12
       },
       {
-        "name": "HumanizeLog-DiT8HTyA.js",
+        "name": "HumanizeLog-DiWrQrXH.js",
         "sizeKB": 10
       },
       {
-        "name": "PlagiarismPanel-CiXjxf2R.js",
+        "name": "PlagiarismPanel-duedSElD.js",
         "sizeKB": 9
       },
       {
-        "name": "SignatureDriftPanel-CVtLv_mK.js",
+        "name": "SignatureDriftPanel-BPDWGrth.js",
         "sizeKB": 8
       },
       {
-        "name": "FingerprintManager-DSvkAfJg.js",
+        "name": "FingerprintManager-CQQL3VLO.js",
         "sizeKB": 7
       },
       {
@@ -183,31 +183,31 @@
         "sizeKB": 6
       },
       {
-        "name": "StyleDistancePanel-kFp3lhGu.js",
+        "name": "StyleDistancePanel-CZAhITEb.js",
         "sizeKB": 6
       },
       {
-        "name": "EvolutionPanel-DySJ43OO.js",
+        "name": "EvolutionPanel-6LgMbWzh.js",
         "sizeKB": 4
       },
       {
-        "name": "SentenceInspector-NQ3qmk_T.js",
+        "name": "SentenceInspector-CFH-I_YA.js",
         "sizeKB": 4
       },
       {
-        "name": "CleaningStats-D0KHM51I.js",
+        "name": "CleaningStats-CxcaHw0j.js",
         "sizeKB": 3
       },
       {
-        "name": "EvidenceGraph-D2eFZHrH.js",
+        "name": "EvidenceGraph-D7-1mCQI.js",
         "sizeKB": 3
       },
       {
-        "name": "RuleInspector-DkpKLH0R.js",
+        "name": "RuleInspector-w9rzOxkA.js",
         "sizeKB": 3
       },
       {
-        "name": "TransformationReplay-BFX14jxZ.js",
+        "name": "TransformationReplay-CJaPnivF.js",
         "sizeKB": 3
       },
       {
@@ -215,39 +215,39 @@
         "sizeKB": 3
       },
       {
-        "name": "DetectionSimulation-DGGrZ3hf.js",
+        "name": "DetectionSimulation-BeM6koWw.js",
         "sizeKB": 2
       },
       {
-        "name": "HumanizationHeatmap-BvmDPZj_.js",
+        "name": "HumanizationHeatmap-pp5gZUgi.js",
         "sizeKB": 2
       },
       {
-        "name": "ProgressiveHumanizationSlider-JLyWwktx.js",
+        "name": "ProgressiveHumanizationSlider-DnBb1Xf4.js",
         "sizeKB": 2
       },
       {
-        "name": "SentenceTimeline-k2EKs9Ve.js",
+        "name": "SentenceTimeline-CTBTk_Bl.js",
         "sizeKB": 2
       },
       {
-        "name": "dialog-DVnC4S0u.js",
+        "name": "dialog-C7lOXeqZ.js",
         "sizeKB": 2
       },
       {
-        "name": "progress-D6UXT82O.js",
+        "name": "progress-DT8a47-V.js",
         "sizeKB": 2
       },
       {
-        "name": "styleDistance-CRC2c0Pb.js",
+        "name": "styleDistance-DOxnP8Xd.js",
         "sizeKB": 2
       },
       {
-        "name": "HumanizationModeSelector-CnYf4anU.js",
+        "name": "HumanizationModeSelector-Dz6MFBf9.js",
         "sizeKB": 1
       },
       {
-        "name": "badge-BurxvdDQ.js",
+        "name": "badge-CqRN8EKs.js",
         "sizeKB": 1
       },
       {
@@ -307,7 +307,7 @@
         "sizeKB": 0
       },
       {
-        "name": "skeleton-Je0gyZcR.js",
+        "name": "skeleton-sWQn-lJt.js",
         "sizeKB": 0
       }
     ]

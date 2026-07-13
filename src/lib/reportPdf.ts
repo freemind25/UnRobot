@@ -257,102 +257,171 @@ export function downloadReportPDFNative(data: ReportData) {
 
     y += 42;
 
-    // ── Waterfall: Module Contributions (wigolo-style score decomposition) ──
+    // ── Waterfall Chart: Module Contributions (visual horizontal bar chart) ──
     if (data.moduleContributions && data.moduleContributions.length > 0) {
-      if (y > 240) { doc.addPage(); y = 25; }
+      if (y > 200) { doc.addPage(); y = 25; }
+
+      // Section title with total badge
+      const sorted = [...data.moduleContributions].sort(
+        (a, b) => Math.abs(b.contribution) - Math.abs(a.contribution),
+      );
+      const totalContrib = sorted.reduce((s, c) => s + c.contribution, 0);
+
       doc.setFont("helvetica", "bold");
       doc.setFontSize(12);
       doc.setTextColor(78, 71, 50);
       doc.text("Decomposition du Score", margin, y);
-      y += 7;
 
-      // Sort by absolute contribution
-      const sorted = [...data.moduleContributions].sort((a, b) => Math.abs(b.contribution) - Math.abs(a.contribution));
-      const maxAbs = Math.max(...sorted.map(c => Math.abs(c.contribution)), 1);
-      const barMaxW = contentW * 0.35;
-
-      // Table header
-      doc.setFillColor(78, 71, 50);
-      doc.rect(margin, y, contentW, 7, "F");
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(8);
+      // Total badge on the right
+      const totalStr = (totalContrib > 0 ? "+" : "") + totalContrib.toFixed(1);
+      const totalColor = totalContrib > 0 ? [74, 124, 89] : totalContrib < 0 ? [180, 74, 74] : [193, 127, 74];
+      doc.setFontSize(10);
+      const badgeW = doc.getTextWidth(totalStr) + 8;
+      doc.setFillColor(totalColor[0], totalColor[1], totalColor[2]);
+      doc.roundedRect(pageW - margin - badgeW, y - 5, badgeW, 7, 1.5, 1.5, "F");
       doc.setTextColor(255, 255, 255);
-      doc.text("Module", margin + 3, y + 5);
-      doc.text("Score", margin + contentW * 0.4, y + 5);
-      doc.text("Poids", margin + contentW * 0.52, y + 5);
-      doc.text("Contribution", margin + contentW * 0.64, y + 5);
-      y += 8;
+      doc.setFont("helvetica", "bold");
+      doc.text(totalStr, pageW - margin - badgeW / 2, y - 1, { align: "center" });
 
-      let runningTotal = 0;
+      y += 10;
+
+      // ── Chart layout constants ──
+      const labelW = 42;           // Left label column width
+      const chartLeft = margin + labelW + 2;
+      const chartW = contentW - labelW - 2;
+      const rowH = 6.5;            // Height per bar row
+      const barH = 4;              // Bar thickness
+
+      // Compute axis domain (symmetric around zero with padding)
+      const maxAbsContrib = Math.max(...sorted.map(c => Math.abs(c.contribution)), 1);
+      const axisMax = Math.ceil(maxAbsContrib * 1.25 * 10) / 10;
+      const axisMin = -axisMax;
+
+      // Zero line X position
+      const zeroX = chartLeft + (0 - axisMin) / (axisMax - axisMin) * chartW;
+
+      // ── Draw gridlines and axis labels ──
+      const gridSteps = 5;
+      const gridStep = (axisMax - axisMin) / gridSteps;
+      doc.setFontSize(6.5);
       doc.setFont("helvetica", "normal");
-      for (const c of sorted) {
-        if (y > 272) { doc.addPage(); y = 25; }
-
-        const contribPct = c.contribution;
-        runningTotal += contribPct;
-        const isPositive = contribPct >= 0;
-
-        // Row background
-        const rowIdx = sorted.indexOf(c);
-        if (rowIdx % 2 === 0) {
-          doc.setFillColor(245, 245, 244);
-          doc.rect(margin, y - 3, contentW, 6, "F");
-        }
-
-        // Label
-        doc.setTextColor(45, 42, 38);
-        doc.setFontSize(8);
-        doc.text(c.label, margin + 3, y);
-
-        // Score with color
-        const sc = scoreColorHex(c.score);
-        const sr = parseInt(sc.slice(1, 3), 16);
-        const sg = parseInt(sc.slice(3, 5), 16);
-        const sb = parseInt(sc.slice(5, 7), 16);
-        doc.setTextColor(sr, sg, sb);
-        doc.setFont("helvetica", "bold");
-        doc.text(`${c.score}%`, margin + contentW * 0.4, y);
-
-        // Weight
-        doc.setTextColor(138, 133, 120);
-        doc.setFont("helvetica", "normal");
-        doc.text(`x${c.weight.toFixed(3)}`, margin + contentW * 0.52, y);
-
-        // Contribution bar
-        const barX = margin + contentW * 0.64;
-        const barW = (Math.abs(contribPct) / maxAbs) * barMaxW;
-        const barH = 3;
-        doc.setFillColor(228, 228, 231);
-        doc.rect(barX, y - barH / 2 - 0.5, barMaxW, barH, "F");
-        doc.setFillColor(isPositive ? 180 : 74, isPositive ? 74 : 124, isPositive ? 74 : 74);
-        if (isPositive) {
-          doc.rect(barX, y - 1.5, barW, 3, "F");
-        } else {
-          doc.rect(barX + barMaxW - barW, y - 1.5, barW, 3, "F");
-        }
-
-        // Contribution value
-        doc.setTextColor(45, 42, 38);
-        doc.setFont("helvetica", "bold");
-        doc.text((isPositive ? "+" : "") + contribPct.toFixed(1), margin + contentW * 0.88, y);
-
-        doc.setFont("helvetica", "normal");
-        y += 6;
+      for (let i = 0; i <= gridSteps; i++) {
+        const val = axisMin + i * gridStep;
+        const gx = chartLeft + (val - axisMin) / (axisMax - axisMin) * chartW;
+        doc.setDrawColor(228, 228, 231);
+        doc.setLineWidth(0.15);
+        doc.line(gx, y, gx, y + sorted.length * rowH + rowH + 4);
+        doc.setTextColor(168, 163, 150);
+        doc.text(val.toFixed(1), gx, y - 1, { align: "center" });
       }
 
-      // Running total line
-      if (y > 268) { doc.addPage(); y = 25; }
-      y += 1;
-      doc.setDrawColor(78, 71, 50);
+      // Zero line (thicker)
+      doc.setDrawColor(148, 143, 130);
       doc.setLineWidth(0.4);
-      doc.line(margin + contentW * 0.64, y - 2, margin + contentW, y - 2);
+      doc.line(zeroX, y, zeroX, y + sorted.length * rowH + rowH + 4);
+
+      y += 2;
+
+      // ── Draw bars ──
+      for (let i = 0; i < sorted.length; i++) {
+        if (y + rowH > 275) { doc.addPage(); y = 25; }
+        const c = sorted[i];
+        const barY = y + (rowH - barH) / 2;
+        const barStartX = c.contribution >= 0 ? zeroX : zeroX + (c.contribution / (axisMax - axisMin)) * chartW;
+        const barEndX = c.contribution >= 0 ? zeroX + (c.contribution / (axisMax - axisMin)) * chartW : zeroX;
+        const actualBarW = Math.abs(barEndX - barStartX);
+
+        // Alternating row background
+        if (i % 2 === 0) {
+          doc.setFillColor(250, 250, 249);
+          doc.rect(chartLeft, y, chartW, rowH, "F");
+        }
+
+        // Color based on raw score (same logic as WaterfallChart.tsx)
+        const barColor = c.score >= 70 ? [180, 74, 74] : c.score >= 30 ? [193, 127, 74] : [74, 124, 89];
+
+        // Draw the bar
+        if (actualBarW > 0.3) {
+          doc.setFillColor(barColor[0], barColor[1], barColor[2]);
+          // Use rounded rect for bars wider than 2mm
+          if (actualBarW > 2) {
+            doc.roundedRect(barStartX, barY, actualBarW, barH, 1, 1, "F");
+          } else {
+            doc.rect(barStartX, barY, actualBarW, barH, "F");
+          }
+        }
+
+        // Value label at bar end
+        const valStr = (c.contribution > 0 ? "+" : "") + c.contribution.toFixed(1);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(7);
+        doc.setTextColor(45, 42, 38);
+        const valLabelX = c.contribution >= 0 ? barEndX + 1.5 : barStartX - 1.5;
+        doc.text(valStr, valLabelX, y + rowH / 2 + 0.5, { align: c.contribution >= 0 ? "left" : "right" });
+
+        // Module label (left side)
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(7);
+        doc.setTextColor(82, 82, 91);
+        // Truncate label if too long
+        let label = c.label;
+        while (doc.getTextWidth(label) > labelW - 2 && label.length > 3) {
+          label = label.slice(0, -1);
+        }
+        if (label !== c.label) label += "..";
+        doc.text(label, margin, y + rowH / 2 + 0.5, { align: "left" });
+
+        y += rowH;
+      }
+
+      // ── Total bar (gray, semi-transparent effect) ──
       y += 1;
+      if (y + rowH > 275) { doc.addPage(); y = 25; }
+      const totalBarY = y + (rowH - barH) / 2;
+      const totalStartX = totalContrib >= 0 ? zeroX : zeroX + (totalContrib / (axisMax - axisMin)) * chartW;
+      const totalEndX = totalContrib >= 0 ? zeroX + (totalContrib / (axisMax - axisMin)) * chartW : zeroX;
+      const totalBarW = Math.abs(totalEndX - totalStartX);
+
+      // Separator line above total
+      doc.setDrawColor(200, 200, 198);
+      doc.setLineWidth(0.3);
+      doc.line(margin, y - 1, pageW - margin, y - 1);
+
+      if (totalBarW > 0.3) {
+        doc.setFillColor(138, 133, 120);
+        doc.roundedRect(totalStartX, totalBarY, totalBarW, barH, 1, 1, "F");
+      }
+
+      // Total label
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(9);
+      doc.setFontSize(7);
       doc.setTextColor(78, 71, 50);
-      doc.text("Total modules : " + runningTotal.toFixed(1), margin + contentW * 0.64, y + 3);
+      doc.text("Total composite", margin, y + rowH / 2 + 0.5);
+
+      const totalValStr = (totalContrib > 0 ? "+" : "") + totalContrib.toFixed(1);
+      const totalValX = totalContrib >= 0 ? totalEndX + 1.5 : totalStartX - 1.5;
+      doc.text(totalValStr, totalValX, y + rowH / 2 + 0.5, { align: totalContrib >= 0 ? "left" : "right" });
+
+      y += rowH + 8;
+
+      // ── Legend ──
+      doc.setFontSize(6.5);
       doc.setFont("helvetica", "normal");
-      y += 10;
+      const legendY = y;
+      const legendItems = [
+        { color: [74, 124, 89], label: "Score < 30% (faible)" },
+        { color: [193, 127, 74], label: "Score 30-70% (moyen)" },
+        { color: [180, 74, 74], label: "Score >= 70% (eleve)" },
+      ];
+      let legendX = margin;
+      for (const item of legendItems) {
+        doc.setFillColor(item.color[0], item.color[1], item.color[2]);
+        doc.roundedRect(legendX, legendY - 1.5, 3, 3, 0.5, 0.5, "F");
+        doc.setTextColor(138, 133, 120);
+        doc.text(item.label, legendX + 4.5, legendY + 0.5);
+        legendX += doc.getTextWidth(item.label) + 10;
+      }
+      y += 8;
     }
 
     // ── Detailed Scores Table ──

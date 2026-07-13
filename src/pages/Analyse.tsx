@@ -6,13 +6,14 @@ import { TextEditor } from "@/components/TextCleaner/TextEditor";
 import { ActionBar } from "@/components/TextCleaner/ActionBar";
 import { ResearchModeToggle } from "@/components/TextCleaner/ResearchModeToggle";
 import { FileDropZone } from "@/components/TextCleaner/FileDropZone";
-import { FileText, Brain, ScanSearch, Copy, Download, Trash2, Check } from "lucide-react";
+import { FileText, Brain, ScanSearch, Copy, Download, Trash2, Check, FileDown } from "lucide-react";
 import { MetricCard } from "@/components/ui/cards";
 import { Button } from "@/components/ui/button";
 import { EXAMPLE_TEXTS } from "@/data/exampleTexts";
 import { toast } from "sonner";
 import type { CustomModel } from "@/lib/transfer";
 import { isResearchModeActive, setResearchMode } from "@/lib/researchMode";
+import { downloadReportPDFNative } from "@/lib/reportPdf";
 
 const AIAnalysis = lazy(() =>
   import("@/components/TextCleaner/AIAnalysis").then((m) => ({ default: m.AIAnalysis }))
@@ -80,6 +81,19 @@ const Analyse: React.FC = () => {
     URL.revokeObjectURL(url);
     toast.success("Fichier téléchargé");
   }, [a.text, hasText]);
+
+  const handleDownloadPDF = useCallback(() => {
+    if (!a.analysis) {
+      toast.error("Lancez d'abord une analyse pour générer le rapport PDF");
+      return;
+    }
+    downloadReportPDFNative({
+      generatedAt: new Date().toISOString(),
+      text: a.text,
+      analysis: a.analysis,
+      humanize: null,
+    });
+  }, [a.text, a.analysis]);
 
   return (
     <>
@@ -154,6 +168,15 @@ const Analyse: React.FC = () => {
           {/* Secondary tools */}
           <div className="flex flex-wrap items-center gap-4">
             <ResearchModeToggle active={researchMode} onToggle={handleResearchToggle} />
+            {a.analysis && (
+              <Button
+                variant="outline" size="sm"
+                onClick={handleDownloadPDF}
+                className="border-signal/50 text-signal hover:bg-signal/10"
+              >
+                <FileDown className="w-3.5 h-3.5" /> Rapport PDF
+              </Button>
+            )}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button

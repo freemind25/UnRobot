@@ -80,6 +80,12 @@ export const en: Translations = {
     heuristic: "Heuristic",
     combined: "Combined (40/60)",
     toolbarLabel: "Text actions",
+    executiveSummary: "Executive Summary",
+    criticalProblem: "critical problems",
+    confidence: "Confidence",
+    impactLabel: "Impact",
+    recommendation: "Recommendation",
+    noCriticalIssues: "No critical issues detected",
   },
 
   /* ── Page: Index ──────────────────────────────────────────── */

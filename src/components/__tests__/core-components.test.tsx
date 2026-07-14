@@ -298,8 +298,8 @@ describe("AIAnalysis", () => {
       ],
     });
     renderAIAnalysis({ result, isAnalyzing: false });
-    expect(screen.getByText("Repetitions")).toBeInTheDocument();
-    expect(screen.getByText("Too many repeated phrases")).toBeInTheDocument();
+    expect(screen.getAllByText("Repetitions")).toHaveLength(2);
+    expect(screen.getAllByText("Too many repeated phrases")).toHaveLength(2);
     expect(screen.getByText("Use synonyms")).toBeInTheDocument();
   });
 });

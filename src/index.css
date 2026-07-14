@@ -44,8 +44,8 @@
     --radius: 0.75rem;
 
     /* Brand tokens (raw hex for arbitrary Tailwind / inline styles) */
-    --color-signal: #6B4FBB;
-    --color-human: #C17F4A;
+    --color-signal: #8B6FD6;
+    --color-human: #A06830;
 
     /* Custom shadows */
     --shadow-sm: 0 1px 2px 0 hsl(240 15% 10% / 0.04);
@@ -70,8 +70,8 @@
     --sidebar-ring: 258 42% 48%;
 
     /* Brand tokens (light mode — same values, theme-independent) */
-    --color-signal: #6B4FBB;
-    --color-human: #C17F4A;
+    --color-signal: #8B6FD6;
+    --color-human: #A06830;
   }
 
   .dark {
@@ -131,8 +131,8 @@
     --sidebar-ring: 258 42% 52%;
 
     /* Brand tokens (dark mode — same values, theme-independent) */
-    --color-signal: #6B4FBB;
-    --color-human: #C17F4A;
+    --color-signal: #8B6FD6;
+    --color-human: #A06830;
   }
 }
 

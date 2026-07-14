@@ -399,6 +399,7 @@ function classify(scores: Record<string, number>): { classification: TextClassif
 export function detectHumanization(
   text: string,
   aiScore: number,
+  precomputed?: { sentences: string[]; words: string[] },
 ): HumanizationDetectionResult {
   const h = knowledge.humanization();
 
@@ -417,8 +418,8 @@ export function detectHumanization(
     };
   }
 
-  const sentences = splitSentences(text);
-  const words = text.toLowerCase().match(/\b[\wàâäéèêëîïôöùûüç]+\b/gi) || [];
+  const sentences = precomputed?.sentences ?? splitSentences(text);
+  const words = precomputed?.words ?? (text.toLowerCase().match(/\b[\wàâäéèêëîïôöùûüç]+\b/gi) || []);
   const uniqueWords = new Set(words);
 
   const scores: Record<string, number> = {

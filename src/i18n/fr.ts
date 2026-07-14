@@ -78,6 +78,12 @@ export const fr = {
     heuristic: "Heuristique",
     combined: "Combiné (40/60)",
     toolbarLabel: "Actions sur le texte",
+    executiveSummary: "Résumé exécutif",
+    criticalProblem: "problèmes critiques",
+    confidence: "Confiance",
+    impactLabel: "Impact",
+    recommendation: "Recommandation",
+    noCriticalIssues: "Aucun problème critique détecté",
   },
 
   /* ── Page: Index ──────────────────────────────────────────── */

@@ -523,11 +523,11 @@ export function analyzeText(text: string): AIAnalysisResult {
     return { label: rule.label, passed: val < (rule.value ?? 0) };
   });
 
-  // ── Humanization Detection ─────────────────────────────────────────
-  const humanizationDetection = detectHumanization(text, score);
+  // ── Humanization Detection (pass pre-computed context to avoid re-parsing) ─────────────────────────────────────────
+  const humanizationDetection = detectHumanization(text, score, { sentences, words });
 
-  // ── Forensics (Sprint 9) ───────────────────────────────────────────
-  const forensics = runForensics(text);
+  // ── Forensics (pass pre-computed context to avoid re-parsing) ───────────────────────────────────
+  const forensics = runForensics(text, { sentences, words });
 
   // ── GPTZero-inspired enhancements ──────────────────────────────────
   const gptZero = text.length >= MIN_ANALYSIS_LENGTH ? enhanceAnalysis(text, score) : null;

@@ -8,6 +8,7 @@ import { MetricCard, EvidenceCard } from "@/components/ui/cards";
 import { ZoneLabel } from "./Header";
 import { WaterfallChart } from "@/components/charts/WaterfallChart";
 import { computeModuleContributions } from "@/lib/textAnalysis";
+import { useTranslation } from "@/i18n";
 
 /* ── Classification badge ──────────────────────────────── */
 
@@ -156,6 +157,7 @@ const AnalysisSkeleton: React.FC = () => (
 
 export const AIAnalysis: React.FC<AIAnalysisProps> = ({ result, isAnalyzing, hybrid, modelState, modelInfo, isMLInitializing }) => {
   const [showSentenceDetail, setShowSentenceDetail] = React.useState(false);
+  const { t } = useTranslation();
 
   if (isAnalyzing) {
     return <AnalysisSkeleton />;
@@ -178,54 +180,54 @@ export const AIAnalysis: React.FC<AIAnalysisProps> = ({ result, isAnalyzing, hyb
     <div className="space-y-4 p-4 sm:p-6 rounded-lg border border-border bg-card/80 animate-fade-in" role="region" aria-label="Résultats de l'analyse IA" aria-live="polite">
       <ZoneLabel variant="machine">Analyse IA</ZoneLabel>
       {/* ── Executive Summary — Top 3 critical issues ── */}
-      {showScoreBar && result.details && result.details.length > 0 && (
+      {showScoreBar && result.details && result.details.length > 0 && (() => {
+        const highDetails = result.details.filter(d => d.severity === "high").sort((a, b) => (b.confidence ?? 0) - (a.confidence ?? 0));
+        const highCount = highDetails.length;
+        return (
         <div className="rounded-lg border border-border bg-card p-4 mb-2">
           <h4 className="font-semibold text-sm mb-3 flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-destructive" />
-            Résumé exécutif — {result.details.filter(d => d.severity === "high").length} problème{result.details.filter(d => d.severity === "high").length !== 1 ? "s" : ""} critique{result.details.filter(d => d.severity === "high").length !== 1 ? "s" : ""}
+            {t('results.executiveSummary')} — {highCount} {t('results.criticalProblem', { count: highCount })}
           </h4>
-          {result.details.some(d => d.severity === "high") ? (
+          {highCount > 0 ? (
             <div className="space-y-3">
-              {result.details
-                .filter(d => d.severity === "high")
-                .sort((a, b) => (b.confidence ?? 0) - (a.confidence ?? 0))
-                .slice(0, 3)
-                .map((detail, index) => (
+              {highDetails.slice(0, 3).map((detail, index) => (
                   <div key={index} className={`p-3 rounded-md border-l-4 ${getSeverityColor(detail.severity)}`}>
                     <div className="flex items-start gap-3">
-                      <div className={`p-1 rounded-full ${detail.severity === "high" ? "bg-destructive/20" : detail.severity === "medium" ? "bg-warning/20" : "bg-success/20"}`}>
+                      <div className="p-1 rounded-full bg-destructive/20">
                         <AlertTriangle className={`w-3 h-3 ${getSeverityIconColor(detail.severity)}`} />
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between mb-1">
                           <h5 className="font-medium text-sm">{detail.category}</h5>
-                          <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${detail.severity === "high" ? "bg-destructive/10 text-destructive" : detail.severity === "medium" ? "bg-warning/10 text-warning" : "bg-success/10 text-success"}`}>
+                          <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-destructive/10 text-destructive">
                             {detail.severity.toUpperCase()}
                           </span>
                         </div>
                         <p className="text-sm text-muted-foreground mb-1.5">{detail.issue}</p>
                         <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                          {detail.confidence != null && <span><span className="font-medium text-foreground">Confiance:</span> {detail.confidence}%</span>}
-                          {detail.impact && <span><span className="font-medium text-foreground">Impact:</span> {detail.impact}</span>}
+                          {detail.confidence != null && <span><span className="font-medium text-foreground">{t('results.confidence')}:</span> {detail.confidence}%</span>}
+                          {detail.impact && <span><span className="font-medium text-foreground">{t('results.impactLabel')}:</span> {detail.impact}</span>}
                         </div>
                         {detail.suggestions && detail.suggestions.length > 0 && (
-                          <p className="mt-1.5 text-xs"><span className="font-medium text-muted-foreground">Recommandation: </span><span className="text-foreground">{detail.suggestions[0]}</span></p>
+                          <p className="mt-1.5 text-xs"><span className="font-medium text-muted-foreground">{t('results.recommendation')}: </span><span className="text-foreground">{detail.suggestions[0]}</span></p>
                         )}
                       </div>
                     </div>
                   </div>
-                ))}
+              ))}
             </div>
           ) : (
             <p className="text-sm text-muted-foreground text-center py-3 flex items-center justify-center gap-2">
               <CheckCircle className="w-4 h-4 text-success" />
-              Aucun problème critique détecté
+              {t('results.noCriticalIssues')}
             </p>
           )}
         </div>
-      )}
+        );
+      })()}
 
-      {/* Main score */}
+{/* Main score */}
       {showScoreBar && (
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3">

@@ -208,10 +208,10 @@ export interface ForensicsResult {
  * Exécute l'analyse forensique complète.
  * Pure, déterministe, sans dépendance réseau.
  */
-export function runForensics(text: string): ForensicsResult {
+export function runForensics(text: string, precomputed?: { sentences: string[]; words: string[] }): ForensicsResult {
   const config = knowledge.forensics();
-  const sentences = splitSentences(text);
-  const words = text.toLowerCase().match(/\b[\wàâäéèêëîïôöùûüçÀÂÄÉÈÊËÎÏÔÖÙÛÜÇ]+\b/gi) || [];
+  const sentences = precomputed?.sentences ?? splitSentences(text);
+  const words = precomputed?.words ?? (text.toLowerCase().match(/\b[\wàâäéèêëîïôöùûüçÀÂÄÉÈÊËÎÏÔÖÙÛÜÇ]+\b/gi) || []);
 
   const indicators: ForensicIndicator[] = [
     computePunctuationUniformity(text, sentences),

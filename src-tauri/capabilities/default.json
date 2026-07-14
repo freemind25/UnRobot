@@ -11,7 +11,6 @@
     "fs:allow-stat",
     "dialog:default",
     "dialog:allow-open",
-    "dialog:allow-open-multiple",
     "dialog:allow-save",
     "shell:allow-open",
     "shell:allow-execute"

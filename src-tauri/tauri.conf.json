@@ -40,24 +40,11 @@
     "shortDescription": "AI Detection & Plagiarism Checker — 100% Offline",
     "longDescription": "UnRobot is a powerful, fully offline AI text detection and plagiarism analysis tool. It uses ONNX machine learning models running directly in your browser to detect AI-generated content across 28 analysis modules.",
     "publisher": "freemind25",
-    "categories": ["Utility", "Productivity", "Education"],
     "windows": {
-      "certificateThumbprint": null,
-      "digestAlgorithm": "sha256",
-      "timestampUrl": "",
       "webviewInstallMode": {
         "type": "downloadBootstrapper",
         "silent": true
       }
-    },
-    "nsis": {
-      "displayLanguageSelector": true,
-      "languages": ["French", "English"],
-      "installMode": "both",
-      "startMenuShortcut": true,
-      "desktopShortcut": true,
-      "perMachine": false,
-      "allowDowngrades": true
     }
   },
   "plugins": {

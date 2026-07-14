@@ -1,6 +1,5 @@
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
-use tauri::command;
 use zip::read::ZipArchive;
 use std::fs::File;
 use std::io::{BufReader, Read};
@@ -128,9 +127,10 @@ fn extract_odt_text(path: &std::path::Path) -> Result<String, String> {
     loop {
         match reader.read_event_into(&mut buf) {
             Ok(quick_xml::events::Event::Start(ref e)) | Ok(quick_xml::events::Event::Empty(ref e)) => {
-                let name = e.local_name().as_ref();
-                if name == b"p" || name == b"h" || name == b"span" || name == b"line-break" {
-                    if name == b"line-break" || name == b"p" || name == b"h" {
+                let name = e.local_name();
+                let name_ref = name.as_ref();
+                if name_ref == b"p" || name_ref == b"h" || name_ref == b"span" || name_ref == b"line-break" {
+                    if name_ref == b"line-break" || name_ref == b"p" || name_ref == b"h" {
                         text.push('\n');
                     }
                 }
@@ -140,8 +140,9 @@ fn extract_odt_text(path: &std::path::Path) -> Result<String, String> {
                 text.push_str(&s);
             }
             Ok(quick_xml::events::Event::End(ref e)) => {
-                let name = e.local_name().as_ref();
-                if name == b"p" || name == b"h" {
+                let name = e.local_name();
+                let name_ref = name.as_ref();
+                if name_ref == b"p" || name_ref == b"h" {
                     text.push('\n');
                 }
             }

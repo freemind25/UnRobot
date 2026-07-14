@@ -184,7 +184,7 @@ fn extract_text_from_file(path: &std::path::Path) -> Result<String, String> {
 }
 
 /// Read a single document and extract its text content
-#[command]
+#[tauri::command]
 pub async fn read_document(path: String) -> Result<DocumentText, String> {
     let path_buf = PathBuf::from(&path);
     if !path_buf.exists() {
@@ -210,7 +210,7 @@ pub async fn read_document(path: String) -> Result<DocumentText, String> {
 }
 
 /// Batch read multiple documents from a list of file paths
-#[command]
+#[tauri::command]
 pub async fn batch_read_documents(paths: Vec<String>) -> Result<BatchResult, String> {
     let mut documents = Vec::new();
     let mut errors = Vec::new();
@@ -253,7 +253,7 @@ pub async fn batch_read_documents(paths: Vec<String>) -> Result<BatchResult, Str
 }
 
 /// List all supported files in a directory (recursive)
-#[command]
+#[tauri::command]
 pub async fn scan_directory(path: String) -> Result<Vec<String>, String> {
     let dir = PathBuf::from(&path);
     if !dir.is_dir() {
@@ -295,7 +295,7 @@ fn walk_dir(
 }
 
 /// Save text to a file
-#[command]
+#[tauri::command]
 pub async fn save_document(path: String, content: String) -> Result<(), String> {
     std::fs::write(&path, &content).map_err(|e| e.to_string())
 }

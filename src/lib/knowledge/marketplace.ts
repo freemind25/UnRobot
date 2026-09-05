@@ -360,13 +360,6 @@ export function getAllPacks(): MarketplacePack[] {
 }
 
 /**
- * Get a single pack by ID.
- */
-export function getPackById(id: string): MarketplacePack | undefined {
-  return getAllPacks().find(p => p.id === id);
-}
-
-/**
  * Get only builtin packs.
  */
 export function getBuiltinPacks(): MarketplacePack[] {

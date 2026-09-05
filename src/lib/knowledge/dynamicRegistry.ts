@@ -96,7 +96,7 @@ export function getOverriddenMetrics(): Record<string, unknown> {
  * Apply rule overlays to static DETAIL_RULES.
  * Returns filtered/amended list.
  */
-export function getOverriddenDetailRules(): unknown[] {
+function getOverriddenDetailRules(): unknown[] {
   const overlay = loadOverlay();
   let rules: unknown[] = [...DETAIL_RULES];
 
@@ -125,7 +125,7 @@ export function getOverriddenDetailRules(): unknown[] {
 /**
  * Apply rule overlays to static CHECKLIST_RULES.
  */
-export function getOverriddenChecklistRules(): unknown[] {
+function getOverriddenChecklistRules(): unknown[] {
   const overlay = loadOverlay();
   let rules: unknown[] = [...CHECKLIST_RULES];
 

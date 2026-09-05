@@ -1,5 +1,4 @@
 use tauri::{command, Manager};
-use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use crate::document::{extract_text_from_file, DocumentText, BatchResult, FileError, walk_dir};
 

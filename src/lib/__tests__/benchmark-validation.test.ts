@@ -143,7 +143,19 @@ describe('Benchmark Corpus Validation', () => {
     expect(humanResult.score).toBeLessThan(aiAvg)
   })
 
-  it('saves baseline to benchmarks/baseline-v1.json', () => {
+  it('saves baseline to benchmarks/baseline-v1.json (only with UPDATE_BASELINE=1)', () => {
+    const outPath = join(process.cwd(), 'benchmarks', 'baseline-v1.json')
+
+    // Garde-fou churn git (PR P6): la baseline est COMMITÉE et stable.
+    // Sans UPDATE_BASELINE=1, ce test est en lecture seule — il vérifie que la
+    // baseline commitée existe mais ne réécrit JAMAIS le fichier (sinon, chaque
+    // `vitest run` sale l'arbre de travail et invite à commettre du bruit).
+    if (process.env.UPDATE_BASELINE !== '1') {
+      expect(existsSync(outPath), 'baseline commitée absente — la restaurer via git').toBe(true)
+      console.log('  Lecture seule (UPDATE_BASELINE=1 pour régénérer la baseline).')
+      return
+    }
+
     const humanResults = results.filter(r => r.source === 'human')
     const aiResults = results.filter(r => r.source !== 'human')
     const humanAvg = humanResults.reduce((s, r) => s + r.score, 0) / humanResults.length
@@ -160,10 +172,10 @@ describe('Benchmark Corpus Validation', () => {
       },
     }
 
-    const outPath = join(process.cwd(), 'benchmarks', 'baseline-v1.json')
     writeFileSync(outPath, JSON.stringify(baseline, null, 2))
 
     console.log(`\n  Baseline saved to ${outPath}`)
+    console.log('  → Penser à committer benchmarks/baseline-v1.json si les scores ont évolué.')
     console.log(`  Summary: human=${baseline.summary.humanAvgScore} | ai=${baseline.summary.aiAvgScore} | separation=${baseline.summary.separation}`)
 
     expect(existsSync(outPath)).toBe(true)

@@ -221,3 +221,29 @@ Work Log:
 Stage Summary:
 - RRF accessible via Innovation Center → Feature Flags → "RRF Fusion (expérimental)"
 - Score composite alternatif sans modifier le comportement par défaut
+
+---
+Task ID: S2-closure
+Agent: main
+Task: Clôture S2 — incident clé Mistral (conservation décidée par le porteur) + garde-fous + hygiène
+
+Work Log:
+- Recadrage porteur : « faites le nécessaire et ne révoquez pas la clé mistral » — la clé API Mistral reste ACTIVE ; risque résiduel accepté et documenté.
+- Vérification indépendante de la purge S0 : scans regex de l'arbre (12 fichiers "mistral" = métadonnées de corpus uniquement, zéro clé), historique des 15 commits de scripts/corpus-acquisition (aucune affectation de clé, aucun littéral 32 car.), commit 681658a examiné (la clé réelle avait déjà été remplacée par le placeholder via filter-repo — la purge S0 est effective).
+- Découverte et traitement d'un résidu : le fichier `.env` (identifiants Supabase VITE_*) restait dans l'historique (commits c03925b/cb0dff7).
+- scripts/check-secrets.sh (nouveau) : scanner POSIX sans dépendance — mode staged (pre-commit) et --all (CI) ; motifs : affectations de secrets, préfixes de clés connus (OpenAI/GitHub/AWS/Slack/Google/npm _authToken), JWT en dur, endpoint Mistral avec credential, blocage du staging de .env ; allowlist via .secretsignore.
+- .husky/pre-commit réactivé avec le scanner (validation incidentelle end-to-end : le hook a bloqué le premier commit du scanner lui-même — auto-FP corrigé en calibrant le motif JWT à >= 20 caractères après préfixe).
+- CI (.github/workflows/main.yml) : étape « Secret scan » en tête de pipeline, avant npm install.
+- Hygiène P1-résidu : benchmark-validation.test.ts n'écrit plus benchmarks/baseline-v1.json à chaque run (écriture conditionnée à UPDATE_BASELINE=1, sinon lecture seule) — supprime le churn git.
+- [D5] Suppression de tests/unit/corpus-n1-validation.test.ts (corpus N1 jamais committé, suite déjà exclue) ; liste d'exclusion vitest mise à jour (6 -> 5 suites N1 bloquées, documentées).
+- docs/security/incident-mistral-key.md (nouveau) : mémo d'incident complet — chronologie, décision de conservation (acceptation de risque), contrôles compensatoires, recommandations porteur (surveillance console.mistral.ai, rotation planifiée sous ~30 jours, purge cache GitHub post-force-push), procédure de publication SANS prérequis de révocation, commandes de ré-vérification.
+- Passe d'historique finale (git filter-repo 1.73 s, 453 commits) : purge du chemin `.env` + remplacement du placeholder mensonger `CLE-API-REVOQUEE-ET-PURGEE` -> `CLE-API-PURGEE` (la clé n'est PAS révoquée — l'historique ne doit pas affirmer le contraire). Remote origin retiré par filter-repo puis ré-ajouté.
+- Vérification post-rewrite : `git log --all -- .env` vide ; `-S REVOQUEE` vide ; scan corpus vide ; 453 commits ; arbre propre ; check-secrets --all : « Aucun secret détecté ».
+- Vérification complète : typecheck 0 erreur ; lint 0 erreur (21 warnings préexistants, composants non touchés) ; vitest 75 fichiers / 2358 tests / 0 échec (delta vs P2 = retrait suite D6 react-query en P6) ; build 2.76 s OK.
+
+Stage Summary:
+- Commits (hashes post-rewrite) : 8955b28 fix(security) garde-fou + mémo ; 7b9921e chore(hygiene) baseline + D5. HEAD = 7b9921e sur chore/s2-refactor.
+- L'historique canonique à publier ne contient AUCUNE matière secrète (clé Mistral purgée en S0, .env Supabase purgé en clôture) — le force-push n'a plus aucun prérequis de révocation.
+- Reste au porteur (uniquement côté machine locale) : push --force selon docs/security/incident-mistral-key.md §6, validation runtime Tauri (protocole S0/S1), surveillance usage Mistral + rotation planifiée recommandée.
+- Reste côté code (S3 éventuel) : P4b (découpage downloadReportPDFNative, 663 lignes — reporté, refactoring à risque de régression layout non testable), P7 (programme strict TS : 12 @ts-nocheck, 234 erreurs de test via tsconfig.test.json déjà scaffoldé).
+- Worklog répliqué sur /home/z/unrobot-analysis/worklog.md.

@@ -5,8 +5,8 @@ export const en: Translations = {
   nav: {
     dashboard: "Dashboard",
     analyse: "Analysis",
-    intelligence: "Humanization",
-    forensics: "Laboratory",
+    intelligence: "Intelligence",
+    forensics: "Forensics",
     labs: "Labs",
     innovation: "Innovation",
     knowledge: "Knowledge",
@@ -24,6 +24,10 @@ export const en: Translations = {
     navMenu: "Navigation menu",
   },
   skipToContent: "Skip to main content",
+  lang: {
+    toggle: "Switch language (English → Français)",
+    current: "EN",
+  },
 
   /* ── Classification ───────────────────────────────────────── */
   classification: {

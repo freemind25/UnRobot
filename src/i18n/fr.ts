@@ -22,6 +22,10 @@ export const fr = {
     navMenu: "Menu de navigation",
   },
   skipToContent: "Aller au contenu principal",
+  lang: {
+    toggle: "Changer de langue (Français → English)",
+    current: "FR",
+  },
 
   /* ── Classification ───────────────────────────────────────── */
   classification: {

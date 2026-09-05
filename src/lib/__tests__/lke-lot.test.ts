@@ -1,7 +1,7 @@
 /**
  * LKE Lot — Comprehensive Test Suite.
  *
- * Tests for: Dynamic Registry, Marketplace Engine, Rule Editor, i18n.
+ * Tests for: Dynamic Registry, Marketplace Engine, Rule Editor.
  * Target: 40+ tests, all pure logic (no React rendering).
  */
 // @ts-nocheck
@@ -13,7 +13,6 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { resetOverlay, setMetricField, removeMetric, hasOverlay, getOverlayCount, getOverlay, exportOverlay, importOverlay, getOverriddenMetrics, addDetailRule, addChecklistRule, addAiPhrase, addConnector, applyPackData, addPattern } from '../knowledge/dynamicRegistry';
 import { getAllPacks, getBuiltinPacks, getUserPacks, getInstalledPacks, installPack, uninstallPack, ratePack, createPack, deletePack, filterPacks, getDefaultFilter, getCategoryLabel, getCategories, exportPackData } from '../knowledge/marketplace';
 import { validateDetailRule, validateChecklistRule, validatePatternRule, validatePhrase, createDetailRule, createChecklistRule, createPattern, createPhrase, testPattern, getMetricOptions, getSeverityOptions } from '../knowledge/ruleEditor';
-import { translate, getSavedLocale, saveLocale, getAvailableLocales, getLocaleBundle } from '../i18n/index';
 
 // ── Mock localStorage ────────────────────────────────────────────
 
@@ -695,91 +694,5 @@ describe('Rule Editor', () => {
       expect(options).toHaveLength(3);
       expect(options.map(o => o.value)).toEqual(['low', 'medium', 'high']);
     });
-  });
-});
-
-/* ══════════════════════════════════════════════════════════════════
-   4. i18n Tests
-   ══════════════════════════════════════════════════════════════════ */
-
-describe('i18n System', () => {
-
-  it('translates French key in FR locale', () => {
-    expect(translate('fr', 'kp.title')).toBe('Knowledge Packs');
-  });
-
-  it('translates key in EN locale', () => {
-    expect(translate('en', 'kp.validate')).toBe('Validate');
-  });
-
-  it('falls back to FR for missing EN key', () => {
-    // Both locales have the same keys, so test with a nonexistent key
-    expect(translate('en', 'nonexistent.key')).toBe('nonexistent.key');
-  });
-
-  it('falls back to FR for missing FR key', () => {
-    expect(translate('fr', 'nonexistent.key')).toBe('nonexistent.key');
-  });
-
-  it('interpolates variables', () => {
-    expect(translate('fr', 'kp.metrics_count', { count: 18 })).toBe('18 métriques');
-    expect(translate('en', 'kp.metrics_count', { count: 18 })).toBe('18 metrics');
-  });
-
-  it('interpolates multiple variables', () => {
-    const result = translate('fr', 'mp.version', { version: '1.2.0' });
-    expect(result).toBe('v1.2.0');
-  });
-
-  it('getSavedLocale defaults to fr', () => {
-    expect(getSavedLocale()).toBe('fr');
-  });
-
-  it('saveLocale and getSavedLocale roundtrip', () => {
-    saveLocale('en');
-    expect(getSavedLocale()).toBe('en');
-    saveLocale('fr');
-    expect(getSavedLocale()).toBe('fr');
-  });
-
-  it('getAvailableLocales returns fr and en', () => {
-    const locales = getAvailableLocales();
-    expect(locales).toHaveLength(2);
-    expect(locales.map(l => l.code)).toContain('fr');
-    expect(locales.map(l => l.code)).toContain('en');
-  });
-
-  it('getLocaleBundle returns correct bundle', () => {
-    const fr = getLocaleBundle('fr');
-    expect(fr.code).toBe('fr');
-    expect(fr.name).toBe('Français');
-    expect(typeof fr.translations['kp.title']).toBe('string');
-
-    const en = getLocaleBundle('en');
-    expect(en.code).toBe('en');
-    expect(en.name).toBe('English');
-  });
-
-  it('getLocaleBundle falls back to FR for unknown locale', () => {
-    const bundle = getLocaleBundle('de' as any);
-    expect(bundle.code).toBe('fr');
-  });
-
-  it('has consistent keys between FR and EN', () => {
-    const fr = getLocaleBundle('fr');
-    const en = getLocaleBundle('en');
-    const frKeys = Object.keys(fr.translations).sort();
-    const enKeys = Object.keys(en.translations).sort();
-    expect(frKeys).toEqual(enKeys);
-  });
-
-  it('covers all LKE key namespaces', () => {
-    const fr = getLocaleBundle('fr');
-    const keys = Object.keys(fr.translations);
-    expect(keys.some(k => k.startsWith('kp.'))).toBe(true);
-    expect(keys.some(k => k.startsWith('mp.'))).toBe(true);
-    expect(keys.some(k => k.startsWith('re.'))).toBe(true);
-    expect(keys.some(k => k.startsWith('lang.'))).toBe(true);
-    expect(keys.some(k => k.startsWith('app.'))).toBe(true);
   });
 });

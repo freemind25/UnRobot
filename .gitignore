@@ -37,3 +37,22 @@ datasets/_cache/
 
 # Temporary download artifacts
 download/
+
+# ── Hygiène repo (PR S1) ──────────────────────────────
+# Virtualenv Python
+.venv*/
+venv/
+# Cache Python
+__pycache__/
+*.pyc
+# Documents internes / dumps (ne jamais commiter)
+upload/
+download/
+# Rapports de test générés
+playwright-report/
+reports/
+coverage/
+test-results/
+# Artefacts Stryker
+stryker-setup-*.js
+.stryker-tmp/

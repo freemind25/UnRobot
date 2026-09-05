@@ -2,9 +2,16 @@
 /**
  * UnRobot API Server — Serveur REST léger pour l'analyse et l'humanisation de texte.
  *
+ * Sécurité (durcissement PR S1) :
+ *   - écoute UNIQUEMENT sur 127.0.0.1 (jamais 0.0.0.0)
+ *   - taille de body limitée (1 Mo par défaut, UNROBOT_MAX_BODY_BYTES)
+ *   - authentification optionnelle par token : si UNROBOT_API_TOKEN est défini,
+ *     tous les endpoints exigent "Authorization: Bearer <token>"
+ *
  * Utilisation :
  *   npx tsx src/api/server.ts
  *   PORT=4000 npx tsx src/api/server.ts
+ *   UNROBOT_API_TOKEN=mon-secret npx tsx src/api/server.ts
  *
  * Endpoints :
  *   POST /api/analyze                — Analyse complète d'un texte
@@ -21,6 +28,9 @@ import * as http from "node:http";
 const VERSION = "0.1.0";
 const DEFAULT_PORT = 3456;
 const port = parseInt(process.env.PORT ?? String(DEFAULT_PORT), 10);
+const HOST = "127.0.0.1"; // durci : écoute locale uniquement
+const API_TOKEN = process.env.UNROBOT_API_TOKEN ?? "";
+const MAX_BODY_BYTES = parseInt(process.env.UNROBOT_MAX_BODY_BYTES ?? String(1024 * 1024), 10);
 
 // ── Types ──────────────────────────────────────────────────────────
 
@@ -57,10 +67,30 @@ function jsonResponse(res: http.ServerResponse, status: number, data: unknown): 
 function readBody(req: http.ServerRequest): Promise<string> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
-    req.on("data", (chunk: Buffer) => chunks.push(chunk));
+    let total = 0;
+    req.on("data", (chunk: Buffer) => {
+      total += chunk.length;
+      if (total > MAX_BODY_BYTES) {
+        reject(Object.assign(new Error(`Corps de requête trop volumineux (limite : ${MAX_BODY_BYTES} octets).`), { statusCode: 413 }));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
     req.on("end", () => resolve(Buffer.concat(chunks).toString("utf-8")));
     req.on("error", reject);
   });
+}
+
+/**
+ * Authentification minimale : si UNROBOT_API_TOKEN est défini, exige un Bearer
+ * token valide sur toute route (sauf /api/health). Sinon, accès local libre —
+ * le serveur n'écoute de toute façon que sur 127.0.0.1.
+ */
+function isAuthorized(req: http.IncomingMessage, pathname: string): boolean {
+  if (!API_TOKEN || pathname === "/api/health") return true;
+  const header = req.headers.authorization ?? "";
+  return header === `Bearer ${API_TOKEN}`;
 }
 
 // ── Cache des modules dynamiques ───────────────────────────────────
@@ -290,6 +320,17 @@ const server = http.createServer(async (req, res) => {
   const pathname = url.pathname;
   const method = req.method ?? "GET";
 
+  // Authentification (si UNROBOT_API_TOKEN est défini)
+  if (!isAuthorized(req, pathname)) {
+    res.writeHead(401, {
+      "Content-Type": "application/json; charset=utf-8",
+      "WWW-Authenticate": "Bearer",
+      ...CORS_HEADERS,
+    });
+    res.end(JSON.stringify({ error: "Non autorisé : token manquant ou invalide." }));
+    return;
+  }
+
   // Recherche de la route correspondante
   const route = routes.find(
     (r) => r.method === method && r.pattern.test(pathname),
@@ -313,6 +354,14 @@ const server = http.createServer(async (req, res) => {
   try {
     let body: unknown = {};
     if (method === "POST") {
+      // Rejet rapide si Content-Length dépasse la limite (réponse 413 propre)
+      const contentLength = parseInt(req.headers["content-length"] ?? "0", 10);
+      if (contentLength > MAX_BODY_BYTES) {
+        jsonResponse(res, 413, {
+          error: `Corps de requête trop volumineux (limite : ${MAX_BODY_BYTES} octets).`,
+        });
+        return;
+      }
       const raw = await readBody(req);
       if (raw.trim()) {
         body = JSON.parse(raw);
@@ -322,19 +371,25 @@ const server = http.createServer(async (req, res) => {
     const response = await route.handler(body, {});
     jsonResponse(res, response.status, response.body);
   } catch (err) {
+    const statusCode = (err as { statusCode?: number }).statusCode;
+    const status = statusCode ?? (err instanceof SyntaxError ? 400 : 500);
     const message = err instanceof Error ? err.message : "Erreur interne du serveur.";
-    const status = err instanceof SyntaxError ? 400 : 500;
+    if (status === 500) {
+      console.error("[server] Erreur interne:", err);
+    }
     jsonResponse(res, status, { error: message });
   }
 });
 
-server.listen(port, () => {
+server.listen(port, HOST, () => {
   console.log(`
 ╔══════════════════════════════════════════════════════════════╗
 ║               UnRobot API Server v${VERSION.padEnd(5)}                  ║
 ╚══════════════════════════════════════════════════════════════╝
 
-  Serveur démarré sur http://localhost:${port}
+  Serveur démarré sur http://${HOST}:${port} (écoute locale uniquement)
+  Authentification : ${API_TOKEN ? "token requis (UNROBOT_API_TOKEN)" : "désactivée (définir UNROBOT_API_TOKEN pour activer)"}
+  Limite body      : ${MAX_BODY_BYTES} octets
 
   Endpoints disponibles :
     POST /api/analyze                — Analyse complète
@@ -345,7 +400,7 @@ server.listen(port, () => {
     GET  /api/health                 — État du serveur
 
   Exemple :
-    curl -X POST http://localhost:${port}/api/analyze \\
+    curl -X POST http://${HOST}:${port}/api/analyze \\
       -H "Content-Type: application/json" \\
       -d '{"text":"Votre texte ici"}'
 `);

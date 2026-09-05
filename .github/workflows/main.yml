@@ -22,14 +22,27 @@ jobs:
     - name: Install dependencies
       run: npm install --legacy-peer-deps
 
+    - name: Typecheck (tsc --noEmit)
+      run: npx tsc --noEmit
+
     - name: Lint
       run: npm run lint
 
     - name: Build
       run: npm run build
 
-    - name: Run Tests
-      run: npm test || echo "No tests defined yet"
+    # Tests unitaires + intégration (src/** et tests/**) avec couverture.
+    # NB: pas de `|| echo` — un test en échec DOIT faire échouer la CI (PR S1).
+    - name: Run Tests (with coverage)
+      run: npx vitest run --coverage --reporter=dot
+
+    - name: Upload coverage report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: coverage-report
+        path: coverage/
+        retention-days: 14
 
     # Optionnel: Déploiement (ex: Vercel ou Netlify)
     # - name: Deploy

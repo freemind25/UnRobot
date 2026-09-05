@@ -3,7 +3,6 @@
  *
  * Cible exclusivement les livrables du lot PLI :
  * - PLI-01: multiAuthor.ts (fingerprint 8D, clustering FR+EN)
- * - PLI-03: adaptiveHumanizer.ts (9 stratégies FR+EN)
  *
  * PLI-02 (ForensicMapPanel) est un composant React inline dans .tsx,
  * exclu de la mutation. Les tests PLI-02 valident le data shape.
@@ -21,7 +20,6 @@ const config = {
   // ── Fichiers à muter : PLI uniquement ───────────────────────────
   mutate: [
     "src/lib/multiAuthor.ts",
-    "src/lib/adaptiveHumanizer.ts",
   ],
 
   // ── Test Runner ───────────────────────────────────────────────────

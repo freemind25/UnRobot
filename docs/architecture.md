@@ -22,7 +22,7 @@ basculement via `ThemeToggle`. Mode sombre par défaut.
 
 La logique métier est désormais 100% locale et découplée de React/UI, dans `src/lib/` :
 
-- `textAnalysis.ts` — moteur d'analyse IA multi-signaux (10 modules AWPA) :
+- `textAnalysis.ts` — moteur d'analyse IA multi-signaux 29 modules LIC — 22 pondérés + 7 observation :
   - **Module 1** : Analyse de prévisibilité linguistique (Perplexity Score)
   - **Module 2** : Analyse Burstiness (variation de longueur des phrases)
   - **Module 3** : Détection de structure IA (STRUCTURE_AI_SCORE)

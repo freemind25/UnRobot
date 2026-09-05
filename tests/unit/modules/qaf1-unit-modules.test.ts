@@ -59,7 +59,8 @@ describe("QAF-1-A : tous les 20 modules LIC — validation de base", () => {
 
   it("les modules enregistrés dans le registre correspondent à analysisModules.length", () => {
     expect(analysisModules.length).toBeGreaterThanOrEqual(20);
-    expect(analysisModules.length).toBe(23);
+    // 29 modules enregistrés (22 pondérés + 7 observation) — harmonisé avec analysisRegistry.ts (PR S1)
+    expect(analysisModules.length).toBe(29);
   });
 
   it("chaque module a un id, label et weight valides", () => {
@@ -74,8 +75,8 @@ describe("QAF-1-A : tous les 20 modules LIC — validation de base", () => {
   it("nombre de modules pondérés documenté", () => {
     const weighted = analysisModules.filter(m => m.weight > 0);
     const obs = analysisModules.filter(m => m.weight === 0);
-    // Documente la réalité : combien de modules total (pondérés + observation-only)
-    expect(weighted.length + obs.length).toBe(23);
+    // Documente la réalité : 29 modules (22 pondérés + 7 observation-only) — PR S1
+    expect(weighted.length + obs.length).toBe(29);
     // Au minimum les modules à haute pondération (SSRS) doivent être pondérés
     const highWeightIds = ["burstiness", "vocabulary", "transition", "voice", "perplexity"];
     for (const id of highWeightIds) {
@@ -121,6 +122,9 @@ describe("QAF-1-A : tous les 20 modules LIC — validation de base", () => {
           expect(result!.score).toBe(-1);
         } else if (mod.id === 'styleStability') {
           expect(result!.score).toBe(100);
+        } else if (mod.id === 'retrievalComposition') {
+          // 50 = score neutre (module observationnel) sur texte vide
+          expect(result!.score).toBe(50);
         } else {
           expect(result!.score).toBe(0);
         }

@@ -1,6 +1,6 @@
 # UnRobot — Moteur d'Intelligence Linguistique Personnelle
 
-**UnRobot** est une plateforme d'intelligence linguistique personnelle (PLI) qui découvre, mesure, explique et protège votre identité d'écriture. Tout le traitement s'effectue **100% localement** dans votre navigateur — aucune donnée ne quitte jamais votre machine.
+**UnRobot** est une plateforme d'intelligence linguistique personnelle (PLI) qui découvre, mesure, explique et protège votre identité d'écriture. Le traitement s'effectue **localement dans votre navigateur** — vos textes ne sont envoyés à aucun serveur (voir [Confidentialité](#confidentialite) pour la nuance sur les polices Google Fonts et le gateway LLM optionnel).
 
 > *Chaque utilisateur possède une identité linguistique. UnRobot la découvre, la mesure, l'explique, la protège, l'améliore.*
 
@@ -8,9 +8,9 @@
 
 ## Fonctionnalités
 
-### Analyse IA — 20 modules LIC
+### Analyse IA — 29 modules LIC
 
-Le LIC (Linguistic Intelligence Core) analyse votre texte à travers 20 modules indépendants, chacun mesurant une dimension distincte du style d'écriture.
+Le LIC (Linguistic Intelligence Core) analyse votre texte à travers 29 modules indépendants — 22 pondérés dans le score composite et 7 modules d'observation — chacun mesurant une dimension distincte du style d'écriture (registre complet : `src/lib/analysisRegistry.ts`).
 
 **Modules principaux (pondérés dans le score composite) :**
 
@@ -158,18 +158,18 @@ UnRobot/
 | Catégorie | Technologie |
 | :--- | :--- |
 | **Framework** | React 19 |
-| **Langage** | TypeScript (strict) |
-| **Build** | Vite |
-| **Styling** | Tailwind CSS 4 |
+| **Langage** | TypeScript 5.8 (mode strict : migration progressive en cours) |
+| **Build** | Vite 8 |
+| **Styling** | Tailwind CSS 3.4 |
 | **Composants UI** | shadcn/ui (Radix UI) |
 | **Icônes** | Lucide React |
 | **Routing** | React Router v6 |
-| **État** | React Context + useState |
-| **Stockage** | IndexedDB (empreintes) + localStorage (historique) |
+| **État** | React Context + useState, zustand (stores observatoire/knowledge), TanStack Query (provider) |
+| **Stockage** | IndexedDB (empreintes, corpus plagiat) + localStorage (historique, brouillon) |
 | **ML** | ONNX Runtime Web (optionnel) |
 | **Notifications** | Sonner |
 | **Requêtes** | TanStack Query |
-| **Tests** | Vitest |
+| **Tests** | Vitest (+ Playwright pour l'e2e, Stryker pour la mutation) |
 
 ---
 
@@ -189,7 +189,7 @@ npm install --legacy-peer-deps
 npm run dev
 ```
 
-L'application est accessible sur `http://localhost:5173`.
+L'application est accessible sur `http://localhost:8080` (port configuré dans `vite.config.ts`).
 
 ### Build de production
 
@@ -263,7 +263,23 @@ Typographies : `font-human italic` (serif, côté humain), `font-machine` (monos
 
 ## Confidentialite
 
-**UnRobot ne collecte aucune donnee.** Tout le traitement s'effectue dans votre navigateur. Aucun texte n'est envoye a un serveur externe. Les empreintes linguistiques sont stockees exclusivement en IndexedDB sur votre appareil.
+**UnRobot ne collecte aucune donnee.** L'analyse, l'humanisation, la détection et les empreintes linguistiques s'effectuent exclusivement dans votre navigateur (IndexedDB/localStorage sur votre appareil). Deux exceptions, toutes deux explicites :
+
+1. **Polices Google Fonts** : les feuilles de style de police sont chargées depuis `fonts.googleapis.com` (requête réseau sortante vers Google au premier chargement).
+2. **Gateway LLM optionnel (off par défaut)** : la fonctionnalité « humanisation LLM » peut envoyer des phrases de votre texte vers un serveur de LLM **que vous configurez vous-même** (par défaut `http://localhost:20128`, jamais activé sans action explicite dans l'interface). Cette option est désactivée par défaut et ne part jamais vers un serveur UnRobot.
+
+## Composants du depot
+
+| Composant | Emplacement | Description |
+| :--- | :--- | :--- |
+| **Application web (SPA)** | `src/` | Application principale React/Vite, 100% cote client |
+| **API REST locale (optionnelle)** | `src/api/server.ts` | Serveur Node standalone (port 3456, ecoute 127.0.0.1) exposant `/api/analyze`, `/api/humanize`, etc. Lancer : `npx tsx src/api/server.ts` |
+| **CLI (optionnel)** | `src/cli/index.ts` | Outil en ligne de commande d'analyse. Lancer : `npx tsx src/cli/index.ts` |
+| **Desktop Tauri** | `src-tauri/` | Application Windows/macOS/Linux (Rust) encapsulant la SPA |
+| **Extension VS Code** | `vscode-extension/` | Analyse de commentaires IA directement dans l'editeur |
+| **Worker** | `src/workers/` | Web Worker (nettoyage + humanisation hors thread principal) |
+| **Scripts d'ingenierie** | `scripts/`, `datasets/`, `corpora/` | Ingestion de corpus, calibration ML, benchmarks (Python + TS) |
+| **Observatoire scientifique** | `src/lib/observatory/` | Assertion scientifique interne : benchmarks S-001→S-010, regression, calibration |
 
 ---
 

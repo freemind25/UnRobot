@@ -10,7 +10,7 @@
     "frontendDist": "../dist"
   },
   "app": {
-    "withGlobalTauri": true,
+    "withGlobalTauri": false,
     "windows": [
       {
         "title": "UnRobot — AI Detection & Plagiarism Checker",
@@ -23,12 +23,15 @@
       }
     ],
     "security": {
-      "csp": null
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' ipc: http://ipc.localhost blob: data: https: http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
     }
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis", "msi"],
+    "targets": [
+      "nsis",
+      "msi"
+    ],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -48,33 +51,10 @@
     }
   },
   "plugins": {
-    "fs": {
-      "scope": {
-        "allow": ["$HOME/**", "$DOCUMENT/**", "$DESKTOP/**", "$DOWNLOAD/**"],
-        "deny": []
-      }
-    },
     "dialog": {
       "all": true,
       "open": true,
       "save": true
-    },
-    "shell": {
-      "open": true,
-      "scope": [
-        {
-          "name": "run-libreoffice",
-          "cmd": "libreoffice",
-          "args": true,
-          "sidecar": false
-        },
-        {
-          "name": "run-soffice",
-          "cmd": "soffice",
-          "args": true,
-          "sidecar": false
-        }
-      ]
     }
   }
 }

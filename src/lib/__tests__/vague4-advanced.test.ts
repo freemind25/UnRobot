@@ -1,7 +1,7 @@
 /**
- * Vague 4 Advanced Tests — V4 AdvancedFingerprint + Domain Templates + Style Transfer Engine
+ * Vague 4 Advanced Tests — V4 AdvancedFingerprint + Domain Templates
  *
- * 40+ tests covering the three new V4 modules.
+ * Tests covering the two retained V4 modules (styleTransferEngine retiré en S1).
  * Does NOT modify any existing test files.
  */
 import { describe, it, expect } from "vitest";
@@ -18,13 +18,6 @@ import {
   detectDomain,
   type DomainType,
 } from "../knowledge/domainTemplates";
-import {
-  analyzeStyleProfile,
-  createTransferPlan,
-  estimateTransferFeasibility,
-  type StyleProfile,
-  type TransferPlan,
-} from "../styleTransferEngine";
 import type { AIAnalysisResult } from "../textAnalysis";
 
 // ── Sample texts ───────────────────────────────────────────────────────────
@@ -427,80 +420,5 @@ describe("V4 Domain Templates", () => {
   it("detectDomain identifies legal text", () => {
     const domain = detectDomain(LEGAL_TEXT);
     expect(domain).toBe("legal");
-  });
-});
-
-// ── Tests: Style Transfer Engine (7 tests) ──────────────────────────────────
-
-describe("V4 Style Transfer Engine", () => {
-  it("analyzeStyleProfile returns valid profile", () => {
-    const profile = analyzeStyleProfile(FRENCH_TEXT, "Test Profile");
-    expect(profile).toBeDefined();
-    expect(profile.name).toBe("Test Profile");
-    expect(profile.sampleText).toBe(FRENCH_TEXT);
-    expect(profile.wordCount).toBeGreaterThan(0);
-    expect(profile.language).toMatch(/^(fr|en)$/);
-    expect(profile.fingerprint).toBeDefined();
-    expect(profile.fingerprint).toHaveProperty("basic");
-    expect(profile.fingerprint).toHaveProperty("syntax");
-    expect(profile.fingerprint).toHaveProperty("rhythm");
-    expect(profile.fingerprint).toHaveProperty("lexical");
-    expect(profile.fingerprint).toHaveProperty("stylistic");
-  });
-
-  it("analyzeStyleProfile generates unique IDs", () => {
-    const p1 = analyzeStyleProfile(FRENCH_TEXT);
-    const p2 = analyzeStyleProfile(ENGLISH_TEXT);
-    // IDs should differ (extremely unlikely collision with timestamp + random)
-    expect(p1.id).not.toBe(p2.id);
-  });
-
-  it("createTransferPlan identifies differences", () => {
-    const source = analyzeStyleProfile(AI_LIKE_TEXT, "Source AI");
-    const target = analyzeStyleProfile(FRENCH_TEXT, "Target Human");
-    const plan = createTransferPlan(source, target);
-
-    expect(plan).toBeDefined();
-    expect(plan.differences.length).toBeGreaterThan(0);
-    expect(plan.transformations.length).toBeGreaterThan(0);
-  });
-
-  it("createTransferPlan produces valid transformations", () => {
-    const source = analyzeStyleProfile(AI_LIKE_TEXT, "Source AI");
-    const target = analyzeStyleProfile(FRENCH_TEXT, "Target Human");
-    const plan = createTransferPlan(source, target);
-
-    for (const t of plan.transformations) {
-      expect(["syntax", "rhythm", "lexical", "stylistic"]).toContain(t.category);
-      expect(t.feature).toBeTruthy();
-      expect(typeof t.currentValue).toBe("number");
-      expect(typeof t.targetValue).toBe("number");
-      expect(["easy", "medium", "hard"]).toContain(t.difficulty);
-      expect(Array.isArray(t.techniques)).toBe(true);
-      expect(t.techniques.length).toBeGreaterThan(0);
-    }
-  });
-
-  it("createTransferPlan for identical texts has high feasibility", () => {
-    const source = analyzeStyleProfile(FRENCH_TEXT, "Same");
-    const target = analyzeStyleProfile(FRENCH_TEXT, "Same");
-    const plan = createTransferPlan(source, target);
-    expect(plan.overallFeasibility).toBeGreaterThan(80);
-  });
-
-  it("estimateTransferFeasibility returns 0-100", () => {
-    const source = analyzeStyleProfile(AI_LIKE_TEXT, "Source AI");
-    const target = analyzeStyleProfile(FRENCH_TEXT, "Target Human");
-    const plan = createTransferPlan(source, target);
-    const feasibility = estimateTransferFeasibility(plan);
-    expect(feasibility).toBeGreaterThanOrEqual(0);
-    expect(feasibility).toBeLessThanOrEqual(100);
-  });
-
-  it("estimateTransferFeasibility matches plan.overallFeasibility", () => {
-    const source = analyzeStyleProfile(AI_LIKE_TEXT, "Source AI");
-    const target = analyzeStyleProfile(FRENCH_TEXT, "Target Human");
-    const plan = createTransferPlan(source, target);
-    expect(estimateTransferFeasibility(plan)).toBe(plan.overallFeasibility);
   });
 });

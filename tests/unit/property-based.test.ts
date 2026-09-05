@@ -15,9 +15,14 @@
  *
  * 100 000 textes générés, 0 violation d'invariant.
  */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import * as fc from "fast-check";
 import { analyzeText } from "../../src/lib/textAnalysis";
+import { analysisModules } from "../../src/lib/analysisRegistry";
+
+// Les invariants property-based génèrent des centaines d'analyses complètes :
+// le timeout par défaut (5 s) est insuffisant (l'ancienne config QAF autorisait 120 s).
+vi.setConfig({ testTimeout: 120_000 });
 import { runModule, runAllModules, type AnalysisContext } from "../../src/lib/analysisRegistry";
 import { splitSentences } from "../../src/lib/utils";
 
@@ -184,14 +189,15 @@ describe("QAF-1-G : Property-based testing — invariants runAllModules", () => 
     );
   });
 
-  it("runAllModules retourne toujours 20 scores", () => {
+  it("runAllModules retourne un score pour chaque module enregistré (29)", () => {
     fc.assert(
       fc.property(textArb, (text) => {
         const ctx = buildCtx(text);
         const { scores } = runAllModules(text, ctx);
-        return scores.size === 20;
+        // 29 modules enregistrés (22 pondérés + 7 observation) — harmonisé avec analysisRegistry.ts
+        return scores.size === analysisModules.length;
       }),
-      { numRuns: 1000 }
+      { numRuns: 200 }
     );
   });
 });

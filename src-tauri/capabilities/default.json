@@ -1,18 +1,13 @@
 {
   "identifier": "default",
-  "description": "UnRobot Desktop capabilities",
-  "windows": ["main"],
+  "description": "UnRobot Desktop capabilities (durci S1 : dialog uniquement, fs/shell plugins retir\u00e9s)",
+  "windows": [
+    "main"
+  ],
   "permissions": [
     "core:default",
-    "fs:default",
-    "fs:allow-read-text-file",
-    "fs:allow-read-dir",
-    "fs:allow-exists",
-    "fs:allow-stat",
     "dialog:default",
     "dialog:allow-open",
-    "dialog:allow-save",
-    "shell:allow-open",
-    "shell:allow-execute"
+    "dialog:allow-save"
   ]
 }

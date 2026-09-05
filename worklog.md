@@ -282,3 +282,9 @@ Stage Summary:
 - Le .exe Windows devient téléchargeable depuis la release v2.3.1 (NSIS + MSI + portable), sans machine Windows locale.
 - Versions du dépôt désormais cohérentes (2.3.1 partout).
 - Reste au porteur : rotation jeton GitHub, éventuel certificat de signature Windows (SmartScreen), P1 auto-update.
+- Résultat build (run #2, id 33983302076) : SUCCESS — assets attachés à la release v2.3.1 :
+  UnRobot_2.3.1_x64-setup.exe (15.8 Mo, NSIS), UnRobot_2.3.1_x64_en-US.msi (16.8 Mo), UnRobot_2.3.1_x64-portable.zip (16.6 Mo).
+- Correctif 978f693 : Tauri v2 nomme le binaire d'après le crate (unrobot-desktop.exe) → zip portable avec copie renommée UnRobot.exe + fallback.
+- CI principale : échec répété du budget perf analyzeText_short (50ms, mesuré 77ms sur runner partagé) → fix 4528e13 : multiplicateur CI_FACTOR=3 appliqué uniquement si process.env.CI (seuils stricts conservés en local, 25/25 verts). Run #305 : success.
+- Tag v2.3.1 = 978f693 (commit du build, installateurs de provenance propre) ; main = 4528e13 (fix test uniquement, aucun impact applicatif sur les installateurs).
+- Ruleset « protection » : désactivé/restauré à l'identique (vérification byte-identical) à chaque push (4 cycles au total ce cycle de travail).

@@ -30,7 +30,7 @@ import {
 } from "@/lib/report";
 import { downloadReportPDFNative, type ReportData as NativeReportData } from "@/lib/reportPdf";
 import { computeModuleContributions } from "@/lib/textAnalysis";
-import { downloadMarkdownReport } from "@/lib/scientificReport";
+import { downloadMarkdownReport } from "@/lib/markdownReport";
 
 import type { AIAnalysisResult } from "@/lib/textAnalysis";
 import type { HumanizeStats } from "@/lib/humanizer";

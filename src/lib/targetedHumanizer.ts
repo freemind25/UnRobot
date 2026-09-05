@@ -19,7 +19,15 @@ import type {
   HumanizeMode,
   ChangeLog,
 } from "./humanizer";
-import type { MLPrediction, HybridAnalysis } from "./ml/types";
+import type { MLPrediction } from "./ml/types";
+
+/** Analyseur ML minimal requis par les vérifications : seuls ces 3 scores sont
+ * consommés (typage structurel — un HybridAnalysis complet est accepté aussi). */
+export type MinimalMLAnalyzer = (text: string) => Promise<{
+  heuristicScore: number;
+  mlScore: number;
+  combinedScore: number;
+}>;
 
 // ── Types publics ─────────────────────────────────────────────────
 
@@ -147,7 +155,7 @@ export interface TargetedHumanizeOptions {
   /** F8 : historique des versions précédentes */
   previousHistory?: VersionSnapshot[];
   /** F7 : callback ML pour ré-analyse (async, pour UI) */
-  mlAnalyze?: (text: string) => Promise<HybridAnalysis>;
+  mlAnalyze?: MinimalMLAnalyzer;
 }
 
 // ── Helpers internes ──────────────────────────────────────────────
@@ -427,11 +435,15 @@ export async function verifyPerSentenceWithML(
   rewrites: { sentenceId: number; originalText: string }[],
   humanizedText: string,
   perSentenceVerif: PerSentenceVerification[],
- mlAnalyze: (text: string) => Promise<HybridAnalysis>,
+ mlAnalyze: MinimalMLAnalyzer,
 ): Promise<PerSentenceVerification[]> {
   // Analyser chaque phrase originale avec ML
   const mlBeforeResults = await Promise.all(
-    rewrites.map(rw => mlAnalyze(rw.originalText).then(h => ({ sentenceId: rw.sentenceId, combined: h.combinedScore }))).catch(() => [])
+    rewrites.map(rw =>
+      mlAnalyze(rw.originalText)
+        .then(h => ({ sentenceId: rw.sentenceId, combined: h.combinedScore }))
+        .catch(() => ({ sentenceId: rw.sentenceId, combined: -1 }))
+    )
   );
 
   // Extraire les phrases après humanisation
@@ -463,7 +475,7 @@ export async function verifyPerSentenceWithML(
  */
 export async function verifyWithML(originalText: string,
   humanizedText: string,
-  mlAnalyze: (text: string) => Promise<HybridAnalysis>,
+  mlAnalyze: MinimalMLAnalyzer,
 ): Promise<{ mlBefore: { heuristic: number; ml: number; combined: number }; mlAfter: { heuristic: number; ml: number; combined: number } }> {
   const [before, after] = await Promise.all([
     mlAnalyze(originalText),

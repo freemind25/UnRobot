@@ -22,12 +22,8 @@
 import { getGateway, type ChatMessage, type ChatCompletionResult } from "./llmGateway";
 import { analyzeText } from "./textAnalysis";
 import { quickHeuristicScore } from "./targetedHumanizer";
-import type {
-  TargetedMode,
-  RewriteProposal,
-  ChangeLogEntry,
-  HumanizeIntensity,
-} from "./targetedHumanizer";
+import type { TargetedMode, RewriteProposal, ChangeLogEntry } from "./targetedHumanizer";
+import type { HumanizeIntensity } from "./humanizer";
 
 // ── Types ──────────────────────────────────────────────────────────
 

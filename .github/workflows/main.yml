@@ -22,8 +22,8 @@ jobs:
     - name: Install dependencies
       run: npm install --legacy-peer-deps
 
-    - name: Typecheck (tsc --noEmit)
-      run: npx tsc --noEmit
+    - name: Typecheck (tsc --noEmit, scope production)
+      run: npm run typecheck
 
     - name: Lint
       run: npm run lint

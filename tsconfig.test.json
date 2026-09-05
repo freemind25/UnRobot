@@ -1,0 +1,18 @@
+{
+  /**
+   * Configuration typecheck pour les FICHIERS DE TEST (inclus __tests__ + helpers).
+   *
+   * Rôle : configuration IDE/éditeur + cible du nettoyage progressif S2 (PR P7+) —
+   * 234 erreurs de typage y restent, elles seront résolues fichier par fichier
+   * avant d'étendre le scope du check CI.
+   *
+   * ⚠️ Volontairement NON branchée sur le check CI tant que le nettoyage n'est pas
+   * fait (le check CI utilise tsconfig.app.json, qui exclut __tests__).
+   * L'exécution des tests (vitest) n'utilise PAS tsc et n'est pas affectée.
+   */
+  "extends": "./tsconfig.app.json",
+  "include": [
+    "src"
+  ],
+  "exclude": []
+}

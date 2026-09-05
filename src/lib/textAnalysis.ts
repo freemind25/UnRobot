@@ -106,6 +106,16 @@ export interface AnalysisDetail {
   expectedGain?: string;
   location?: string;
   sentenceId?: number;
+  /* Phase 4 — Explication causale (enrichissement via causalExplainer) */
+  causalExplanation?: string;
+  scoreContext?: {
+    /** Percentile dans la distribution IA (0-100). */
+    percentileAI: number;
+    /** Percentile dans la distribution humaine (0-100). */
+    percentileHuman: number;
+    /** Label descriptif du positionnement. */
+    distributionLabel: string;
+  };
 }
 
 export interface ChecklistItem {

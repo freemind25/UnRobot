@@ -64,7 +64,7 @@ function jsonResponse(res: http.ServerResponse, status: number, data: unknown): 
   res.end(body);
 }
 
-function readBody(req: http.ServerRequest): Promise<string> {
+function readBody(req: http.IncomingMessage): Promise<string> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
     let total = 0;

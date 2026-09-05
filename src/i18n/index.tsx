@@ -6,8 +6,15 @@ import { en } from "./en";
 
 export type Lang = "fr" | "en";
 
-/** Recursively make all leaf string values optional for nested dot-notation access. */
-export type Translations = typeof fr;
+/**
+ * `fr` est déclaré `as const` (types littéraux) : dériver `Translations` de
+ * `typeof fr` directement figerait les valeurs FR en types littéraux et rendrait
+ * toute traduction EN différente invalide (603 erreurs TS2322).
+ * `DeepString` préserve la STRUCTURE (parité des clés FR/EN vérifiée par le
+ * compilateur) tout en relâchant les feuilles littéraires vers `string`.
+ */
+type DeepString<T> = { [K in keyof T]: T[K] extends string ? string : DeepString<T[K]> };
+export type Translations = DeepString<typeof fr>;
 
 export interface I18nContextValue {
   lang: Lang;

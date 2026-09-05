@@ -11,6 +11,7 @@
  */
 
 import type { V3CorpusManifest, V3BenchmarkResult } from "./corpusSchema";
+import { CorpusType } from "./corpusSchema";
 import { runBenchmark as runV3Benchmark } from "./benchmarkEngine";
 import { detectRegressions, type RegressionReport } from "./observatoryStore";
 
@@ -171,7 +172,7 @@ export function runQuickValidation(
     id: "quick-validation",
     name: "Validation Rapide",
     version: "1.0.0",
-    type: "ai_generated" as const,
+    type: CorpusType.AI_GENERATED,
     source: "human",
     language: "fr",
     createdAt: new Date().toISOString(),
@@ -189,7 +190,7 @@ export function runQuickValidation(
 
   return runV3Benchmark({
     corpusManifest: manifest,
-    samples: texts,
+    samples: texts.map(t => ({ text: t.text, expectedLabel: t.expected })),
     version,
   });
 }

@@ -180,7 +180,8 @@ export function generateScientificValidationReport(): ScientificValidationReport
       const cls = result.classification;
       if (cls === "ai") classCounts[corpusId].ai++;
       else if (cls === "human") classCounts[corpusId].human++;
-      else if (cls === "indeterminate") classCounts[corpusId].indeterminate++;
+      // "indeterminate" n'existe plus dans TextClassification ; les classifications
+      // restantes (ai_humanized / ai_paraphrased) vont dans le bucket historique.
       else classCounts[corpusId].insufficient++;
     }
   }

@@ -139,7 +139,8 @@ export function detectLanguage(text: string): LanguageDetection {
  * Returns the most likely language code.
  */
 export function quickDetect(text: string): "fr" | "en" | "ar" {
-  return detectLanguage(text).language === "mixed" ? "fr" : detectLanguage(text).language;
+  const detected = detectLanguage(text).language;
+  return detected === "mixed" ? "fr" : detected;
 }
 
 /**

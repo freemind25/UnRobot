@@ -21,6 +21,8 @@ export interface OmniRouteConfig {
   apiKey: string;
   /** Timeout en ms (default: 30 000) */
   timeout: number;
+  /** Humanisation LLM activée (persisté avec la config OmniRoute) */
+  useLLM?: boolean;
 }
 
 export interface OmniRouteModel {

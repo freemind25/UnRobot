@@ -175,7 +175,7 @@ const PackCard: React.FC<{
 
 const MarketplaceTab: React.FC = () => {
   const [filter, setFilter] = useState<MarketplaceFilter>(getDefaultFilter());
-  const [, setRefresh] = useState(0);
+  const [refresh, setRefresh] = useState(0);
 
   const forceRefresh = useCallback(() => setRefresh(n => n + 1), []);
 

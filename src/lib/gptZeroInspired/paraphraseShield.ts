@@ -40,7 +40,7 @@ export interface BypassSignal {
 /** Paires de caractères visuellement similaires utilisées pour tromper */
 const HOMOGLYPH_MAP: Record<string, string> = {
   "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "у": "y", "х": "x",
-  "і": "i", "ј": "j", "ѕ": "s", "т": "t", "ј": "j",
+  "і": "i", "ј": "j", "ѕ": "s", "т": "t",
   "Α": "A", "Β": "B", "Ε": "E", "Ζ": "Z", "Η": "H", "Ι": "I",
   "Κ": "K", "Μ": "M", "Ν": "N", "Ο": "O", "Ρ": "P", "Τ": "T",
   "Χ": "X", "ln": "ln",

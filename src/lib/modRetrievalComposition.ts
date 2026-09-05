@@ -145,7 +145,7 @@ function computeStructuralVariation(text: string): number {
 
 /** Vocabulary sophistication: diverse vocabulary = more composition */
 function computeVocabularySophistication(text: string): number {
-  const words = text.toLowerCase().match(/\b[\wàâäéèêëîïôöùûüçÀÂÄÉÈÊËÎÏÔÖÙÛÜÇ']+\b/g) || [];
+  const words: string[] = text.toLowerCase().match(/\b[\wàâäéèêëîïôöùûüçÀÂÄÉÈÊËÎÏÔÖÙÛÜÇ']+\b/g) || [];
   if (words.length < 20) return 50;
 
   const unique = new Set(words);

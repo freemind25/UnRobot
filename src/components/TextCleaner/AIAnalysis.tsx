@@ -173,7 +173,11 @@ export const AIAnalysis: React.FC<AIAnalysisProps> = ({ result, isAnalyzing, hyb
   // Utiliser le score ajusté GPTZero si disponible, sinon le score brut
   const displayScore = gz?.finalAdjustedScore ?? result.score;
   const scoreDiff = gz ? gz.finalAdjustedScore - result.score : 0;
-  const showScoreBar = result.classification !== "indeterminate" && result.classification !== "insufficient";
+  // Défense runtime : "indeterminate"/"insufficient" n'appartiennent plus à
+  // TextClassification mais restent des labels valides dans la couche données
+  // (cf. corpusSchema.ts). includes(string) accepte le widening sans cast.
+  const NON_SCORE_CLASSES: readonly string[] = ["indeterminate", "insufficient"];
+  const showScoreBar = !NON_SCORE_CLASSES.includes(result.classification);
   const { label, color, bgColor, icon } = showScoreBar ? getScoreLabel(displayScore) : { label: "", color: "text-muted-foreground", bgColor: "bg-muted", icon: null };
 
   return (

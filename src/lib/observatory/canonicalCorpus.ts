@@ -14,7 +14,13 @@ import type { CorpusEntry } from "./corpusSchema";
 // ---------------------------------------------------------------------------
 
 function makeEntry(
-  overrides: Partial<CorpusEntry> & { id: string; text: string; corpusId: string },
+  overrides: Partial<Omit<CorpusEntry, "metadata">> & {
+    id: string;
+    text: string;
+    corpusId: string;
+    /** Metadata partielle acceptée : makeEntry calcule les compteurs manquants. */
+    metadata?: Partial<CorpusEntry["metadata"]>;
+  },
 ): CorpusEntry {
   const words = overrides.text.match(/\b\w+\b/g) || [];
   const sentences = overrides.text.match(/[.!?]+(\s|$)/g) || [];

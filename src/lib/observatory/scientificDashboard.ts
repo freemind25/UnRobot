@@ -28,7 +28,7 @@ export interface DashboardSnapshot {
   topRegressions: Array<{ metric: string; delta: number; versions: string[] }>;
 }
 
-interface MetricDelta {
+export interface MetricDelta {
   metric: string;
   before: number;
   after: number;

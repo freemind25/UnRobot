@@ -311,7 +311,8 @@ export interface CorpusManifest {
   name: string;
   description: string;
   version: string;
-  language: ("fr" | "en")[];
+  /** S-008 (MULTITuDE) inclut l'arabe en plus de FR/EN. */
+  language: ("fr" | "en" | "ar")[];
   targetSize: number;
   currentSize: number;
   /** SHA-256 hex digest of the JSON-serialised entries array */
@@ -339,7 +340,8 @@ interface CorpusDefinition {
   name: string;
   description: string;
   version: string;
-  language: ("fr" | "en")[];
+  /** S-008 (MULTITuDE) inclut l'arabe en plus de FR/EN. */
+  language: ("fr" | "en" | "ar")[];
   targetSize: number;
 }
 

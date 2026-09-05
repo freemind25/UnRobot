@@ -160,7 +160,7 @@ export const BatchProcessor: React.FC = () => {
 
       // Plagiarism check (the file is also in the corpus, but it will have ~100% self-similarity
       // — we look at matches that are NOT self-matches for a real plagiarism score)
-      const plagResult = analyzePlagiarism(file.text);
+      const plagResult = await analyzePlagiarism(file.text);
       const selfMatch = plagResult.matches.find(
         (m) => m.reference.name === file.filename,
       );

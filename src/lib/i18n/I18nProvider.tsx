@@ -11,7 +11,7 @@
  */
 
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
-import type { Locale, UseTranslationReturn } from '@/lib/knowledge/lke-types';
+import type { Locale } from '@/lib/knowledge/lke-types';
 import { translate, getSavedLocale, saveLocale, getAvailableLocales } from './index';
 
 interface I18nContextValue {
@@ -52,7 +52,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
 /**
  * Hook for translations. Must be used within I18nProvider.
  */
-export function useI18n(): UseTranslationReturn {
+export function useI18n(): I18nContextValue {
   const ctx = useContext(I18nContext);
   if (!ctx) {
     throw new Error('useI18n must be used within an I18nProvider');

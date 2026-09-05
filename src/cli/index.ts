@@ -171,7 +171,7 @@ function formatTextResult(analysis: Record<string, unknown>, humanized?: Record<
     lines.push(`  Classification             : ${hd.classificationLabel}`);
   }
 
-  if (analysis.forensics && (analysis.forensics as Record<string, unknown>).score > 0) {
+  if (analysis.forensics && Number((analysis.forensics as Record<string, unknown>).score) > 0) {
     const f = analysis.forensics as Record<string, unknown>;
     lines.push("\n── Analyse forensique ──");
     lines.push(`  Score forensique : ${f.score}/100`);

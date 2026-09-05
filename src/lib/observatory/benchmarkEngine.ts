@@ -37,7 +37,6 @@ export function runBenchmark(config: BenchmarkConfig): V3BenchmarkResult {
   let fp = 0;
   let fn = 0;
   let tn = 0;
-  let indeterminate = 0;
   let correct = 0;
 
   // Per-domain accumulators (only for "ai" and "human" classifications)
@@ -68,10 +67,9 @@ export function runBenchmark(config: BenchmarkConfig): V3BenchmarkResult {
     // Domain from manifest or default
     const domain = "unknown";
 
-    if (classification === "indeterminate" || classification === "insufficient") {
-      indeterminate++;
-      continue;
-    }
+    // NB: "indeterminate"/"insufficient" n'existent plus dans TextClassification
+    // (knowledge/types.ts) — ce bloc était mort ; le compteur `indeterminate` est
+    // conservé (toujours 0) pour stabilité de l'interface de résultat.
 
     // Treat all AI-origin classifications as "ai" for benchmark purposes
     const isAIClassification =
@@ -128,7 +126,9 @@ export function runBenchmark(config: BenchmarkConfig): V3BenchmarkResult {
   const accuracy = total > 0 ? correct / total : 0;
   const falsePositiveRate = fp + tn > 0 ? fp / (fp + tn) : 0;
   const falseNegativeRate = tp + fn > 0 ? fn / (tp + fn) : 0;
-  const indeterminateRate = total > 0 ? indeterminate / total : 0;
+  // "indeterminate"/"insufficient" n'existent plus dans TextClassification :
+  // aucun échantillon ne peut être classé indéterminé → taux constant à 0.
+  const indeterminateRate = 0;
 
   // Per-domain metrics
   const perDomainMetrics: Record<string, { precision: number; recall: number; f1Score: number }> = {};

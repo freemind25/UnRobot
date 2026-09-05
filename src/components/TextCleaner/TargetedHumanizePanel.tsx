@@ -454,18 +454,12 @@ export function TargetedHumanizePanel({
   // ── OmniRoute state ───────────────────────────────────────────
   const [useLLM, setUseLLM] = useState(() => {
     const saved = loadOmniRouteConfig();
-    return (saved as Record<string, unknown>)?.useLLM === true;
+    return saved?.useLLM === true;
   });
   const [omniStatus, setOmniStatus] = useState<OmniRouteStatus | null>(null);
   const [showOmniSettings, setShowOmniSettings] = useState(false);
-  const [omniApiKey, setOmniApiKey] = useState(() => {
-    const saved = loadOmniRouteConfig();
-    return (saved as Record<string, unknown>)?.apiKey ?? "";
-  });
-  const [omniBaseUrl, setOmniBaseUrl] = useState(() => {
-    const saved = loadOmniRouteConfig();
-    return (saved as Record<string, unknown>)?.baseUrl ?? "http://localhost:20128";
-  });
+  const [omniApiKey, setOmniApiKey] = useState<string>(() => loadOmniRouteConfig().apiKey ?? "");
+  const [omniBaseUrl, setOmniBaseUrl] = useState<string>(() => loadOmniRouteConfig().baseUrl ?? "http://localhost:20128");
   const [llmProgress, setLlmProgress] = useState<{ current: number; total: number } | null>(null);
   const [llmTokensUsed, setLlmTokensUsed] = useState(0);
   const [isInstalling, setIsInstalling] = useState(false);
@@ -496,22 +490,12 @@ export function TargetedHumanizePanel({
     toast.info("Installation d'OmniRoute en cours...");
 
     try {
-      // Tenter d'utiliser l'API Tauri shell si disponible (app desktop)
-      const tauri = (window as Record<string, unknown>).__TAURI__;
-      if (tauri) {
-        const { Command } = await import("@tauri-apps/plugin-shell");
-        const install = Command.create("npm", ["install", "-g", "omniroute"]);
-        await install.execute();
-        const launch = Command.create("omniroute", []);
-        await launch.spawn();
-
-        toast.success("OmniRoute installé et lancé. Connexion en cours...");
-      } else {
-        // Mode web : copier la commande dans le presse-papier et ouvrir le lien doc
-        await navigator.clipboard.writeText("npm i -g omniroute && omniroute");
-        toast.success("Commande copiée ! Collez-la dans un terminal puis attendez la connexion automatique.");
-        window.open("https://omniroute.online/#quickstart", "_blank");
-      }
+      // Durcissement Tauri S1 : plugin-shell retiré et withGlobalTauri=false —
+      // l'installation depuis le webview est désactivée par sécurité. On guide
+      // l'utilisateur vers son terminal (copie presse-papiers + doc).
+      await navigator.clipboard.writeText("npm i -g omniroute && omniroute");
+      toast.success("Commande copiée ! Collez-la dans un terminal puis attendez la connexion automatique.");
+      window.open("https://omniroute.online/#quickstart", "_blank");
 
       // Polling rapide (toutes les 2s) pour détecter quand OmniRoute est prêt
       if (pollRef.current) clearInterval(pollRef.current);

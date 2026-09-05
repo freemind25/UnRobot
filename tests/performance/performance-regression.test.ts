@@ -37,50 +37,57 @@ const LONG_TEXT_FR = SHORT_TEXT + '\n\n' + MEDIUM_TEXT + '\n\n' +
   `Le matin, à 5h, il faisait encore nuit noire sur Ushuaïa. On a pris le bus pour le parc national en silence — trop tôt pour parler. Et puis, le soleil s'est levé sur la baie, et honnêtement, j'ai failli pleurer. C'est le genre de truc que les photos ne rendent pas du tout. Le guide, un type de 60 ans qui avait fait le tour du monde deux fois, nous a dit "ça, c'est rien, attendez le glacier". Il avait raison.`;
 
 // ── Seuils de performance (ms) — baseline × 3 pour CI ───────────
+//
+// NB (v2.3.1) : les runners GitHub partagés mesurent 1,5× à 3× plus lentement
+// qu'une machine de dev (77ms mesuré vs 50ms de seuil → faux positifs CI).
+// Le multiplicateur n'est actif qu'en CI (process.env.CI) ; en local les
+// seuils stricts restent appliqués pour détecter les vraies régressions.
+
+const CI_FACTOR = process.env.CI ? 3 : 1;
 
 const THRESHOLDS = {
   /** analyseText sur texte court (~80 mots) */
-  analyzeText_short: 50,
+  analyzeText_short: 50 * CI_FACTOR,
   /** analyseText sur texte moyen (~150 mots) */
-  analyzeText_medium: 80,
+  analyzeText_medium: 80 * CI_FACTOR,
   /** analyseText sur texte long (~350 mots) */
-  analyzeText_long: 200,
+  analyzeText_long: 200 * CI_FACTOR,
   /** computeStyleDistance entre deux textes */
-  styleDistance: 30,
+  styleDistance: 30 * CI_FACTOR,
   /** vectorFromFingerprint (normalisation pure) */
-  vectorFromFingerprint: 5,
+  vectorFromFingerprint: 5 * CI_FACTOR,
   /** analyzeConsistency sur texte long avec paragraphes */
-  consistencyLab: 500,
+  consistencyLab: 500 * CI_FACTOR,
   /** analyzeWritingPatterns */
-  writingCoach: 30,
+  writingCoach: 30 * CI_FACTOR,
   /** compareToGoal sur les 5 profils */
-  goalProfiles_all: 50,
+  goalProfiles_all: 50 * CI_FACTOR,
   /** analyzeSignatureDrift */
-  signatureDrift: 10,
+  signatureDrift: 10 * CI_FACTOR,
   /** getResearchWeights */
-  researchMode: 5,
+  researchMode: 5 * CI_FACTOR,
   /** runPatternEngine */
-  patternEngine: 10,
+  patternEngine: 10 * CI_FACTOR,
   /** detectHumanization */
-  humanizationDetection: 20,
+  humanizationDetection: 20 * CI_FACTOR,
   /** runForensics */
-  forensicsEngine: 15,
+  forensicsEngine: 15 * CI_FACTOR,
   /** extractFeatures (ML) */
-  extractFeatures: 10,
+  extractFeatures: 10 * CI_FACTOR,
   /** builtinPredict (MLP) */
-  builtinPredict: 10,
+  builtinPredict: 10 * CI_FACTOR,
   /** performClean */
-  cleaner: 5,
+  cleaner: 5 * CI_FACTOR,
   /** tokenize + extractShingles */
-  shingles: 10,
+  shingles: 10 * CI_FACTOR,
   /** MinHash (signature + Jaccard) */
-  minhash: 20,
+  minhash: 20 * CI_FACTOR,
   /** buildProfile */
-  writerProfile: 15,
+  writerProfile: 15 * CI_FACTOR,
   /** splitSentences */
-  splitSentences: 2,
+  splitSentences: 2 * CI_FACTOR,
   /** Pipeline E2E complet : texte → analyse → fingerprint → distance → forensics → humanization */
-  e2e_pipeline: 150,
+  e2e_pipeline: 150 * CI_FACTOR,
 };
 
 // ── Helper de timing ─────────────────────────────────────────────

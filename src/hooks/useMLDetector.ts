@@ -27,7 +27,20 @@ export const useMLDetector = (): UseMLDetectorReturn => {
     if (initRef.current) return;
     initRef.current = true;
     setIsInitializing(true);
-    initModelService().then((info) => { setModelInfo(info); setModelState(getModelState()); }).catch(() => setModelState("error")).finally(() => setIsInitializing(false));
+    // P5 : init du modèle (réseau + wasm ONNX) différée après le premier
+    // rendu — ne plus concurrencer le paint initial. La première analyse
+    // auto-guérit : analyzeWithML attend l'init si l'état est encore "idle".
+    const kickoff = () => {
+      initModelService()
+        .then((info) => { setModelInfo(info); setModelState(getModelState()); })
+        .catch(() => setModelState("error"))
+        .finally(() => setIsInitializing(false));
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(kickoff, { timeout: 3000 });
+    } else {
+      setTimeout(kickoff, 1200);
+    }
   }, []);
 
   const setCustomModel = useCallback((model: CustomModel | null) => {

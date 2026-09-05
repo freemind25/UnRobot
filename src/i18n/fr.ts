@@ -267,6 +267,7 @@ export const fr = {
 
   /* ── Export Toolbar ───────────────────────────────────────── */
   exportToolbar: {
+    pdfError: "Erreur lors de la génération du PDF",
     ariaLabel: "Exporter le rapport",
     tooltip: "Exporter le rapport dans différents formats",
     reportLabel: "Rapport d'analyse",

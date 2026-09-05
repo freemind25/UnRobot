@@ -94,7 +94,9 @@ const ExportToolbar: React.FC<ExportToolbarProps> = ({
       humanize: reportData.humanize,
       moduleContributions: computeModuleContributions(analysis),
     };
-    downloadReportPDFNative(nativeData);
+    downloadReportPDFNative(nativeData).catch(() =>
+      toast.error(t("exportToolbar.pdfError"))
+    );
   }, [reportData, analysis]);
 
   const handleScientificPDF = useCallback(() => {

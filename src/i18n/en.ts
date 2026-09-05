@@ -269,6 +269,7 @@ export const en: Translations = {
 
   /* ── Export Toolbar ───────────────────────────────────────── */
   exportToolbar: {
+    pdfError: "Error while generating the PDF",
     ariaLabel: "Export report",
     tooltip: "Export report in different formats",
     reportLabel: "Analysis report",

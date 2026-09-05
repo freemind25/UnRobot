@@ -1,5 +1,5 @@
-/// <reference lib="webworker" />
-
+// Service Worker UnRobot — JavaScript natif (un SW classique est parsé comme du JS :
+// toute annotation TypeScript = SyntaxError au chargement, registration en échec silencieux).
 const CACHE_NAME = "unrobot-v1";
 
 // App shell — ressources à mettre en cache au premier chargement
@@ -27,17 +27,17 @@ const CACHE_FIRST_EXTENSIONS = [
 ];
 
 // Installation : pré-cache l'app shell
-self.addEventListener("install", (event: ExtendableEvent) => {
+self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
       .then((cache) => cache.addAll(APP_SHELL))
-      .then(() => (self as unknown as ServiceWorkerGlobalScope).skipWaiting())
+      .then(() => self.skipWaiting())
   );
 });
 
 // Activation : nettoie les anciens caches
-self.addEventListener("activate", (event: ExtendableEvent) => {
+self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
@@ -48,12 +48,12 @@ self.addEventListener("activate", (event: ExtendableEvent) => {
             .map((key) => caches.delete(key))
         )
       )
-      .then(() => (self as unknown as ServiceWorkerGlobalScope).clients.claim())
+      .then(() => self.clients.claim())
   );
 });
 
 // Fetch : stratégie hybride
-self.addEventListener("fetch", (event: FetchEvent) => {
+self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
 
   // Ne pas intercepter les requêtes non-GET
@@ -87,10 +87,7 @@ self.addEventListener("fetch", (event: FetchEvent) => {
 /**
  * Cache-first : cherche en cache, sinon fetch et met en cache.
  */
-async function cacheFirst(
-  request: Request,
-  cacheName: string
-): Promise<Response> {
+async function cacheFirst(request, cacheName) {
   const cached = await caches.match(request);
   if (cached) return cached;
 
@@ -110,10 +107,7 @@ async function cacheFirst(
 /**
  * Network-first : essaie le réseau, fallback sur le cache.
  */
-async function networkFirst(
-  request: Request,
-  cacheName: string
-): Promise<Response> {
+async function networkFirst(request, cacheName) {
   try {
     const response = await fetch(request);
     if (response.ok) {

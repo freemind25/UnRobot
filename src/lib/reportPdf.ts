@@ -4,7 +4,7 @@
  * Branding UnRobot + identifiants du propriétaire sur chaque page.
  */
 
-import { jsPDF } from "jspdf";
+import type { jsPDF } from "jspdf";
 import type { AIAnalysisResult } from "./textAnalysis";
 import type { HumanizeStats } from "./humanizer";
 import { downloadBlob } from "./utils";
@@ -147,7 +147,10 @@ function addPageTemplate(doc: jsPDF, owner: OwnerInfo, ref: string, pageCount: n
 
 // ── Main: generate and download PDF ──────────────────────────────────────────
 
-export function downloadReportPDFNative(data: ReportData) {
+export async function downloadReportPDFNative(data: ReportData): Promise<void> {
+  // Import dynamique : jsPDF (~150 Ko minifié) hors du bundle initial —
+  // il n'est nécessaire qu'au moment de télécharger un rapport (P5).
+  const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
   const owner = getOwnerInfo();
   const ref = owner.reference || generateRef();

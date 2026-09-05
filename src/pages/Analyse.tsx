@@ -94,7 +94,7 @@ const Analyse: React.FC = () => {
       analysis: a.analysis,
       humanize: null,
       moduleContributions: computeModuleContributions(a.analysis),
-    });
+    }).catch(() => toast.error("Erreur lors de la génération du PDF"));
   }, [a.text, a.analysis]);
 
   return (

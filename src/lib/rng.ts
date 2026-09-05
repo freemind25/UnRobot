@@ -25,7 +25,7 @@ export function createSeededRng(seed: number): Rng {
     s = (s * 1664525 + 1013904223) & 0xffffffff;
     // Division par 2^32 (et non 2^32-1) : le résultat est STRICTEMENT < 1,
     // donc pick() ne peut jamais produire arr[arr.length] (undefined).
-    // L'implémentation historique (targetedHumanizer.seedRandom) divisait par
+    // La première implémentation de ce LCG dans le dépôt divisait par
     // 2^32-1 et pouvait retourner exactement 1.0 → index hors bornes latent.
     return (s >>> 0) / 0x100000000;
   };

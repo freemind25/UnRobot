@@ -98,8 +98,6 @@ function isAuthorized(req: http.IncomingMessage, pathname: string): boolean {
 let _analyzeText: ((text: string) => unknown) | null = null;
 let _performHumanize: ((text: string, options: unknown) => unknown) | null = null;
 let _detectHumanization: ((text: string, minScore: number) => unknown) | null = null;
-let _performTargetedHumanize: ((text: string, options: unknown) => unknown) | null = null;
-let _applyProposal: ((text: string, sentenceId: number, proposalIndex: number, result: unknown) => unknown) | null = null;
 
 async function getAnalyzeText() {
   if (!_analyzeText) {
@@ -123,22 +121,6 @@ async function getDetectHumanization() {
     _detectHumanization = mod.detectHumanization as (text: string, minScore: number) => unknown;
   }
   return _detectHumanization!;
-}
-
-async function getPerformTargetedHumanize() {
-  if (!_performTargetedHumanize) {
-    const mod = await import("../lib/targetedHumanizer.js");
-    _performTargetedHumanize = mod.performTargetedHumanize as (text: string, options: unknown) => unknown;
-  }
-  return _performTargetedHumanize!;
-}
-
-async function getApplyProposal() {
-  if (!_applyProposal) {
-    const mod = await import("../lib/targetedHumanizer.js");
-    _applyProposal = mod.applyProposal as (text: string, sentenceId: number, proposalIndex: number, result: unknown) => unknown;
-  }
-  return _applyProposal!;
 }
 
 // ── Route handlers ─────────────────────────────────────────────────
@@ -206,83 +188,6 @@ async function handleDetectHumanization(_body: unknown): Promise<ApiResponse> {
   return { status: 200, body: result };
 }
 
-async function handleTargetedHumanize(_body: unknown): Promise<ApiResponse> {
-  const body = _body as Record<string, unknown>;
-  const text = typeof body.text === "string" ? body.text : "";
-
-  if (!text.trim()) {
-    return { status: 400, body: { error: "Le champ 'text' est requis et ne doit pas être vide." } };
-  }
-
-  const options: Record<string, unknown> = {};
-  if (typeof body.rewriteThreshold === "number") options.rewriteThreshold = body.rewriteThreshold;
-  if (typeof body.proposalCount === "number") options.proposalCount = body.proposalCount;
-  if (typeof body.mode === "string") options.mode = body.mode;
-  if (typeof body.forceIntensity === "string") options.forceIntensity = body.forceIntensity;
-  if (Array.isArray(body.previousHistory)) options.previousHistory = body.previousHistory;
-
-  const performTargetedHumanize = await getPerformTargetedHumanize();
-  const result = performTargetedHumanize(text, options) as Record<string, unknown>;
-
-  // Retourner le résultat complet mais sans le texte intégral des history snapshots (trop lourd)
-  return {
-    status: 200,
-    body: {
-      humanizedText: result.humanizedText,
-      rewrittenCount: result.rewrittenCount,
-      ignoredCount: result.ignoredCount,
-      scoreBefore: result.scoreBefore,
-      scoreAfter: result.scoreAfter,
-      mode: result.mode,
-      verification: result.verification,
-      rewrites: (result.rewrites as Record<string, unknown>[]).map(rw => ({
-        sentenceId: rw.sentenceId,
-        originalText: rw.originalText,
-        originalScore: rw.originalScore,
-        selectedProposal: rw.selectedProposal,
-        intensity: rw.intensity,
-        proposals: (rw.proposals as Record<string, unknown>[]).map(p => ({
-          version: p.version,
-          text: p.text,
-          estimatedScore: p.estimatedScore,
-          changesCount: (p.changes as unknown[])?.length ?? 0,
-        })),
-      })),
-      historyCount: (result.history as unknown[])?.length ?? 0,
-      currentVersionId: (result.currentSnapshot as Record<string, unknown>)?.id,
-    },
-  };
-}
-
-async function handleTargetedApplyProposal(_body: unknown): Promise<ApiResponse> {
-  const body = _body as Record<string, unknown>;
-  const text = typeof body.text === "string" ? body.text : "";
-  const sentenceId = typeof body.sentenceId === "number" ? body.sentenceId : -1;
-  const proposalIndex = typeof body.proposalIndex === "number" ? body.proposalIndex : 0;
-
-  if (!text.trim() || sentenceId < 0) {
-    return { status: 400, body: { error: "Les champs 'text', 'sentenceId' et 'proposalIndex' sont requis." } };
-  }
-  if (!body.result) {
-    return { status: 400, body: { error: "Le champ 'result' (TargetedHumanizeResult) est requis." } };
-  }
-
-  const applyProp = await getApplyProposal();
-  const { text: newText, updatedResult } = applyProp(text, sentenceId, proposalIndex, body.result) as {
-    text: string;
-    updatedResult: Record<string, unknown>;
-  };
-
-  return {
-    status: 200,
-    body: {
-      text: newText,
-      scoreAfter: updatedResult.scoreAfter,
-      verification: updatedResult.verification,
-    },
-  };
-}
-
 function handleHealth(): ApiResponse {
   return {
     status: 200,
@@ -301,8 +206,6 @@ const routes: Route[] = [
   { method: "POST", pattern: /^\/api\/analyze$/, handler: handleAnalyze },
   { method: "POST", pattern: /^\/api\/humanize$/, handler: handleHumanize },
   { method: "POST", pattern: /^\/api\/detect-humanization$/, handler: handleDetectHumanization },
-  { method: "POST", pattern: /^\/api\/targeted-humanize$/, handler: handleTargetedHumanize },
-  { method: "POST", pattern: /^\/api\/targeted-humanize\/apply$/, handler: handleTargetedApplyProposal },
   { method: "GET", pattern: /^\/api\/health$/, handler: () => Promise.resolve(handleHealth()) },
 ];
 

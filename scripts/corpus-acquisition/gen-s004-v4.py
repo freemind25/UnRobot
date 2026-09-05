@@ -7,13 +7,14 @@ S-004 AI Corpus Generator v4 - FAST
 - Optimized for speed: minimal delays, lower max_tokens for long
 - Incremental saves every 5 entries, fully resumable
 """
+import os
 import json, re, time, random, sys
 from datetime import datetime, timezone
 from pathlib import Path
 import requests
 
 # ─── Config ───────────────────────────────────────────────────────────────────
-MISTRAL_KEY = "***CLE-API-PURGEE***"
+MISTRAL_KEY = os.environ.get("MISTRAL_API_KEY", "")
 MISTRAL_BASE = "https://api.mistral.ai/v1/chat/completions"
 TARGET = 1000
 SAVE_EVERY = 5

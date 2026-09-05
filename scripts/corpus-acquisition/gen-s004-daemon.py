@@ -5,13 +5,14 @@ Usage: python3 gen-s004-daemon.py start   # launches in background
        python3 gen-s004-daemon.py status  # shows progress
        python3 gen-s004-daemon.py stop    # kills daemon
 """
+import os
 import json, re, time, random, os, sys, signal
 from datetime import datetime, timezone
 from pathlib import Path
 import urllib.request
 
 # ─── Config ───────────────────────────────────────────────────────────────────
-KEY = "***CLE-API-PURGEE***"
+KEY = os.environ.get("MISTRAL_API_KEY", "")
 URL = "https://api.mistral.ai/v1/chat/completions"
 TARGET = 1000
 

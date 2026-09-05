@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """S-004 generator with incremental saves. Usage: python gen-s004-incr.py [max_entries]"""
+import os
 import json, time, re, requests, sys, os, random
 from datetime import datetime, timezone
 from pathlib import Path
 
 OUT = Path("/home/z/my-project/datasets/v3/S-004.json")
-API_KEY = "***CLE-API-PURGEE***"
+API_KEY = os.environ.get("MISTRAL_API_KEY", "")
 BASE = "https://api.mistral.ai/v1/chat/completions"
 SAVE_EVERY = 10
 

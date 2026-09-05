@@ -36,7 +36,7 @@ DATASETS_DIR = BASE_DIR / "datasets" / "v3"
 PROMPTS_DIR = BASE_DIR / "corpora" / "prompts"
 STATE_FILE = DATASETS_DIR / ".s004-generation-state.json"
 
-MISTRAL_API_KEY = "***CLE-API-PURGEE***"
+MISTRAL_API_KEY = os.environ.get("MISTRAL_API_KEY", "")
 MISTRAL_BASE = "https://api.mistral.ai/v1/chat/completions"
 
 # Rate limiting

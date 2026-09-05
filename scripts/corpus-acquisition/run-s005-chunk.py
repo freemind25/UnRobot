@@ -3,6 +3,7 @@
 Usage: python3 run-s005-chunk.py CHUNK_NUM
 Each chunk processes 25 samples. 12 chunks = 300 total.
 """
+import os
 import json, hashlib, re, sys, os, time, random
 from datetime import datetime, timezone
 from pathlib import Path
@@ -10,7 +11,7 @@ from collections import Counter
 
 BASE = Path("/home/z/my-project/datasets/v3")
 STATE_FILE = BASE / ".s005-state.json"
-API_KEY = os.environ.get("MISTRAL_API_KEY", "***CLE-API-PURGEE***")
+API_KEY = os.environ.get("MISTRAL_API_KEY", "")
 MODELS = ["mistral-small-latest", "open-mistral-nemo", "mistral-medium-latest", "codestral-latest"]
 RATE = 0.30
 BATCH = 15

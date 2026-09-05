@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """S-003 final 40 EN entries."""
+import os
 import json, hashlib, re, time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -59,7 +60,7 @@ end = min(start + BATCH, need)
 if start >= need:
     print('Nothing to do for this chunk'); exit()
 
-client = Mistral(api_key='***CLE-API-PURGEE***')
+client = Mistral(api_key=os.environ.get("MISTRAL_API_KEY", ""))
 new_entries = []
 last_req = 0.0
 errors = 0

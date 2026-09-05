@@ -14,6 +14,7 @@ Protocol:
 Rate limiting: ~3.3 req/s (Mistral free tier ≈ 20 req/min)
 State tracking: resume-safe with .s005-state.json
 """
+import os
 import json, hashlib, re, sys, os, time, random
 from datetime import datetime, timezone
 from pathlib import Path
@@ -22,7 +23,7 @@ from collections import Counter
 BASE = Path("/home/z/my-project/datasets/v3")
 STATE_FILE = BASE / ".s005-state.json"
 
-MISTRAL_API_KEY = os.environ.get("MISTRAL_API_KEY", "***CLE-API-PURGEE***")
+MISTRAL_API_KEY = os.environ.get("MISTRAL_API_KEY", "")
 MODELS = ["mistral-small-latest", "open-mistral-nemo", "mistral-medium-latest", "codestral-latest"]
 RATE_LIMIT_SECONDS = 0.32  # ~3.1 req/s to stay under 20/min
 

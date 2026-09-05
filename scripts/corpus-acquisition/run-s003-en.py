@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """S-003 English expansion — 135 technical EN entries via Mistral API."""
+import os
 import json, hashlib, re, time, random, sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -367,7 +368,7 @@ existing_hashes = set(md5_prefix(e['text']) for e in existing if e['language'] =
 log(f"S-003: {len(existing)} total, {len(existing_hashes)} existing EN hashes")
 
 from mistralai.client import Mistral
-client = Mistral(api_key='***CLE-API-PURGEE***')
+client = Mistral(api_key=os.environ.get("MISTRAL_API_KEY", ""))
 
 entries = []; target = 135; last_req = 0.0; attempt = 0; errors = 0
 t0 = time.time()

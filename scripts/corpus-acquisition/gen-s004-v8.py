@@ -4,6 +4,7 @@ S-004 Generator v8 - SIMPLE SYNC CHUNKS
 Runs in foreground, generates N entries, saves state.
 Call multiple times: python3 gen-s004-v8.py --chunk 50
 """
+import os
 import json, re, time, random, signal, sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -11,7 +12,7 @@ import urllib.request
 import ssl
 
 # ─── Config ───────────────────────────────────────────────────────────────────
-KEY = "***CLE-API-PURGEE***"
+KEY = os.environ.get("MISTRAL_API_KEY", "")
 URL = "https://api.mistral.ai/v1/chat/completions"
 TARGET = 1000
 

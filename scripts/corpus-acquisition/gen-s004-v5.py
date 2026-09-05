@@ -5,13 +5,14 @@ S-004 AI Corpus Generator v5 - ASYNC CONCURRENT
 - Expected speed: ~1.3 entries/sec → 832 entries in ~10 min
 - Incremental saves, fully resumable
 """
+import os
 import json, re, time, random, asyncio, sys, signal
 from datetime import datetime, timezone
 from pathlib import Path
 import aiohttp
 
 # ─── Config ───────────────────────────────────────────────────────────────────
-MISTRAL_KEY = "***CLE-API-PURGEE***"
+MISTRAL_KEY = os.environ.get("MISTRAL_API_KEY", "")
 MISTRAL_BASE = "https://api.mistral.ai/v1/chat/completions"
 TARGET = 1000
 SAVE_INTERVAL = 8  # seconds between saves

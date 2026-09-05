@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """S-003 EN batch expansion — runs in background, saves progress per batch."""
+import os
 import json, hashlib, re, time, random, sys
 from datetime import datetime, timezone
 from pathlib import Path
 
 BASE = Path("/home/z/my-project/datasets/v3")
 LOG = Path("/home/z/my-project/scripts/corpus-acquisition/s003-batch.log")
-API_KEY = "***CLE-API-PURGEE***"
+API_KEY = os.environ.get("MISTRAL_API_KEY", "")
 
 def log(msg):
     print(msg, flush=True)

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Quick codestral filler - generate remaining S-004 entries to reach 1000."""
+import os
 import json, re, time, random
 from datetime import datetime, timezone
 from pathlib import Path
 import requests
 
-KEY = "***CLE-API-PURGEE***"
+KEY = os.environ.get("MISTRAL_API_KEY", "")
 BASE = "https://api.mistral.ai/v1/chat/completions"
 MODEL = "codestral-latest"
 LABEL = "codestral"

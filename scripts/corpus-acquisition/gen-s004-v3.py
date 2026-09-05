@@ -8,13 +8,14 @@ S-004 AI Corpus Generator v3
 - Incremental saves every 10 entries, resumable
 - Uses prompt templates from ai-corpus-prompts.json
 """
+import os
 import json, re, time, random, hashlib, sys, os
 from datetime import datetime, timezone
 from pathlib import Path
 import requests
 
 # ─── Config ───────────────────────────────────────────────────────────────────
-MISTRAL_KEY = "***CLE-API-PURGEE***"
+MISTRAL_KEY = os.environ.get("MISTRAL_API_KEY", "")
 MISTRAL_BASE = "https://api.mistral.ai/v1/chat/completions"
 TARGET = 1000
 SAVE_EVERY = 10

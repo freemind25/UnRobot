@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Minimal S-004 generator - no state, no imports, just generate and save."""
+import os
 import json, re, time, random, hashlib, requests
 from datetime import datetime, timezone
 from pathlib import Path
 
-API_KEY = "***CLE-API-PURGEE***"
+API_KEY = os.environ.get("MISTRAL_API_KEY", "")
 BASE = "https://api.mistral.ai/v1/chat/completions"
 OUT = Path("/home/z/my-project/datasets/v3/S-004.json")
 

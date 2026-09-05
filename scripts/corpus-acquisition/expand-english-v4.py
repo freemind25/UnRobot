@@ -10,12 +10,13 @@ Targets:
 Strategy: Generate human-like text via Mistral with domain-specific prompts.
 Rate limit: ~3.3 req/s (Mistral free tier = ~20 req/min).
 """
+import os
 import json, hashlib, re, sys, os, time, random
 from datetime import datetime, timezone
 from pathlib import Path
 
 BASE = Path("/home/z/my-project/datasets/v3")
-API_KEY = os.environ.get("MISTRAL_API_KEY", "***CLE-API-PURGEE***")
+API_KEY = os.environ.get("MISTRAL_API_KEY", "")
 
 def clean(t):
     t = t.strip()

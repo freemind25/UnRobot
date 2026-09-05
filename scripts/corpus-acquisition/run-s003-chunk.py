@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Generate EN entries for S-003 — chunk runner. Usage: python3 run-s003-chunk.py CHUNK_NUM"""
+import os
 import json, hashlib, re, time, random, sys
 from datetime import datetime, timezone
 from pathlib import Path
 from mistralai.client import Mistral
 
 BASE = Path("/home/z/my-project/datasets/v3")
-API_KEY = "***CLE-API-PURGEE***"
+API_KEY = os.environ.get("MISTRAL_API_KEY", "")
 
 def clean(t):
     t = t.strip()

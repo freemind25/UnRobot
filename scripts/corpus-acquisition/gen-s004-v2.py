@@ -14,6 +14,7 @@ Usage:
   python gen-s004-v2.py --batch 100    # generate 100 more entries then stop
 """
 
+import os
 import json
 import re
 import sys
@@ -36,7 +37,7 @@ MANIFEST_FILE = DATASETS_DIR / "S-004-manifest.json"
 STATE_FILE = DATASETS_DIR / ".s004-v2-state.json"
 
 # ── API ────────────────────────────────────────────────────────────────
-API_KEY = "***CLE-API-PURGEE***"
+API_KEY = os.environ.get("MISTRAL_API_KEY", "")
 API_BASE = "https://api.mistral.ai/v1/chat/completions"
 
 # Mistral free tier: 1 req/s, but we can push a bit with burst

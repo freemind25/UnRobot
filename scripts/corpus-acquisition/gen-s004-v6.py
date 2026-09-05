@@ -8,13 +8,14 @@ S-004 AI Corpus Generator v6 - CLEAN RESTART
 - Fully resumable via cell-based state tracking
 - Target: 4 models x 4 domains x (47 FR + 16 EN) = 1008 ~ 1000
 """
+import os
 import json, re, time, random, asyncio, sys, signal, hashlib
 from datetime import datetime, timezone
 from pathlib import Path
 import aiohttp
 
 # ─── Config ───────────────────────────────────────────────────────────────────
-MISTRAL_KEY = "***CLE-API-PURGEE***"
+MISTRAL_KEY = os.environ.get("MISTRAL_API_KEY", "")
 MISTRAL_BASE = "https://api.mistral.ai/v1/chat/completions"
 TARGET = 1000
 SAVE_INTERVAL = 30       # seconds between periodic saves

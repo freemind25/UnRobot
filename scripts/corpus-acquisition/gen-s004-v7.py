@@ -7,13 +7,14 @@ S-004 AI Corpus Generator v7 - SIMPLE & ROBUST
 - Saves every 10 entries (atomic)
 - Resumable via state file
 """
+import os
 import json, re, time, random, asyncio, signal
 from datetime import datetime, timezone
 from pathlib import Path
 import aiohttp
 
 # ─── Config ───────────────────────────────────────────────────────────────────
-KEY = "***CLE-API-PURGEE***"
+KEY = os.environ.get("MISTRAL_API_KEY", "")
 URL = "https://api.mistral.ai/v1/chat/completions"
 TARGET = 1000
 SAVE_EVERY = 10

@@ -60,9 +60,16 @@ jobs:
         run: |
           $version = "${{ github.ref_name }}".TrimStart("v")
           if (-not $version) { $version = "dev" }
-          $exe = "src-tauri/target/release/UnRobot.exe"
-          if (-not (Test-Path $exe)) { throw "Binaire introuvable : $exe" }
-          Compress-Archive -Path $exe -DestinationPath "UnRobot_${version}_x64-portable.zip" -Force
+          # Tauri v2 nomme le binaire d'apres le crate Cargo (unrobot-desktop.exe)
+          $candidates = @(
+            "src-tauri/target/release/unrobot-desktop.exe",
+            "src-tauri/target/release/UnRobot.exe"
+          )
+          $src = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $src) { throw "Binaire introuvable (candidates: $($candidates -join ', '))" }
+          Copy-Item $src -Destination "UnRobot.exe" -Force
+          Compress-Archive -Path "UnRobot.exe" -DestinationPath "UnRobot_${version}_x64-portable.zip" -Force
+          Remove-Item "UnRobot.exe" -Force
           Get-Item "UnRobot_${version}_x64-portable.zip" | Select-Object Name, Length
 
       - name: Upload workflow artifacts (toujours)

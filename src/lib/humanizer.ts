@@ -1,6 +1,7 @@
 import { analyzeText } from "./textAnalysis";
 import type { WriterProfile } from "./writerProfile";
 import { applyProfile } from "./writerProfile";
+import { createSeededRng, randomSeed, type Rng } from "./rng";
 
 export type HumanizeIntensity = "light" | "moderate" | "aggressive";
 export type HumanizeMode = "naturel" | "professionnel" | "academique" | "expert" | "personnel" | "persona";
@@ -15,6 +16,13 @@ export interface ChangeLog {
 export interface HumanizeOptions {
   intensity?: HumanizeIntensity;
   mode?: HumanizeMode;
+  /**
+   * Graine du générateur pseudo-aléatoire (décision D4).
+   * Omise = variété conservée d'un appel à l'autre (comportement historique).
+   * Fixée = sortie strictement reproductible (tests, replay, A/B) et
+   * invariant de monotonie des intensités garanti (cf. rewritePass).
+   */
+  seed?: number;
   /** Boucle "humanize until natural" : score IA cible (0-100). undefined = un seul passage. */
   targetScore?: number;
   /** Sécurité de la boucle. */
@@ -52,7 +60,15 @@ const INTENSITY_RANK: Record<HumanizeIntensity, number> = {
   aggressive: 3,
 };
 
-const pick = (arr: string[]) => arr[Math.floor(Math.random() * arr.length)];
+/**
+ * RNG actif du passage en cours. rewritePass l'installe puis le restaure :
+ * le JS est mono-thread et rewritePass est synchrone, ce compartiment est
+ * donc sûr. Il évite de threaded le rng à travers l'interface Rule.to
+ * (les fonctions `to` reçoivent toujours (match, ...groups)).
+ */
+let activeRng: Rng = createSeededRng(randomSeed());
+
+const pick = (arr: string[]) => arr[Math.floor(activeRng() * arr.length)];
 
 /**
  * Règles de réécriture locales (FR + EN). Chaque règle cible un tic d'IA.
@@ -864,11 +880,9 @@ const RULES: Rule[] = [
     type: "persona-humor",
     reason: "Ajout d'un ton sec/personnel (persona #P3)",
     regex: /\b(?:Il|Elle|C')?\s*est\s+(?:intéressant|important|notable)\s+de\s+(?:noter|souligner|constater)\s+que\s/gi,
-    to: (m) => {
-      const starts = m.startsWith("Il") || m.startsWith("Elle") || m.startsWith("C'");
+    to: () => {
       const options = ["Le truc amusant c'est que ", "Ce qui est pas mal, c'est que ", "Bon, faut admettre que "];
-      if (!starts) return options[Math.floor(Math.random() * options.length)];
-      return options[Math.floor(Math.random() * options.length)];
+      return pick(options);
     },
     minIntensity: "moderate",
     modes: ["persona"],
@@ -1017,7 +1031,7 @@ const RULES: Rule[] = [
     regex: /(?:c'est|c'\s*est|ce\s+est)\s+(?:un\s+point|une\s+question|un\s+sujet)\s+(?:important|central|majeur|clé)\s*\./gi,
     to: (m) => {
       const endings = [" enfin.", ", quoi.", " en gros.", " si on veut."];
-      return m.replace(/\.\s*$/, endings[Math.floor(Math.random() * endings.length)]);
+      return m.replace(/\.\s*$/, pick(endings));
     },
     minIntensity: "aggressive",
     modes: ["persona"],
@@ -1068,9 +1082,9 @@ const RULES: Rule[] = [
     type: "persona-en-casual",
     reason: "Downgraded adjective (persona #P21-EN)",
     regex: /\b(significant|substantial|considerable|remarkable|noteworthy)\s+(impact|effect|change|improvement|difference)\b/gi,
-    to: (m, adj, noun) => {
+    to: (_m, _adj, noun) => {
       const opts = [`real ${noun}`, `big ${noun}`, `pretty big ${noun}`, `solid ${noun}`];
-      return opts[Math.floor(Math.random() * opts.length)];
+      return pick(opts);
     },
     minIntensity: "light",
     modes: ["persona"],
@@ -1288,25 +1302,59 @@ const RULES: Rule[] = [
   },
 ];
 
-/** Un seul passage de réécriture. Retourne le texte + le journal. */
-export function rewritePass(text: string, intensity: HumanizeIntensity, mode: HumanizeMode): { text: string; changeLog: ChangeLog[] } {
+/**
+ * Un seul passage de réécriture. Retourne le texte + le journal.
+ *
+ * Décision D4 (bug de monotonie) : deux changements structurels.
+ * 1. Les règles applicables sont triées STABLEMENT par palier d'intensité
+ *    (light → moderate → aggressive), l'ordre de déclaration étant conservé
+ *    à l'intérieur d'un palier. Le sous-ensemble « light » est donc appliqué
+ *    de façon bit-identique quelle que soit l'intensité demandée (même texte
+ *    de départ + même graine) — l'invariant aggressive ≥ moderate ≥ light
+ *    devient vrai PAR CONSTRUCTION au lieu de dépendre du hasard.
+ * 2. Le générateur est injectable (rng) : même graine = sortie reproductible.
+ *    Avant : Math.random() non seedé à 5 endroits + règles intercalées dont
+ *    les draws décalaient le flux aléatoire des paliers inférieurs.
+ */
+export function rewritePass(
+  text: string,
+  intensity: HumanizeIntensity,
+  mode: HumanizeMode,
+  rng: Rng = createSeededRng(randomSeed()),
+): { text: string; changeLog: ChangeLog[] } {
   let result = text;
   const changeLog: ChangeLog[] = [];
   const rank = INTENSITY_RANK[intensity];
 
-  for (const rule of RULES) {
-    if (rule.minIntensity && INTENSITY_RANK[rule.minIntensity] > rank) continue;
-    if (rule.modes && !rule.modes.includes(mode)) continue;
+  const applicable = RULES
+    .filter((rule) => {
+      if (rule.minIntensity && INTENSITY_RANK[rule.minIntensity] > rank) return false;
+      if (rule.modes && !rule.modes.includes(mode)) return false;
+      return true;
+    })
+    // Array.prototype.sort est stable (ES2019+) : l'ordre de déclaration
+    // est préservé à l'intérieur d'un même palier.
+    .sort(
+      (a, b) =>
+        INTENSITY_RANK[a.minIntensity ?? "light"] - INTENSITY_RANK[b.minIntensity ?? "light"],
+    );
 
-    result = result.replace(rule.regex, (match, ...groups) => {
-      let replacement: string;
-      if (typeof rule.to === "function") replacement = rule.to(match, ...groups);
-      else if (Array.isArray(rule.to)) replacement = pick(rule.to);
-      else replacement = rule.to;
-      if (replacement === match) return match;
-      changeLog.push({ type: rule.type, original: match.trim(), replacement: replacement.trim(), reason: rule.reason });
-      return replacement;
-    });
+  const previousRng = activeRng;
+  activeRng = rng;
+  try {
+    for (const rule of applicable) {
+      result = result.replace(rule.regex, (match, ...groups) => {
+        let replacement: string;
+        if (typeof rule.to === "function") replacement = rule.to(match, ...groups);
+        else if (Array.isArray(rule.to)) replacement = pick(rule.to);
+        else replacement = rule.to;
+        if (replacement === match) return match;
+        changeLog.push({ type: rule.type, original: match.trim(), replacement: replacement.trim(), reason: rule.reason });
+        return replacement;
+      });
+    }
+  } finally {
+    activeRng = previousRng;
   }
 
   // Nettoyage des espaces résiduels après suppressions.
@@ -1327,6 +1375,9 @@ export function performHumanize(inputText: string, options: HumanizeOptions = {}
   const intensity = options.intensity ?? "moderate";
   const mode = options.mode ?? "naturel";
   const maxPasses = options.maxPasses ?? 5;
+  // Un seul flux RNG pour tout l'appel (toutes les passes) : graine omise =
+  // variété inter-appels conservée ; graine fournie = reproductibilité totale.
+  const rng = createSeededRng(options.seed ?? randomSeed());
 
   // 1. Analyse initiale
   const scoreBefore = analyzeText(inputText).score;
@@ -1347,7 +1398,7 @@ export function performHumanize(inputText: string, options: HumanizeOptions = {}
   const loopLimit = target !== undefined ? maxPasses : 1;
 
   for (let i = 0; i < loopLimit; i++) {
-    const { text, changeLog: passLog } = rewritePass(current, intensity, mode);
+    const { text, changeLog: passLog } = rewritePass(current, intensity, mode, rng);
     passes++;
     current = text;
     changeLog.push(...passLog);

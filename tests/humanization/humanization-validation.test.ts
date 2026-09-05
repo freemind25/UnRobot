@@ -104,14 +104,39 @@ describe('QAF-2-C : Validation de l\'humanisation', () => {
   // ── 4. Intensités ──────────────────────────────────────────────
 
   describe('Intensités croissantes', () => {
-    // FIXME(product): invariant de monotonie violé par le moteur actuel — sur AI_TEXT_FR,
-    // light applique 4 modifications et aggressive seulement 3 (jeux de règles par intensité
-    // non superposés). Bug produit documenté et remonté au porteur dans la PR S1.
-    it.skip('aggressive produit plus de modifications que light', () => {
-      const light = performHumanize(AI_TEXT_FR, { intensity: 'light' });
-      const aggressive = performHumanize(AI_TEXT_FR, { intensity: 'aggressive' });
-      // Aggressive ne peut pas produire moins de modifications que light
-      expect(aggressive.modificationsCount).toBeGreaterThanOrEqual(light.modificationsCount);
+    // Décision D4 : RNG seedé + tri stable des règles par palier → le
+    // sous-ensemble « light » est appliqué de façon bit-identique quelle que
+    // soit l'intensité (même texte + même graine). L'invariant de monotonie
+    // est donc vrai PAR CONSTRUCTION ; on le vérifie sur plusieurs graines
+    // pour couvrir les différents tirages de variantes.
+    it('aggressive ≥ moderate ≥ light en nombre de modifications (multi-graines)', () => {
+      const seeds = [1, 42, 1337, 20260905, 987654321];
+      for (const seed of seeds) {
+        const light = performHumanize(AI_TEXT_FR, { intensity: 'light', seed });
+        const moderate = performHumanize(AI_TEXT_FR, { intensity: 'moderate', seed });
+        const aggressive = performHumanize(AI_TEXT_FR, { intensity: 'aggressive', seed });
+        expect(moderate.modificationsCount).toBeGreaterThanOrEqual(light.modificationsCount);
+        expect(aggressive.modificationsCount).toBeGreaterThanOrEqual(moderate.modificationsCount);
+      }
+    });
+
+    it('même graine → sortie strictement identique (déterminisme)', () => {
+      const a = performHumanize(AI_TEXT_FR, { intensity: 'moderate', seed: 42 });
+      const b = performHumanize(AI_TEXT_FR, { intensity: 'moderate', seed: 42 });
+      expect(b.humanizedText).toBe(a.humanizedText);
+      expect(b.modificationsCount).toBe(a.modificationsCount);
+      expect(b.changeLog).toEqual(a.changeLog);
+    });
+
+    it('graines différentes → sorties différentes (variété conservée)', () => {
+      const a = performHumanize(AI_TEXT_FR, { intensity: 'aggressive', seed: 1 });
+      const b = performHumanize(AI_TEXT_FR, { intensity: 'aggressive', seed: 2 });
+      // Sur un texte riche en règles, deux flux de variantes distincts ne
+      // produisent presque jamais exactement le même journal complet.
+      const sameLog =
+        a.changeLog.length === b.changeLog.length &&
+        a.changeLog.every((entry, i) => entry.replacement === b.changeLog[i].replacement);
+      expect(sameLog).toBe(false);
     });
 
     it('le changeLog est cohérent avec modificationsCount', () => {

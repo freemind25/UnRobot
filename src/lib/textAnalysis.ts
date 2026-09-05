@@ -12,7 +12,7 @@
 import { splitSentences } from "./utils";
 import { clampScore as clamp } from "./utils";
 import { detectHumanization, type HumanizationDetectionResult, type TextClassification } from "./humanizationDetector";
-import { runModule, type AnalysisContext } from "./analysisRegistry";
+import { runAllModules, type AnalysisContext } from "./analysisRegistry";
 import { AI_PATTERNS, type PatternDef } from "./patterns";
 import { knowledge } from "./knowledge/registry";
 import { runPatternEngine } from "./patternEngine";
@@ -277,6 +277,40 @@ function computeRRFScore(
 // ── Orchestrateur principal ──────────────────────────────────────────
 
 /** Analyse complète d'un texte. Pure, déterministe (hors aléatoire : aucun). */
+/**
+ * Modules exécutés par analyzeText, dans l'ordre HISTORIQUE des appels
+ * (l'ordre détermine celui des `details`). `withData` reproduit exactement
+ * l'appel historique à evaluateDetails : certaines entrées recevaient les
+ * data du module, d'autres non. Les modules observation-only
+ * (styleStability, identityConfidence, styleDrift) ne produisent PAS de
+ * détails et leurs scores sont aliasés avec leurs défauts historiques (-1).
+ */
+const ANALYZE_MODULE_SPECS: readonly { id: string; withData: boolean }[] = [
+  { id: "burstiness", withData: false },
+  { id: "vocabulary", withData: true },
+  { id: "transition", withData: true },
+  { id: "perfection", withData: false },
+  { id: "voice", withData: true },
+  { id: "perplexity", withData: true },
+  { id: "depth", withData: false },
+  { id: "structure", withData: false },
+  { id: "semanticRepetition", withData: true },
+  { id: "personalization", withData: false },
+  { id: "paraphrase", withData: false },
+  { id: "style", withData: true },
+  { id: "paragraphBalance", withData: false },
+  { id: "entropy", withData: true },
+  { id: "compressionRatio", withData: true },
+  { id: "zipf", withData: true },
+  { id: "passiveVoice", withData: true },
+  { id: "questionAvoidance", withData: true },
+  { id: "orthographicPerfection", withData: true },
+  { id: "structuralRichness", withData: true },
+  { id: "structuralUniformity", withData: true },
+];
+
+const ANALYZE_MODULE_IDS = ANALYZE_MODULE_SPECS.map((s) => s.id);
+
 export function analyzeText(text: string): AIAnalysisResult {
   if (!text || text.length < MIN_ANALYSIS_LENGTH) {
     const emptyFingerprint: StyleFingerprint = { sentenceLength: 0, vocabularyDensity: 0, connectorRate: 0, repetitionRate: 0, complexity: 0, personalMarkers: 0 };
@@ -330,109 +364,49 @@ export function analyzeText(text: string): AIAnalysisResult {
   const uniqueWords = new Set(words);
   const ctx: AnalysisContext = { sentences, words, sentenceLengths, wordFreq, uniqueWords, textLength: text.length };
 
-  // ── Modules d'analyse ─────────────────────────────────────────────
+  // ── Modules d'analyse (exécution centralisée via le registre) ──────
+  // Ordre des details et pattern data/no-data préservés à l'identique
+  // (cf. ANALYZE_MODULE_SPECS) ; comportement historique inchangé.
+  const { scores: moduleScores, data: moduleData } = runAllModules(text, ctx, ANALYZE_MODULE_IDS);
   const details: AnalysisDetail[] = [];
+  for (const spec of ANALYZE_MODULE_SPECS) {
+    details.push(
+      ...evaluateDetails(spec.id, moduleScores.get(spec.id) ?? 0, spec.withData ? moduleData.get(spec.id) : undefined),
+    );
+  }
 
-  const burstinessResult = runModule("burstiness", text, ctx);
-  const burstinessScore = burstinessResult?.score ?? 0;
-  const avgLength = (burstinessResult?.data?.avgLength as number) ?? 0;
-  details.push(...evaluateDetails("burstiness", burstinessScore));
+  // Alias des scores (noms historiques) — l'agrégation aval reste inchangée.
+  const ms = (id: string, def = 0): number => moduleScores.get(id) ?? def;
+  const burstinessScore = ms("burstiness");
+  const vocabularyScore = ms("vocabulary");
+  const transitionScore = ms("transition");
+  const perfectionScore = ms("perfection");
+  const voiceScore = ms("voice");
+  const perplexityScore = ms("perplexity");
+  const depthScore = ms("depth");
+  const structureScore = ms("structure");
+  const semanticRepetitionScore = ms("semanticRepetition");
+  const personalizationScore = ms("personalization");
+  const paraphraseScore = ms("paraphrase");
+  const styleScore = ms("style");
+  const paragraphBalanceScore = ms("paragraphBalance");
+  const entropyScore = ms("entropy");
+  const compressionRatioScore = ms("compressionRatio");
+  const zipfScore = ms("zipf");
+  const passiveVoiceScore = ms("passiveVoice");
+  const questionAvoidanceScore = ms("questionAvoidance");
+  const orthographicPerfectionScore = ms("orthographicPerfection");
+  const structuralRichnessScore = ms("structuralRichness");
+  const structuralUniformityScore = ms("structuralUniformity");
+  const styleStabilityScore = ms("styleStability");
+  const identityConfidenceScore = ms("identityConfidence", -1);
+  const styleDriftScore = ms("styleDrift", -1);
 
-  const vocabResult = runModule("vocabulary", text, ctx);
-  const vocabularyScore = vocabResult?.score ?? 0;
-  details.push(...evaluateDetails("vocabulary", vocabularyScore, vocabResult?.data));
-
-  const transResult = runModule("transition", text, ctx);
-  const transitionScore = transResult?.score ?? 0;
-  details.push(...evaluateDetails("transition", transitionScore, transResult?.data));
-
-  const perfectionResult = runModule("perfection", text, ctx);
-  const perfectionScore = perfectionResult?.score ?? 0;
-  details.push(...evaluateDetails("perfection", perfectionScore));
-
-  const voiceResult = runModule("voice", text, ctx);
-  const voiceScore = voiceResult?.score ?? 0;
-  details.push(...evaluateDetails("voice", voiceScore, voiceResult?.data));
-
-  const perplexityResult = runModule("perplexity", text, ctx);
-  const perplexityScore = perplexityResult?.score ?? 0;
-  details.push(...evaluateDetails("perplexity", perplexityScore, perplexityResult?.data));
-
-  const depthResult = runModule("depth", text, ctx);
-  const depthScore = depthResult?.score ?? 0;
-  const digits = (depthResult?.data?.digitCount as number) ?? 0;
-  const properNouns = (depthResult?.data?.properNounCount as number) ?? 0;
-  details.push(...evaluateDetails("depth", depthScore));
-
-  const structureResult = runModule("structure", text, ctx);
-  const structureScore = structureResult?.score ?? 0;
-  details.push(...evaluateDetails("structure", structureScore));
-
-  const repResult = runModule("semanticRepetition", text, ctx);
-  const semanticRepetitionScore = repResult?.score ?? 0;
-  details.push(...evaluateDetails("semanticRepetition", semanticRepetitionScore, repResult?.data));
-
-  const personalizationResult = runModule("personalization", text, ctx);
-  const personalizationScore = personalizationResult?.score ?? 0;
-  details.push(...evaluateDetails("personalization", personalizationScore));
-
-  const paraphraseResult = runModule("paraphrase", text, ctx);
-  const paraphraseScore = paraphraseResult?.score ?? 0;
-  details.push(...evaluateDetails("paraphrase", paraphraseScore));
-
-  const styleResult = runModule("style", text, ctx);
-  const styleScore = styleResult?.score ?? 0;
-  details.push(...evaluateDetails("style", styleScore, styleResult?.data));
-  const styleFingerprint: StyleFingerprint = JSON.parse((styleResult?.data?.fingerprint as string) ?? "{}");
-
-  const paragraphBalanceResult = runModule("paragraphBalance", text, ctx);
-  const paragraphBalanceScore = paragraphBalanceResult?.score ?? 0;
-  details.push(...evaluateDetails("paragraphBalance", paragraphBalanceScore));
-
-  const entropyResult = runModule("entropy", text, ctx);
-  const entropyScore = entropyResult?.score ?? 0;
-  details.push(...evaluateDetails("entropy", entropyScore, entropyResult?.data));
-
-  const crResult = runModule("compressionRatio", text, ctx);
-  const compressionRatioScore = crResult?.score ?? 0;
-  details.push(...evaluateDetails("compressionRatio", compressionRatioScore, crResult?.data));
-
-  const zipfResult = runModule("zipf", text, ctx);
-  const zipfScore = zipfResult?.score ?? 0;
-  details.push(...evaluateDetails("zipf", zipfScore, zipfResult?.data));
-
-  const pvResult = runModule("passiveVoice", text, ctx);
-  const passiveVoiceScore = pvResult?.score ?? 0;
-  details.push(...evaluateDetails("passiveVoice", passiveVoiceScore, pvResult?.data));
-
-  // ── Modules Turing Test Insights (Sprint T) ────────────────────
-  const qaResult = runModule("questionAvoidance", text, ctx);
-  const questionAvoidanceScore = qaResult?.score ?? 0;
-  details.push(...evaluateDetails("questionAvoidance", questionAvoidanceScore, qaResult?.data));
-
-  const opResult = runModule("orthographicPerfection", text, ctx);
-  const orthographicPerfectionScore = opResult?.score ?? 0;
-  details.push(...evaluateDetails("orthographicPerfection", orthographicPerfectionScore, opResult?.data));
-
-  // ── Observation-only : Structural Richness (weight=0) ──────────────
-  const srResult = runModule("structuralRichness", text, ctx);
-  const structuralRichnessScore = srResult?.score ?? 0;
-  details.push(...evaluateDetails("structuralRichness", structuralRichnessScore, srResult?.data));
-
-  // ── Observation-only : Structural Uniformity (weight=0) ─────────────
-  const suResult = runModule("structuralUniformity", text, ctx);
-  const structuralUniformityScore = suResult?.score ?? 0;
-  details.push(...evaluateDetails("structuralUniformity", structuralUniformityScore, suResult?.data));
-
-  // ── Modules d'observation (poids 0) ──────────────────────────────
-  const stabilityResult = runModule("styleStability", text, ctx);
-  const styleStabilityScore = stabilityResult?.score ?? 0;
-
-  const icResult = runModule("identityConfidence", text, ctx);
-  const identityConfidenceScore = icResult?.score ?? -1;
-
-  const driftResult = runModule("styleDrift", text, ctx);
-  const styleDriftScore = driftResult?.score ?? -1;
+  // Données ad hoc consommées par l'agrégation (extractions historiques).
+  const avgLength = (moduleData.get("burstiness")?.avgLength as number) ?? 0;
+  const digits = (moduleData.get("depth")?.digitCount as number) ?? 0;
+  const properNouns = (moduleData.get("depth")?.properNounCount as number) ?? 0;
+  const styleFingerprint: StyleFingerprint = JSON.parse((moduleData.get("style")?.fingerprint as string) ?? "{}");
 
   // ── Pattern Engine ────────────────────────────────────────────────
   const { patternCount, patternPoints, patternHits, details: patternDetails } = runPatternEngine(text, sentences);

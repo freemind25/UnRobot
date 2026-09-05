@@ -94,21 +94,31 @@ export function runModule(
 }
 
 /**
- * Exécute tous les modules enregistrés.
- * Retourne un Map id → score et le total pondéré.
+ * Exécute tous les modules enregistrés — ou le sous-ensemble `ids` si fourni.
+ * Retourne les scores, les data par module et le total pondéré par le poids
+ * statique de chaque module. NB : le score composite PRODUCTION (analyzeText)
+ * utilise les poids du LIC (knowledge.compositeWeights), pas `weightedSum`.
  */
 export function runAllModules(
   text: string,
   ctx: AnalysisContext,
-): { scores: Map<string, number>; weightedSum: number } {
+  ids?: readonly string[],
+): {
+  scores: Map<string, number>;
+  data: Map<string, Record<string, number | string | boolean> | undefined>;
+  weightedSum: number;
+} {
+  const mods = ids ? analysisModules.filter((m) => ids.includes(m.id)) : analysisModules;
   const scores = new Map<string, number>();
+  const data = new Map<string, Record<string, number | string | boolean> | undefined>();
   let weightedSum = 0;
 
-  for (const mod of analysisModules) {
+  for (const mod of mods) {
     const result = mod.execute(text, ctx);
     scores.set(mod.id, result.score);
+    data.set(mod.id, result.data);
     weightedSum += result.score * mod.weight;
   }
 
-  return { scores, weightedSum };
+  return { scores, data, weightedSum };
 }

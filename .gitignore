@@ -56,3 +56,6 @@ test-results/
 # Artefacts Stryker
 stryker-setup-*.js
 .stryker-tmp/
+
+# Lockfile unique : npm (CI = npm install/cache npm). bun.lock local non suivi.
+bun.lock

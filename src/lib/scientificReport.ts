@@ -57,7 +57,7 @@ function indicatorCard(ind: ForensicIndicator): string {
 function sectionMethodology(r: AIAnalysisResult, meta: ScientificReportMeta): ScientificReportSection {
   const content = `
     <p>Ce rapport a été généré le <strong>${meta.generatedAt}</strong> par le moteur d'analyse UnRobot v${meta.version}.
-    L'analyse est réalisée <strong>100% localement</strong>, sans appel à un serveur externe ni à une API cloud.</p>
+    L'analyse est réalisée <strong>localement</strong> — vos textes ne quittent pas votre machine (polices Google au chargement ; passerelle LLM uniquement si vous l'activez).</p>
 
     <h3>Texte analysé</h3>
     <table style="border-collapse:collapse;width:100%;font-size:12px">

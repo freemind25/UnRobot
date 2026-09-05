@@ -5,7 +5,7 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", "public", "vscode-extension", "stryker-setup-*.js", "scripts", "benchmarks", "upload", "download", "generate_body.py", "coverage", "playwright-report", "reports", ".venv-odl"] },
+  { ignores: ["dist", "public", "vscode-extension", "stryker-setup-*.js", "scripts", "benchmarks", "upload", "download", "coverage", "playwright-report", "reports", ".venv-odl"] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],

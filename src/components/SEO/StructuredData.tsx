@@ -22,7 +22,7 @@ const organizationSchema = {
   url: SITE_URL,
   logo: LOGO_URL,
   description:
-    "UnRobot est une plateforme francophone d'analyse et d'humanisation de textes IA. Détection, humanisation, analyse forensique et rapports scientifiques — traitement 100% local.",
+    "UnRobot est une plateforme francophone d'analyse et d'humanisation de textes IA. Détection, humanisation, analyse forensique et rapports scientifiques — traitement local : vos textes ne quittent pas votre machine.",
   sameAs: [],
   contactPoint: {
     "@type": "ContactPoint",
@@ -60,7 +60,7 @@ const softwareAppSchema = {
   applicationCategory: "MultimediaApplication",
   operatingSystem: "Web",
   description:
-    "Plateforme d'intelligence textuelle avancée. Détection IA, humanisation en 7 modes, analyse forensique, rapports scientifiques, et centre d'innovation — le tout avec un traitement 100% local.",
+    "Plateforme d'intelligence textuelle avancée. Détection IA, humanisation en 7 modes, analyse forensique, rapports scientifiques, et centre d'innovation — traitement local, aucune donnée envoyée.",
   offers: {
     "@type": "Offer",
     price: "0",
@@ -83,7 +83,7 @@ const softwareAppSchema = {
     "Rapports scientifiques exportables",
     "Centre d'innovation",
     "Knowledge Packs",
-    "Traitement 100% local — aucune donnée envoyée",
+    "Traitement local — vos textes ne quittent pas votre machine",
   ],
 };
 

@@ -334,7 +334,7 @@ export function downloadReportPDF(data: ReportData) {
   <img src="${logoSrc}" alt="UnRobot" onerror="this.style.display='none'" />
   <div>
     <h1>Rapport d'analyse</h1>
-    <div class="muted">Généré le ${new Date(data.generatedAt).toLocaleString("fr-FR")} — Traitement 100% local</div>
+    <div class="muted">Généré le ${new Date(data.generatedAt).toLocaleString("fr-FR")} — Traitement local — vos textes ne quittent pas votre machine</div>
   </div>
 </div>
 
@@ -400,7 +400,7 @@ ${a?.styleFingerprint ? `
 </div>
 
 <div class="footer">
-  <span>UnRobot — Détection d'IA 100% locale</span>
+  <span>UnRobot — Détection d'IA, traitement local</span>
   <span>${new Date(data.generatedAt).toLocaleString("fr-FR")}</span>
 </div>
 
@@ -438,7 +438,7 @@ export function downloadScientificReport(data: ReportData) {
 </style></head><body>
 <div class="header">
   <div><h1>${escapeHtml(report.meta.title)}</h1>
-  <div class="muted">UnRobot v${report.meta.version} — ${report.meta.generatedAt} — Traitement 100% local</div>
+  <div class="muted">UnRobot v${report.meta.version} — ${report.meta.generatedAt} — Traitement local — vos textes ne quittent pas votre machine</div>
   <div class="muted">${report.meta.wordCount} mots · ${report.meta.sentenceCount} phrases · ${report.meta.charCount} car. · ${report.meta.language.toUpperCase()}</div>
   </div>
 </div>
@@ -498,7 +498,7 @@ export function downloadReportDOCX(data: ReportData): void {
 </head>
 <body>
   <h1>Rapport UnRobot — Analyse IA</h1>
-  <p class="muted">Date : ${new Date(data.generatedAt).toLocaleString("fr-FR")} — Traitement 100% local</p>
+  <p class="muted">Date : ${new Date(data.generatedAt).toLocaleString("fr-FR")} — Traitement local — vos textes ne quittent pas votre machine</p>
 
   <h2>Score global</h2>
   <p>Score IA : <span class="score">${a?.score ?? "—"}%</span></p>
@@ -511,7 +511,7 @@ export function downloadReportDOCX(data: ReportData): void {
   <h2>Résumé des détails</h2>
   <ol>${detailsItems}</ol>
 
-  <p class="muted" style="margin-top:18pt">Généré par UnRobot — Détection d'IA 100% locale</p>
+  <p class="muted" style="margin-top:18pt">Généré par UnRobot — traitement local, vos textes ne quittent pas votre machine</p>
 </body></html>`;
 
   const blob = new Blob([html], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });

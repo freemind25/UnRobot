@@ -61,7 +61,7 @@ export function exportReportMarkdown(analysis: AIAnalysisResult, text: string, h
   // ── Header ──
   let md = H1 + "Rapport scientifique d'analyse IA\n\n";
   md += "> **UnRobot v" + version + "** | " + generatedAt + " | " + words.length + " mots | " + sentences.length + " phrases | " + text.length + " car. | Langue : " + language.toUpperCase() + "\n\n";
-  md += "> Traitement **100% local** — aucune donnée envoyée à un serveur externe.\n\n";
+  md += "> Traitement **local** — vos textes ne quittent pas votre machine (passerelle LLM uniquement si vous l'activez).\n\n";
   md += "---\n\n";
 
   // ── Executive Summary ──
@@ -218,7 +218,7 @@ export function exportReportMarkdown(analysis: AIAnalysisResult, text: string, h
     ["Module", "Score"],
     metrics.map(function (item) { return [item[0], String(item[1])]; }),
   );
-  md += "\n\n---\n*Rapport généré le " + generatedAt + " par UnRobot v" + version + " — Analyse 100% locale*\n";
+  md += "\n\n---\n*Rapport généré le " + generatedAt + " par UnRobot v" + version + " — Analyse locale (vos textes restent sur votre machine)*\n";
 
   return md;
 }

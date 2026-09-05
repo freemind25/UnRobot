@@ -155,7 +155,7 @@ describe("EXP — Markdown Export", () => {
     expect(md).toContain("UnRobot v3.0");
     expect(md).toContain("mots");
     expect(md).toContain("Langue :");
-    expect(md).toContain("100% local");
+    expect(md).toContain("Traitement **local**");
   });
 
   it("génère des tableaux Markdown correctement formatés", () => {
@@ -354,7 +354,7 @@ describe("EXP — Markdown Table Format", () => {
     const analysis = makeAnalysis();
     const md = exportReportMarkdown(analysis, SAMPLE_TEXT);
 
-    expect(md).toContain("Analyse 100% locale");
+    expect(md).toContain("Analyse locale (vos textes restent sur votre machine)");
     expect(md).toContain("UnRobot v3.0");
   });
 });

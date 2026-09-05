@@ -138,7 +138,7 @@ function addPageTemplate(doc: jsPDF, owner: OwnerInfo, ref: string, pageCount: n
 
   doc.setFontSize(7);
   doc.setTextColor(138, 133, 120);
-  doc.text(`UnRobot — Detection d'IA 100% locale`, margin, footerY);
+  doc.text(`UnRobot — Détection d'IA, traitement local`, margin, footerY);
   if (owner.name && owner.name !== "Utilisateur UnRobot") {
     doc.text(owner.name, pageW / 2, footerY, { align: "center" });
   }
@@ -177,7 +177,7 @@ export async function downloadReportPDFNative(data: ReportData): Promise<void> {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
   doc.setTextColor(138, 133, 120);
-  doc.text("Genere le " + formatDate(data.generatedAt) + " — Traitement 100% local", margin, y);
+  doc.text("Genere le " + formatDate(data.generatedAt) + " — Traitement local — vos textes ne quittent pas votre machine", margin, y);
   y += 4;
   doc.text("Proprietaire : " + owner.name + (owner.email ? " | " + owner.email : ""), margin, y);
   y += 4;

@@ -1,7 +1,6 @@
 import React, { Suspense, lazy } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { I18nProvider } from "@/i18n";
@@ -18,8 +17,6 @@ const Forensics = lazy(() => import("./pages/Forensics"));
 const Labs = lazy(() => import("./pages/Labs"));
 const InnovationCenter = lazy(() => import("./pages/InnovationCenter"));
 const NotFound = lazy(() => import("./pages/NotFound"));
-
-const queryClient = new QueryClient();
 
 /** Fallback de chargement de route (design cohérent avec le shell). */
 const RouteLoader: React.FC = () => (
@@ -38,7 +35,6 @@ const App = () => (
     <BrowserRouter>
       <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
         <I18nProvider>
-        <QueryClientProvider client={queryClient}>
           <TooltipProvider>
             <Sonner position="top-center" richColors closeButton />
             <ErrorBoundary>
@@ -59,7 +55,6 @@ const App = () => (
               </AnalysisProvider>
             </ErrorBoundary>
           </TooltipProvider>
-        </QueryClientProvider>
         </I18nProvider>
       </ThemeProvider>
     </BrowserRouter>

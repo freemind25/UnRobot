@@ -49,12 +49,14 @@ describe('UR-001: Dataset Exclusion from Build', () => {
       expect(viteConfig).toContain('build')
     })
 
-    it('vite config has mode parameter for conditional logic', () => {
+    it('vite config no longer depends on lovable-tagger (D7 — retrait template Lovable)', () => {
       const viteConfig = fs.readFileSync(
         path.join(PROJECT_ROOT, 'vite.config.ts'), 'utf-8'
       )
-      // The config uses mode for conditional plugin inclusion
-      expect(viteConfig).toContain('mode')
+      // Le plugin dev-only du template Lovable a été retiré (P6/D7) :
+      // l'invariant utile est son ABSENCE, pas la logique conditionnelle.
+      expect(viteConfig).not.toContain('lovable-tagger')
+      expect(viteConfig).not.toContain('componentTagger')
     })
 
     it('vite config has build output configuration', () => {

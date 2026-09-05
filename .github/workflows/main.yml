@@ -13,6 +13,11 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
+    # Garde-fou secrets (incident MISTRAL_API_KEY — cf. docs/security/incident-mistral-key.md).
+    # Doit passer AVANT toute autre étape ; scanne tous les fichiers trackés.
+    - name: Secret scan (anti credential-leak)
+      run: bash scripts/check-secrets.sh --all
+
     - name: Use Node.js
       uses: actions/setup-node@v4
       with:

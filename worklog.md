@@ -264,3 +264,21 @@ Stage Summary:
 - Dépôt distant canonisé sur l'historique purgé ; ancien historique exposé remplacé (force-push).
 - Ruleset « protection » restauré à l'identique après l'opération.
 - Reste au porteur : rotation du jeton partagé en conversation (recommandé), purge cache GitHub Support, validation runtime Tauri.
+
+---
+Task ID: S3-windows-installer
+Agent: main
+Task: Préparation de l'exécutable Windows (installateur) + plan de viabilité
+
+Work Log:
+- Constat : aucune release ne contenait d'installateur Windows (v2.3.0 = zip web uniquement) ; la CI ne compilait pas l'app Tauri ; @tauri-apps/cli absent des devDependencies (npm run tauri:build inopérant) ; versions incohérentes (0.0.0 / 0.1.0 vs 2.3.0).
+- Ajout de @tauri-apps/cli@2.11.4 en devDependency (package.json + package-lock.json).
+- Alignement des versions sur 2.3.1 : package.json, src-tauri/tauri.conf.json, src-tauri/Cargo.toml, src-tauri/Cargo.lock.
+- Nouveau workflow .github/workflows/tauri-release.yml : windows-latest, Node 22, Rust stable + rust-cache, npm install --legacy-peer-deps, npm run tauri:build (NSIS + MSI), zip portable (UnRobot_<ver>_x64-portable.zip), upload artefacts systématique, attachement à la release GitHub sur tag v* (softprops/action-gh-release, permissions contents:write).
+- Rédaction de docs/plan-viabilite.md : distribution, auto-update (tauri-plugin-updater), signature de code, versioning, sécurité, qualité, produit/UX, viabilité économique, support, roadmap P0-P2.
+- Tag v2.3.1 + release créés ; workflow déclenché pour produire les installateurs.
+
+Stage Summary:
+- Le .exe Windows devient téléchargeable depuis la release v2.3.1 (NSIS + MSI + portable), sans machine Windows locale.
+- Versions du dépôt désormais cohérentes (2.3.1 partout).
+- Reste au porteur : rotation jeton GitHub, éventuel certificat de signature Windows (SmartScreen), P1 auto-update.

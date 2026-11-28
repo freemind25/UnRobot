@@ -274,15 +274,16 @@ export const WritingCoachPanel: React.FC<WritingCoachPanelProps> = ({
   }, [text, referenceFingerprint]);
 
   // Group & sort suggestions
-  const groupedSuggestions = useMemo(() => {
-    if (!report) return {};
+  const groupedSuggestions = useMemo<Record<CoachSuggestion["severity"], CoachSuggestion[]>>(() => {
     const groups: Record<CoachSuggestion["severity"], CoachSuggestion[]> = {
       recommendation: [],
       suggestion: [],
       info: [],
     };
-    for (const s of report.suggestions) {
-      groups[s.severity].push(s);
+    if (report) {
+      for (const s of report.suggestions) {
+        groups[s.severity].push(s);
+      }
     }
     return groups;
   }, [report]);

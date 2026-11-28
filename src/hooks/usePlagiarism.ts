@@ -26,22 +26,19 @@ export const usePlagiarism = () => {
     // No more manual localStorage save — engine persists to IndexedDB
   }, []);
 
-  const checkPlagiarism = useCallback((text: string, config?: PlagiarismConfig): PlagiarismResult | null => {
+  const checkPlagiarism = useCallback((text: string, config?: PlagiarismConfig): void => {
     if (sizeRef.current === 0) {
       toast.error("Ajoutez au moins un document de référence.");
-      return null;
+      return;
     }
     setIsChecking(true);
     // analyzePlagiarism is now async (IndexedDB load), but we fire-and-forget
     // for UI responsiveness. The result is set when ready.
-    let result: PlagiarismResult = { overallScore: 0, maxSimilarity: 0, referencesChecked: 0, matches: [], analysisTimeMs: 0, inputShingleCount: 0 };
     analyzePlagiarism(text, config).then((r) => {
-      result = r;
       setLastResult(r);
       setIsChecking(false);
       if (r.overallScore > 0) { toast.warning(`Similarité : ${r.overallScore}%`); } else { toast.success("Aucune similarité détectée."); }
     }).catch(() => { setIsChecking(false); });
-    return null;
   }, []);
 
   const addRef = useCallback((text: string, name: string) => {

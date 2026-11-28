@@ -137,7 +137,7 @@ export const HumanizeLog: React.FC<HumanizeLogProps> = ({ changeLog, summary }) 
   }
 
   // Grouper par type
-  const grouped: Record<string, ChangeLog[]> = changeLog.reduce((acc, change) => {
+  const grouped = changeLog.reduce<Record<string, ChangeLog[]>>((acc, change) => {
     if (!acc[change.type]) acc[change.type] = [];
     acc[change.type].push(change);
     return acc;

@@ -4,11 +4,11 @@
  * Couvre src/** ET tests/** (les fichiers de tests/ étaient historiquement
  * exclus par erreur de configuration — cf. PR S1).
  *
- * Exclusions documentées :
- * - tests/** nécessitant `tests/datasets/n1/index` : ce module de corpus N1
- *   n'a JAMAIS été commité dans le dépôt (présent uniquement en local chez
- *   l'auteur) — ces suites sont donc non exécutables en l'état. À réintégrer
- *   dès que le dataset est commité (décision remontée au porteur du projet).
+ * Corpus N1 : `tests/datasets/n1/index.ts` lit le corpus depuis la variable
+ * d'environnement `N1_CORPUS_PATH` (le corpus n'a jamais été commité). Les 5
+ * suites N1 sont incluses et se déclarent `skip` d'elles-mêmes quand la
+ * variable est absente — pas de faux vert, pas de données inventées. Pour les
+ * exécuter : `N1_CORPUS_PATH=/chemin/vers/corpus npm test`.
  *   [D5] tests/unit/corpus-n1-validation.test.ts : supprimé — sa couverture
  *   générique (schéma Zod, unicité des IDs, distribution) est déjà assurée
  *   par src/lib/__tests__/corpus-schema.test.ts sur les corpus commités.
@@ -25,12 +25,6 @@ export default defineConfig({
     exclude: [
       "**/node_modules/**",
       "**/.git/**",
-      // Corpus N1 non commité → 5 suites non exécutables (cf. en-tête)
-      "tests/regression/n1-regression.test.ts",
-      "tests/regression/reproducibility.test.ts",
-      "tests/scientific/metric-validation.test.ts",
-      "tests/scientific/reference-values.test.ts",
-      "tests/unit/explainability.test.ts",
       // Générateur de baseline perf, non déterministe en CI (cf. en-tête)
       "src/lib/__tests__/perf-baseline.test.ts",
     ],

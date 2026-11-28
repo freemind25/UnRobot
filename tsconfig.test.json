@@ -17,14 +17,10 @@
     "tests/**/*.tsx",
     "vitest.setup.ts"
   ],
+  // Plus aucune exclusion : les suites N1 importent désormais
+  // tests/datasets/n1/index.ts, qui charge le corpus depuis N1_CORPUS_PATH
+  // (vide → suites skip) au lieu d'un module inexistant.
   "exclude": [
-    "node_modules",
-    // Suites N1 non exécutables : le corpus tests/datasets/n1 n'a jamais été
-    // commité (mêmes exclusions que vitest.config.mjs).
-    "tests/regression/n1-regression.test.ts",
-    "tests/regression/reproducibility.test.ts",
-    "tests/scientific/metric-validation.test.ts",
-    "tests/scientific/reference-values.test.ts",
-    "tests/unit/explainability.test.ts"
+    "node_modules"
   ]
 }

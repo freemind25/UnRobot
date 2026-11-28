@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 interface Props {
   result: PlagiarismResult | null; isChecking: boolean; corpusSize: number; references: ReferenceDocument[];
-  onCheck: (text: string) => PlagiarismResult; onAddRef: (text: string, name: string) => void;
+  onCheck: (text: string) => void; onAddRef: (text: string, name: string) => void;
   onRemoveRef: (id: string) => void; onClearAllRefs: () => void; onImportFile: (file: File) => Promise<void>; inputText: string;
 }
 

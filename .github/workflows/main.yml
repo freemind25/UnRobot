@@ -31,15 +31,16 @@ jobs:
       run: npm run typecheck
 
     # ── Dette TypeScript : ratchets (scripts/typecheck-ratchet.mjs) ──────────
-    # Les tests n'étaient couverts par aucun typecheck, et src/lib n'était vérifié
-    # qu'avec strict:false. Ces deux étapes plafonnent la dette par fichier.
-    # État livré : src/lib est à 0 erreur stricte (plafond 0 → bloquant),
-    # les tests restent à 49 erreurs plafonnées, à résorber fichier par fichier.
-    # Après correction, régénérer le plafond : npm run typecheck:<scope>:update
+    # Les tests n'étaient couverts par aucun typecheck, et seuls src/lib l'étaient
+    # en strict. Ces deux étapes couvrent maintenant tests/** et tout src/ en
+    # strict, avec un plafond par fichier.
+    # État livré : 0 erreur sur les deux périmètres (plafond 0 → bloquant).
+    # Toute nouvelle erreur fait échouer la CI ; après un correctif, régénérer
+    # le plafond : npm run typecheck:<scope>:update
     - name: Typecheck des tests (ratchet)
       run: npm run typecheck:tests
 
-    - name: Typecheck strict src/lib (ratchet)
+    - name: Typecheck strict src (ratchet)
       run: npm run typecheck:strict
 
     - name: Lint

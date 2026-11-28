@@ -22,8 +22,8 @@ const describeN1 = describe.skipIf(!hasN1Corpus);
 
 function buildCtx(text: string): AnalysisContext {
   const sentences = splitSentences(text);
-  const words = text.toLowerCase().match(/[\\p{L}\\p{N}]+/gu) || [];
-  const sentenceLengths = sentences.map((s) => s.trim().split(/\\s+/).filter(Boolean).length);
+  const words = text.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
+  const sentenceLengths = sentences.map((s) => s.trim().split(/\s+/).filter(Boolean).length);
   const wordFreq = new Map<string, number>();
   for (const w of words) wordFreq.set(w, (wordFreq.get(w) || 0) + 1);
   return { sentences, words, sentenceLengths, wordFreq, uniqueWords: new Set(words), textLength: text.length };

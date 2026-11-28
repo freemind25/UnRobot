@@ -1,0 +1,23 @@
+{
+  // Cible de la migration TypeScript strict de src/lib.
+  // Le nombre d'erreurs est plafonné par fichier via scripts/typecheck-ratchet.mjs
+  // (baseline : tsconfig.strict-baseline.json). Les options sont listées
+  // explicitement, plutôt que via "strict": true seul, pour documenter le périmètre
+  // et permettre d'activer noUncheckedIndexedAccess / exactOptionalPropertyTypes
+  // dans un second temps.
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "strict": true,
+    "noImplicitAny": true,
+    "noImplicitThis": true,
+    "alwaysStrict": true,
+    "strictNullChecks": true,
+    "strictFunctionTypes": true,
+    "strictBindCallApply": true,
+    "strictPropertyInitialization": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["src/lib/**/*.ts"],
+  "exclude": ["src/**/__tests__"]
+}

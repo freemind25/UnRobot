@@ -1,0 +1,26 @@
+{
+  "$comment": "Plafond d'erreurs TypeScript par fichier. Régénéré par `node scripts/typecheck-ratchet.mjs --update`. Un fichier absent d'ici doit être exempt d'erreurs.",
+  "project": "tsconfig.test.json",
+  "generatedAt": "2026-11-28T11:26:57.989Z",
+  "total": 49,
+  "files": {
+    "src/components/__tests__/core-components.test.tsx": 15,
+    "src/components/__tests__/pages-components.test.tsx": 7,
+    "src/lib/__tests__/humanization-validation.test.ts": 3,
+    "src/lib/__tests__/observatory-phases.test.ts": 3,
+    "src/lib/__tests__/pli-modules.test.ts": 3,
+    "src/lib/__tests__/corpus-schema.test.ts": 2,
+    "src/lib/__tests__/svp/qualityScore.ts": 2,
+    "src/lib/__tests__/vague4-advanced.test.ts": 2,
+    "src/lib/observatory/__tests__/dashboardStore.test.ts": 2,
+    "tests/scientific/reference-values.ts": 2,
+    "src/lib/__tests__/analysis-cache.test.ts": 1,
+    "src/lib/__tests__/causal-explainer.test.ts": 1,
+    "src/lib/__tests__/causalExplainer.test.ts": 1,
+    "src/lib/__tests__/modStructuralRichness.test.ts": 1,
+    "src/lib/__tests__/mutation-targets-extended.test.ts": 1,
+    "src/lib/__tests__/regression-lic-coverage.test.ts": 1,
+    "src/lib/__tests__/researchMode.test.ts": 1,
+    "src/lib/observatory/__tests__/derivedMetrics.test.ts": 1
+  }
+}

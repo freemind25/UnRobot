@@ -4,6 +4,7 @@
 
 import { describe, it, expect, beforeEach } from 'vitest'
 import { useDashboardStore } from '../dashboardStore'
+import { CorpusType } from '../corpusSchema'
 import type { V3BenchmarkResult, V3CorpusManifest } from '../corpusSchema'
 
 // ---------------------------------------------------------------------------
@@ -33,7 +34,7 @@ function makeManifest(id: string, source: string, totalSamples = 100): V3CorpusM
     id,
     name: `Test ${id}`,
     version: '1.0.0',
-    type: 'ai_generated' as const,
+    type: CorpusType.AI_GENERATED,
     source: source as V3CorpusManifest['source'],
     language: 'fr',
     createdAt: new Date().toISOString(),
@@ -44,6 +45,9 @@ function makeManifest(id: string, source: string, totalSamples = 100): V3CorpusM
       minWordCount: 50,
       maxWordCount: 500,
       avgSentenceCount: 10,
+      domainDistribution: {},
+      // avgWordCount 200 → tous les échantillons tombent dans le bucket "medium".
+      lengthDistribution: { short: 0, medium: totalSamples, long: 0 },
     },
   }
 }

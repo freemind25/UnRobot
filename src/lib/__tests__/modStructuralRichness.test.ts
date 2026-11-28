@@ -6,7 +6,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { structuralRichnessModule } from "../modStructuralRichness";
-import type { AnalysisContext } from "../AnalysisRegistry";
+import type { AnalysisContext } from "../analysisRegistry";
 import { splitSentences } from "../utils";
 
 function buildCtx(text: string): AnalysisContext {

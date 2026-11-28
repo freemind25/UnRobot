@@ -362,12 +362,12 @@ export function computeQualityScore(input: QSCInput): QualityScoreReport {
   for (const entry of corpus) {
     try {
       const result = analyzeFn(entry.text);
-      // Système 4 statuts : indeterminate/insufficient = excluts (non évaluables)
-      const isExcluded = result.classification === "indeterminate" || result.classification === "insufficient";
-      const correct = isExcluded ? true : // exclus → ni bon ni mauvais
-        (entry.type === "ai"
-          ? result.classification === "ai"
-          : result.classification === "human");
+      // TextClassification (knowledge/types.ts) ne comporte plus de statut
+      // « indeterminate »/« insufficient » : tout texte classé est évaluable,
+      // le verdict est donc direct (comportement inchangé).
+      const correct = entry.type === "ai"
+        ? result.classification === "ai"
+        : result.classification === "human";
       const confidence = Math.abs(result.score - 50);
 
       classifications.push({

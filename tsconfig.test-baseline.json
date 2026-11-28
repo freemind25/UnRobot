@@ -1,10 +1,9 @@
 {
   "$comment": "Plafond d'erreurs TypeScript par fichier. Régénéré par `node scripts/typecheck-ratchet.mjs --update`. Un fichier absent d'ici doit être exempt d'erreurs.",
   "project": "tsconfig.test.json",
-  "generatedAt": "2026-11-28T13:18:36.401Z",
-  "total": 34,
+  "generatedAt": "2026-11-28T15:25:36.476Z",
+  "total": 27,
   "files": {
-    "src/components/__tests__/pages-components.test.tsx": 7,
     "src/lib/__tests__/humanization-validation.test.ts": 3,
     "src/lib/__tests__/observatory-phases.test.ts": 3,
     "src/lib/__tests__/pli-modules.test.ts": 3,

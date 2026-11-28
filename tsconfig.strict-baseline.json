@@ -1,0 +1,7 @@
+{
+  "$comment": "Plafond d'erreurs TypeScript par fichier. Régénéré par `node scripts/typecheck-ratchet.mjs --update`. Un fichier absent d'ici doit être exempt d'erreurs.",
+  "project": "tsconfig.strict.json",
+  "generatedAt": "2026-11-28T11:28:58.118Z",
+  "total": 0,
+  "files": {}
+}

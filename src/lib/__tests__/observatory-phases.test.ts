@@ -14,6 +14,7 @@ import { generateDashboardSnapshot, compareSnapshots, formatDashboardSummary } f
 import { captureKnowledgeSnapshot, computeEvolutionSummary } from "../../lib/observatory/knowledgeEvolution";
 import { generateAutoRegressionReport } from "../../lib/observatory/autoRegressionReport";
 import { detectRegressions } from "../../lib/observatory/observatoryStore";
+import { CorpusType } from "../../lib/observatory/corpusSchema";
 import type { V3CorpusManifest, V3BenchmarkResult } from "../../lib/observatory/corpusSchema";
 import type { DashboardSnapshot } from "../../lib/observatory/scientificDashboard";
 
@@ -67,7 +68,7 @@ function makeManifest(): V3CorpusManifest {
     id: "test-corpus-001",
     name: "Corpus de Test Observatoire",
     version: "1.0.0",
-    type: "ai_generated" as const,
+    type: CorpusType.AI_GENERATED,
     source: "human",
     language: "fr",
     createdAt: new Date().toISOString(),
@@ -224,7 +225,10 @@ describe("ContinuousBenchmark (Phase 3)", () => {
   });
 
   it("runQuickValidation returns a V3BenchmarkResult", () => {
-    const result = runQuickValidation(ALL_SAMPLES, "quick-v1");
+    const result = runQuickValidation(
+      ALL_SAMPLES.map((s) => ({ text: s.text, expected: s.expectedLabel })),
+      "quick-v1",
+    );
 
     expect(result.version).toBe("quick-v1");
     expect(result.metrics).toBeDefined();
@@ -516,7 +520,7 @@ describe("AutoRegressionReport (Phase 6)", () => {
       timestamp: new Date().toISOString(),
       baselines: { f1Score: 0.89, precision: 0.90, recall: 0.88, accuracy: 0.89 },
       current: { f1Score: 0.82, precision: 0.85, recall: 0.80, accuracy: 0.83 },
-      regressions,
+      regressions: regressions.map((r) => ({ ...r, baseline: 0, current: r.delta })),
       status: regressions.some(r => r.severity === "critical") ? "fail" : "pass",
     };
   }

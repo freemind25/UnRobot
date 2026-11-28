@@ -343,7 +343,8 @@ function computeStructureRandomness(sentences: string[]): number {
   for (const s of sentences) {
     const words = s.toLowerCase().match(/\b[\wàâäéèêëîïôöùûüç]{4,}\b/g) || [];
     if (words.length === 0) continue;
-    if (topicWords.has(words[0])) topicShifts++;
+    const firstTopicWord = words[0];
+    if (firstTopicWord !== undefined && topicWords.has(firstTopicWord)) topicShifts++;
     for (const w of words.slice(0, 5)) topicWords.add(w);
   }
 

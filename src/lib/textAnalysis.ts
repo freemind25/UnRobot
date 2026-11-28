@@ -470,11 +470,13 @@ export function analyzeText(text: string): AIAnalysisResult {
 
   // ── Score SUCKS (config via LIC) ───────────────────────────────────
   const S = knowledge.global().sucks;
-  const specific = clamp(100 - depthScore * S.specific.weight + (digits + properNouns > S.specific.threshold ? S.specific.bonus : 0));
-  const unique = clamp(100 - voiceScore * S.unique.weight - (patternHits[S.unique.flag ?? ""] ? S.unique.penalty : 0));
-  const clear = clamp(100 - transitionScore * S.clear.weight - (patternHits[S.clear.flag ?? ""] ? S.clear.penalty : 0));
-  const simple = clamp(100 - vocabularyScore * S.simple.weight - (avgLength > S.simple.avgLengthThreshold! ? S.simple.penalty : 0));
-  const sticky = clamp(100 - perfectionScore * S.sticky.weight - (patternHits[S.sticky.flag ?? ""] ? S.sticky.penalty : 0));
+  // Les seuils/penalites du LIC sont optionnels : defaut neutre = comparaison
+  // toujours fausse (Infinity) et bonus/penalite nuls.
+  const specific = clamp(100 - depthScore * S.specific.weight + (digits + properNouns > (S.specific.threshold ?? Infinity) ? (S.specific.bonus ?? 0) : 0));
+  const unique = clamp(100 - voiceScore * S.unique.weight - (patternHits[S.unique.flag ?? ""] ? (S.unique.penalty ?? 0) : 0));
+  const clear = clamp(100 - transitionScore * S.clear.weight - (patternHits[S.clear.flag ?? ""] ? (S.clear.penalty ?? 0) : 0));
+  const simple = clamp(100 - vocabularyScore * S.simple.weight - (avgLength > (S.simple.avgLengthThreshold ?? Infinity) ? (S.simple.penalty ?? 0) : 0));
+  const sticky = clamp(100 - perfectionScore * S.sticky.weight - (patternHits[S.sticky.flag ?? ""] ? (S.sticky.penalty ?? 0) : 0));
   const sucksScore = clamp((specific + unique + clear + simple + sticky) / 5);
 
   // ── Checklist (règles via LIC) ──────────────────────────────────────

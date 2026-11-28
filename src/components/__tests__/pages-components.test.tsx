@@ -5,29 +5,10 @@ import { I18nProvider } from "@/i18n";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 // ═══════════════════════════════════════════════════════════════════════
-//  Types (mirrored to avoid pulling in heavy transitive dependencies)
+//  Types (le vrai modèle, importé en type : effacé à la compilation)
 // ═══════════════════════════════════════════════════════════════════════
 
-interface EvidenceNode {
-  id: string;
-  type: "metric" | "pattern" | "forensic" | "style";
-  label: string;
-  score?: number;
-  severity?: string;
-  sentenceIds: number[];
-}
-
-interface EvidenceEdge {
-  source: string;
-  target: string;
-  type: string;
-  weight: number;
-}
-
-interface EvidenceGraphType {
-  nodes: EvidenceNode[];
-  edges: EvidenceEdge[];
-}
+import type { EvidenceGraph as EvidenceGraphModel } from "@/lib/forensicsV2";
 
 // ═══════════════════════════════════════════════════════════════════════
 //  1. EvidenceGraph
@@ -37,13 +18,13 @@ import { EvidenceGraph } from "@/components/TextCleaner/EvidenceGraph";
 
 describe("EvidenceGraph", () => {
   it("renders 'Aucune preuve détectée' when graph has no nodes", () => {
-    const graph: EvidenceGraphType = { nodes: [], edges: [] };
+    const graph: EvidenceGraphModel = { nodes: [], edges: [] };
     render(<I18nProvider><EvidenceGraph graph={graph} /></I18nProvider>);
     expect(screen.getByText("Aucune preuve détectée.")).toBeInTheDocument();
   });
 
   it("renders node count and link count in header", () => {
-    const graph: EvidenceGraphType = {
+    const graph: EvidenceGraphModel = {
       nodes: [
         { id: "n1", type: "metric", label: "Node 1", sentenceIds: [0] },
         { id: "n2", type: "pattern", label: "Node 2", sentenceIds: [1] },
@@ -55,7 +36,7 @@ describe("EvidenceGraph", () => {
   });
 
   it("renders grouped nodes by type (metric, pattern, forensic, style)", () => {
-    const graph: EvidenceGraphType = {
+    const graph: EvidenceGraphModel = {
       nodes: [
         { id: "n1", type: "metric", label: "M1", sentenceIds: [] },
         { id: "n2", type: "pattern", label: "P1", sentenceIds: [] },
@@ -72,7 +53,7 @@ describe("EvidenceGraph", () => {
   });
 
   it("displays node labels and severity badges", () => {
-    const graph: EvidenceGraphType = {
+    const graph: EvidenceGraphModel = {
       nodes: [
         { id: "n1", type: "metric", label: "Burstiness", severity: "high", sentenceIds: [] },
       ],
@@ -84,7 +65,7 @@ describe("EvidenceGraph", () => {
   });
 
   it("shows confidence percentage for nodes with scores", () => {
-    const graph: EvidenceGraphType = {
+    const graph: EvidenceGraphModel = {
       nodes: [
         { id: "n1", type: "metric", label: "Scored Node", score: 0.85, sentenceIds: [] },
       ],
@@ -95,7 +76,7 @@ describe("EvidenceGraph", () => {
   });
 
   it("displays edge correlations with source/target labels", () => {
-    const graph: EvidenceGraphType = {
+    const graph: EvidenceGraphModel = {
       nodes: [
         { id: "n1", type: "metric", label: "Burstiness", sentenceIds: [] },
         { id: "n2", type: "pattern", label: "Repetition", sentenceIds: [] },
@@ -108,7 +89,7 @@ describe("EvidenceGraph", () => {
   });
 
   it("renders correctly with multiple nodes of different types", () => {
-    const graph: EvidenceGraphType = {
+    const graph: EvidenceGraphModel = {
       nodes: [
         { id: "n1", type: "metric", label: "Perplexity", score: 0.72, severity: "medium", sentenceIds: [0, 1] },
         { id: "n2", type: "pattern", label: "AI phrase pattern", severity: "high", sentenceIds: [2] },

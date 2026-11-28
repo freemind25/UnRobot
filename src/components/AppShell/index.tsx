@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Sidebar, MobileMenuButton, MobileSidebar } from "./Sidebar";
-import { useTranslation } from "@/i18n";
+import { useTranslation } from "@/i18n/useTranslation";
 
 /* ── AppShell ─────────────────────────────────────────────────── */
 

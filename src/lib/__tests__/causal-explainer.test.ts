@@ -36,17 +36,6 @@ const SAMPLE_PROFILE: WriterProfile = {
     questionRate: 0.05,
     firstPersonRate: 0.35,
   },
-  punctuationRhythm: {
-    periods: 12, commas: 8, semicolons: 1, colons: 2,
-    questionMarks: 3, exclamationMarks: 4, emDashes: 0.5,
-  },
-  syntaxPreference: {
-    subjectFirst: 0.55, adverbFirst: 0.15, conjunctionFirst: 0.1,
-    prepositionFirst: 0.1, otherStart: 0.1,
-  },
-  clauseStructure: {
-    avgClausesPerSentence: 1.8, complexClauseRatio: 0.2,
-  },
   signaturePhrases: ["en fait", "du coup"],
   favoriteTransitions: ["en fait", "du coup", "par contre"],
 };

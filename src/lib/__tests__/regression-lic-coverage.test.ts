@@ -439,7 +439,7 @@ Il est essentiel de comprendre les implications éthiques de ces avancées techn
     ] as const
 
     for (const field of moduleScoreFields) {
-      expect(typeof (result as Record<string, unknown>)[field]).toBe('number')
+      expect(typeof result[field]).toBe('number')
     }
 
     // Details array

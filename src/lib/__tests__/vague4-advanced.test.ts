@@ -326,6 +326,14 @@ describe("V4 Domain Templates", () => {
       compressionRatioScore: 45,
       zipfScore: 50,
       passiveVoiceScore: 30,
+      // Champs d'observation (poids 0) : valeurs neutres, non lues par applyDomainTemplate.
+      styleStabilityScore: 0,
+      identityConfidenceScore: -1,
+      styleDriftScore: -1,
+      questionAvoidanceScore: 0,
+      orthographicPerfectionScore: 0,
+      structuralRichnessScore: 0,
+      structuralUniformityScore: 0,
       humanizationScore: 40,
       sucksScore: 50,
       patternCount: 5,
@@ -344,6 +352,7 @@ describe("V4 Domain Templates", () => {
       classification: "ai",
       classificationLabel: "IA probable",
       humanizationDetection: null,
+      gptZero: null,
     };
 
     const template = getDomainTemplate("academic");
@@ -374,6 +383,14 @@ describe("V4 Domain Templates", () => {
       compressionRatioScore: 45,
       zipfScore: 50,
       passiveVoiceScore: 30,
+      // Champs d'observation (poids 0) : valeurs neutres, non lues par applyDomainTemplate.
+      styleStabilityScore: 0,
+      identityConfidenceScore: -1,
+      styleDriftScore: -1,
+      questionAvoidanceScore: 0,
+      orthographicPerfectionScore: 0,
+      structuralRichnessScore: 0,
+      structuralUniformityScore: 0,
       humanizationScore: 40,
       sucksScore: 50,
       patternCount: 5,
@@ -392,6 +409,7 @@ describe("V4 Domain Templates", () => {
       classification: "ai",
       classificationLabel: "IA probable",
       humanizationDetection: null,
+      gptZero: null,
     };
 
     const template = getDomainTemplate("academic");

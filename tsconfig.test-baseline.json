@@ -1,19 +1,9 @@
 {
   "$comment": "Plafond d'erreurs TypeScript par fichier. Régénéré par `node scripts/typecheck-ratchet.mjs --update`. Un fichier absent d'ici doit être exempt d'erreurs.",
   "project": "tsconfig.test.json",
-  "generatedAt": "2026-11-28T16:04:11.294Z",
-  "total": 14,
+  "generatedAt": "2026-11-28T16:10:02.099Z",
+  "total": 2,
   "files": {
-    "src/lib/__tests__/vague4-advanced.test.ts": 2,
-    "src/lib/observatory/__tests__/dashboardStore.test.ts": 2,
-    "tests/scientific/reference-values.ts": 2,
-    "src/lib/__tests__/analysis-cache.test.ts": 1,
-    "src/lib/__tests__/causal-explainer.test.ts": 1,
-    "src/lib/__tests__/causalExplainer.test.ts": 1,
-    "src/lib/__tests__/modStructuralRichness.test.ts": 1,
-    "src/lib/__tests__/mutation-targets-extended.test.ts": 1,
-    "src/lib/__tests__/regression-lic-coverage.test.ts": 1,
-    "src/lib/__tests__/researchMode.test.ts": 1,
-    "src/lib/observatory/__tests__/derivedMetrics.test.ts": 1
+    "tests/scientific/reference-values.ts": 2
   }
 }

@@ -120,7 +120,9 @@ const KNOWN_MODULE_IDS: string[] = [
 
 // ── ScientificRegistry ─────────────────────────────────────────────────
 
-class ScientificRegistry {
+/** Exportée pour permettre aux tests d'instancier un registre isolé ;
+ *  l'instance applicative reste `scientificRegistry` ci-dessous. */
+export class ScientificRegistry {
   private store: Map<string, MetricVersion[]> = new Map();
   private thresholdStore: Map<string, ThresholdVersion[]> = new Map();
   private patternCountHistory: PatternCountVersion[] = [];

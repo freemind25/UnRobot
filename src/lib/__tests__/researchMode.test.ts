@@ -62,7 +62,7 @@ describe('Research Mode — store functions', () => {
       'passiveVoiceScore', 'forensicsScore', 'humanizationScore', 'sucksScore',
     ];
     for (const key of moduleKeys) {
-      expect(typeof (result as Record<string, unknown>)[key]).toBe('number');
+      expect(typeof result[key]).toBe('number');
     }
     // Arrays
     expect(Array.isArray(result.checklist)).toBe(true);

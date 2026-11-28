@@ -79,7 +79,6 @@ function measureAnalysis(text: string, iterations: number = 10): PerfMeasurement
 
 function getMemoryUsage(): number | null {
   try {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const mem = (globalThis as any).process?.memoryUsage?.()
     return mem ? mem.heapUsed : null
   } catch {

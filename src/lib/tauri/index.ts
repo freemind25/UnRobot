@@ -26,7 +26,6 @@ async function invokeCmd<T>(cmd: string, args?: Record<string, unknown>): Promis
   if (!isTauri()) {
     throw new Error(`Tauri command "${cmd}" called in web mode`);
   }
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { invoke } = await import("@tauri-apps/api/core");
   return invoke(cmd, args) as Promise<T>;
 }

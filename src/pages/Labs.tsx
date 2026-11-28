@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Helmet } from "react-helmet-async";
 import { Header } from "@/components/TextCleaner/Header";
 import { Button } from "@/components/ui/button";
@@ -127,8 +127,16 @@ const Labs: React.FC = () => {
 
   // ── History side-effects (preserved from original) ──────────────────
 
+  // L'effet lit a.analysis / a.text / a.wordCount : toutes les dépendances sont
+  // déclarées, et la garde sur le score conserve le comportement d'origine
+  // (une seule entrée d'historique par nouvelle valeur de score).
+  const lastLoggedScore = useRef<number | undefined>(undefined);
+
   useEffect(() => {
-    if (!a.analysis || a.analysis.score === 0) return;
+    const score = a.analysis ? a.analysis.score : undefined;
+    const scoreChanged = score !== lastLoggedScore.current;
+    lastLoggedScore.current = score;
+    if (!scoreChanged || !a.analysis || a.analysis.score === 0) return;
     const entry: HistoryEntry = {
       id: crypto.randomUUID(),
       timestamp: Date.now(),
@@ -142,7 +150,7 @@ const Labs: React.FC = () => {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* quota */ }
       return next;
     });
-  }, [a.analysis?.score]);
+  }, [a.analysis, a.text, a.wordCount]);
 
   // ── Load IndexedDB data ─────────────────────────────────────────────
 

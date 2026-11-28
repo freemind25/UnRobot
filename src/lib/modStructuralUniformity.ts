@@ -72,8 +72,10 @@ export const structuralUniformityModule: AnalysisModule = {
       const sub = text.substring(searchFrom);
       const m = sub.match(headingReNoGlobal);
       if (!m) break;
-      headingPositions.push(searchFrom + m.index);
-      searchFrom += m.index + m[0].length;
+      // match() sans /g renseigne toujours index pour un match reussi.
+      const matchIndex = m.index ?? 0;
+      headingPositions.push(searchFrom + matchIndex);
+      searchFrom += matchIndex + m[0].length;
     }
 
     // Gaps between consecutive headings

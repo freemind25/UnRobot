@@ -6,87 +6,20 @@ import { ActionBar } from "@/components/TextCleaner/ActionBar";
 import { TextEditor } from "@/components/TextCleaner/TextEditor";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { I18nProvider } from "@/i18n";
+import type { AIAnalysisResult } from "@/lib/textAnalysis";
 
-// ─── Types (mirrored to avoid deep imports that pull in onnxruntime) ───
-
-type TextClassification = "human" | "ai" | "indeterminate" | "insufficient";
-
-interface StyleFingerprint {
-  sentenceLength: number;
-  vocabularyDensity: number;
-  connectorRate: number;
-  repetitionRate: number;
-  complexity: number;
-  personalMarkers: number;
-}
-
-interface ChecklistItem {
-  label: string;
-  passed: boolean;
-}
-
-interface AnalysisDetail {
-  category: string;
-  issue: string;
-  severity: "low" | "medium" | "high";
-  suggestions?: string[];
-}
-
-interface HumanizationDetection {
-  humanizationProbability: number;
-  classification: TextClassification;
-  classificationLabel: string;
-  syntacticVariationScore: number;
-  lexicalDiversityScore: number;
-  sentenceRhythmScore: number;
-  paragraphVarianceScore: number;
-  aiPhraseDensity: number;
-  connectorOveruseScore: number;
-  semanticPreservationScore: number;
-  toneVariationScore: number;
-  personalMarkerScore: number;
-  humanNuanceScore: number;
-  structureRandomnessScore: number;
-  humanizationLikelihood: number;
-}
-
-interface AIAnalysisResult {
-  score: number;
-  perplexityScore: number;
-  burstinessScore: number;
-  transitionScore: number;
-  perfectionScore: number;
-  voiceScore: number;
-  vocabularyScore: number;
-  depthScore: number;
-  structureScore: number;
-  semanticRepetitionScore: number;
-  personalizationScore: number;
-  paraphraseScore: number;
-  styleScore: number;
-  paragraphBalanceScore: number;
-  entropyScore: number;
-  compressionRatioScore: number;
-  zipfScore: number;
-  passiveVoiceScore: number;
-  humanizationScore: number;
-  sucksScore: number;
-  patternCount: number;
-  checklist: ChecklistItem[];
-  details: AnalysisDetail[];
-  styleFingerprint: StyleFingerprint;
-  forensicsScore: number;
-  forensics: null;
-  classification: TextClassification;
-  classificationLabel: string;
-  humanizationDetection: HumanizationDetection | null;
-}
+// États d'affichage gérés par AIAnalysis (cf. NON_SCORE_CLASSES) mais jamais
+// produits par l'analyseur : les tests couvrent ces branches d'affichage.
+type DisplayClassification = AIAnalysisResult["classification"] | "indeterminate" | "insufficient";
+type MockOverrides = Partial<Omit<AIAnalysisResult, "classification">> & {
+  classification?: DisplayClassification;
+};
 
 // ─── Factory for mock analysis results ────────────────────────────────
 // Use unique scores (1–18) for each metric so no two ScoreBars share the same %
 
-function createMockResult(overrides: Partial<AIAnalysisResult> = {}): AIAnalysisResult {
-  return {
+function createMockResult(overrides: MockOverrides = {}): AIAnalysisResult {
+  const base: AIAnalysisResult = {
     score: 75,
     perplexityScore: 1,
     burstinessScore: 2,
@@ -105,6 +38,13 @@ function createMockResult(overrides: Partial<AIAnalysisResult> = {}): AIAnalysis
     compressionRatioScore: 15,
     zipfScore: 16,
     passiveVoiceScore: 17,
+    styleStabilityScore: 20,
+    identityConfidenceScore: 21,
+    styleDriftScore: 22,
+    questionAvoidanceScore: 23,
+    orthographicPerfectionScore: 24,
+    structuralRichnessScore: 25,
+    structuralUniformityScore: 26,
     humanizationScore: 18,
     sucksScore: 19,
     patternCount: 3,
@@ -129,13 +69,11 @@ function createMockResult(overrides: Partial<AIAnalysisResult> = {}): AIAnalysis
     classificationLabel: "Texte probablement généré par IA",
     humanizationDetection: null,
     gptZero: null,
-    ...overrides,
   };
+  return Object.assign(base, overrides) as AIAnalysisResult;
 }
 
-// ═══════════════════════════════════════════════════════════════════════
-//  1. AIAnalysis
-// ═══════════════════════════════════════════════════════════════════════
+// ── 1. AIAnalysis ──
 
 describe("AIAnalysis", () => {
   const renderAIAnalysis = (props: React.ComponentProps<typeof AIAnalysis>) =>
@@ -305,9 +243,7 @@ describe("AIAnalysis", () => {
   });
 });
 
-// ═══════════════════════════════════════════════════════════════════════
-//  2. ActionBar  (wrapped in TooltipProvider since buttons use Tooltip)
-// ═══════════════════════════════════════════════════════════════════════
+// ── 2. ActionBar  (wrapped in TooltipProvider since buttons use Tooltip) ──
 
 function renderActionBar(props: React.ComponentProps<typeof ActionBar>) {
   return render(
@@ -462,9 +398,7 @@ describe("ActionBar", () => {
   });
 });
 
-// ═══════════════════════════════════════════════════════════════════════
-//  3. TextEditor
-// ═══════════════════════════════════════════════════════════════════════
+// ── 3. TextEditor ──
 
 describe("TextEditor", () => {
   it("renders the textarea with the correct placeholder", () => {
@@ -531,7 +465,7 @@ describe("TextEditor", () => {
 
   it("renders as read-only when readOnly is true", () => {
     render(<TextEditor value="Cannot edit" onChange={vi.fn()} readOnly={true} />);
-    const textarea = screen.getByRole("textbox");
+    const textarea = screen.getByRole<HTMLTextAreaElement>("textbox");
     expect(textarea.readOnly).toBe(true);
   });
 

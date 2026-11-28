@@ -3,7 +3,7 @@
 import React, { useCallback, useMemo } from "react";
 import { FileJson, FileText, FileDown, File, FileType, Download } from "lucide-react";
 import { toast } from "sonner";
-import { useTranslation } from "@/i18n";
+import { useTranslation } from "@/i18n/useTranslation";
 
 import { Button } from "@/components/ui/button";
 import {

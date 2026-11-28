@@ -417,16 +417,18 @@ const ChecklistRuleFormComp: React.FC<{ onCreated: () => void }> = ({ onCreated 
 const RuleEditorTab: React.FC = () => {
   const [activeSub, setActiveSub] = useState<RuleSubTab>('detail');
   const [expandedIdx, setExpandedIdx] = useState<number | null>(null);
-  const [refresh, setRefresh] = useState(0);
+  const [, setRefresh] = useState(0);
 
   const forceRefresh = useCallback(() => setRefresh(n => n + 1), []);
 
-  // Get current rules from static LIC
-  const detailRules = useMemo(() => knowledge.allDetails(), [refresh]);
-  const checklistRules = useMemo(() => knowledge.checklist(), [refresh]);
-  const patterns = useMemo(() => knowledge.patterns(), [refresh]);
-  const phrases = useMemo(() => knowledge.aiPhrases(), [refresh]);
-  const connectors = useMemo(() => knowledge.connectors(), [refresh]);
+  // Get current rules from static LIC. The registry is mutable (rule editor +
+  // dynamic overlay), so it is re-read on each render instead of being cached in
+  // a memo keyed on a refresh counter.
+  const detailRules = knowledge.allDetails();
+  const checklistRules = knowledge.checklist();
+  const patterns = knowledge.patterns();
+  const phrases = knowledge.aiPhrases();
+  const connectors = knowledge.connectors();
 
   const subTabs: { id: RuleSubTab; label: string; count: number }[] = [
     { id: 'detail', label: 'Règles de Détail', count: detailRules.length },

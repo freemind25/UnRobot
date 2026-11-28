@@ -5,7 +5,7 @@
  * Uses the marketplace engine for all operations.
  */
 
-import React, { useState, useCallback, useMemo } from "react";
+import React, { useState, useCallback } from "react";
 import { toast } from "sonner";
 import {
   Search,
@@ -175,14 +175,13 @@ const PackCard: React.FC<{
 
 const MarketplaceTab: React.FC = () => {
   const [filter, setFilter] = useState<MarketplaceFilter>(getDefaultFilter());
-  const [refresh, setRefresh] = useState(0);
+  const [, setRefresh] = useState(0);
 
   const forceRefresh = useCallback(() => setRefresh(n => n + 1), []);
 
-  const packs = useMemo(() => {
-    const all = getAllPacks();
-    return filterPacks(all, filter);
-  }, [filter, refresh]);
+  // The catalog is a mutable registry (install/uninstall mutate it), so it is
+  // read on each render instead of being cached in a memo keyed on a counter.
+  const packs = filterPacks(getAllPacks(), filter);
 
   const handleInstall = useCallback((id: string) => {
     const pack = getAllPacks().find(p => p.id === id);

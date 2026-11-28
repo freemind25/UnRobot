@@ -12,15 +12,18 @@
 import { describe, it, expect } from "vitest";
 import { runModule, type AnalysisContext } from "../../src/lib/analysisRegistry";
 import { splitSentences } from "../../src/lib/utils";
-import { CORPUS_N1_FULL } from "../datasets/n1/index";
+import { CORPUS_N1_FULL, hasN1Corpus } from "../datasets/n1/index";
 import { knowledge } from "../../src/lib/knowledge/registry";
+
+/* Skip explicite : sans N1_CORPUS_PATH, le corpus est vide et rien n'est mesuré. */
+const describeN1 = describe.skipIf(!hasN1Corpus);
 
 /* ── Helpers ─────────────────────────────────────────────────────── */
 
 function buildCtx(text: string): AnalysisContext {
   const sentences = splitSentences(text);
-  const words = text.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
-  const sentenceLengths = sentences.map((s) => s.trim().split(/\s+/).filter(Boolean).length);
+  const words = text.toLowerCase().match(/[\\p{L}\\p{N}]+/gu) || [];
+  const sentenceLengths = sentences.map((s) => s.trim().split(/\\s+/).filter(Boolean).length);
   const wordFreq = new Map<string, number>();
   for (const w of words) wordFreq.set(w, (wordFreq.get(w) || 0) + 1);
   return { sentences, words, sentenceLengths, wordFreq, uniqueWords: new Set(words), textLength: text.length };
@@ -95,7 +98,7 @@ const WEIGHTED_METRICS = [
    VALIDATION SCIENTIFIQUE
    ══════════════════════════════════════════════════════════════════ */
 
-describe("QAF-1-C : Validation scientifique sur corpus N1", () => {
+describeN1("QAF-1-C : Validation scientifique sur corpus N1", () => {
   it("corpus N1 est disponible et complet (100 textes)", () => {
     expect(CORPUS_N1_FULL).toHaveLength(100);
   });
@@ -108,7 +111,7 @@ describe("QAF-1-C : Validation scientifique sur corpus N1", () => {
   });
 });
 
-describe("QAF-1-C : Discrimination AI vs Human par métrique", () => {
+describeN1("QAF-1-C : Discrimination AI vs Human par métrique", () => {
   // Tolérance : les métriques à forte pondération doivent discriminer
   const HIGH_WEIGHT_METRICS = WEIGHTED_METRICS.filter(id => {
     const w = knowledge.allMetrics()[id]?.weight ?? 0;
@@ -175,7 +178,7 @@ describe("QAF-1-C : Discrimination AI vs Human par métrique", () => {
   }
 });
 
-describe("QAF-1-C : Synthèse de la validation scientifique", () => {
+describeN1("QAF-1-C : Synthèse de la validation scientifique", () => {
   it("au moins 10 des 17 métriques discriminent (AI mean > human mean)", () => {
     let discriminating = 0;
     for (const metricId of WEIGHTED_METRICS) {

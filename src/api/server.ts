@@ -126,18 +126,46 @@ function readBody(req: http.IncomingMessage): Promise<string> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
     let total = 0;
+    let tooLarge = false;
     req.on("data", (chunk: Buffer) => {
+      if (tooLarge) return;
       total += chunk.length;
       if (total > MAX_BODY_BYTES) {
+        tooLarge = true;
+        chunks.length = 0;
+        // On cesse de consommer le corps mais on ne détruit PAS la socket ici :
+        // il faut d'abord laisser le handler d'erreur écrire le 413, sinon le
+        // client (corps chunked sans Content-Length) voit une connexion coupée.
+        req.pause();
         reject(Object.assign(new Error(`Corps de requête trop volumineux (limite : ${MAX_BODY_BYTES} octets).`), { statusCode: 413 }));
-        req.destroy();
         return;
       }
       chunks.push(chunk);
     });
-    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf-8")));
+    req.on("end", () => {
+      if (!tooLarge) resolve(Buffer.concat(chunks).toString("utf-8"));
+    });
     req.on("error", reject);
   });
+}
+
+/**
+ * Réponse 413 : le corps de la requête n'est pas lu en entier, la connexion est
+ * donc fermée après l'envoi de la réponse (sinon le client peut recevoir une
+ * réinitialisation de connexion à la place du 413).
+ */
+function respondBodyTooLarge(
+  req: http.IncomingMessage,
+  res: http.ServerResponse,
+  headers: Record<string, string>,
+): void {
+  res.once("finish", () => req.destroy());
+  jsonResponse(
+    res,
+    413,
+    { error: `Corps de requête trop volumineux (limite : ${MAX_BODY_BYTES} octets).` },
+    { Connection: "close", ...headers },
+  );
 }
 
 /** Comparaison à temps constant (évite de fuiter le token par timing). */
@@ -340,9 +368,7 @@ const server = http.createServer(async (req, res) => {
       // Rejet rapide si Content-Length dépasse la limite (réponse 413 propre)
       const contentLength = parseInt(req.headers["content-length"] ?? "0", 10);
       if (contentLength > MAX_BODY_BYTES) {
-        jsonResponse(res, 413, {
-          error: `Corps de requête trop volumineux (limite : ${MAX_BODY_BYTES} octets).`,
-        }, corsHeaders);
+        respondBodyTooLarge(req, res, corsHeaders);
         return;
       }
       const raw = await readBody(req);
@@ -362,6 +388,11 @@ const server = http.createServer(async (req, res) => {
       // Détail conservé dans les logs locaux, jamais renvoyé au client.
       console.error("[server] Erreur interne:", err);
       jsonResponse(res, status, { error: "Erreur interne du serveur." }, corsHeaders);
+      return;
+    }
+
+    if (status === 413) {
+      respondBodyTooLarge(req, res, corsHeaders);
       return;
     }
 

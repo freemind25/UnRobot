@@ -70,8 +70,9 @@ describe("validateEntry", () => {
   });
 
   it("catches missing id", () => {
-    const entry = makeEntry();
-    // @ts-expect-error — intentionally removing id
+    // Entree volontairement non conforme : le validateur recoit des donnees
+    // brutes (JSON externe), pas un `CorpusEntry` deja type.
+    const entry: Record<string, unknown> = { ...makeEntry() };
     delete entry.id;
     const errors = validateEntry(entry);
     expect(errors).toContain("id must be a non-empty string");
@@ -145,9 +146,7 @@ describe("validateEntry", () => {
   });
 
   it("catches missing metadata", () => {
-    const entry = makeEntry();
-    // @ts-expect-error — intentionally setting metadata to null
-    entry.metadata = null;
+    const entry: Record<string, unknown> = { ...makeEntry(), metadata: null };
     const errors = validateEntry(entry);
     expect(errors.some((e) => e.includes("metadata"))).toBe(true);
   });

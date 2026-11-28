@@ -207,9 +207,6 @@ describe("modPerfection — perfectionModule", () => {
     const ctx = makeCtx([text]);
     const result = perfectionModule.execute(text, ctx);
     // oralCount >= 2 (bah, ouais), sentences.length = 1, density = oralCount / 1
-    const oralCount = (result.data?.informalCount ?? 0) + (result.data?.ellipsisCount ?? 0)
-      + (result.data?.emDashPauses ?? 0) + (result.data?.hesitations ?? 0)
-      + (result.data?.interjections ?? 0);
     // density includes oralQuestions + incises + engagement too
     expect(result.data?.density).toBeGreaterThan(0);
   });

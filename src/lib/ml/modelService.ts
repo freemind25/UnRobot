@@ -6,7 +6,6 @@
  * v1: RoBERTa INT8 (512-dim, legacy)
  * builtin: Tiny logistic regression fallback (~2 KB)
  */
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import type { MLPrediction, ModelInfo, ModelState, ModelSource } from "./types";
 import { extractFeatures, FEATURE_DIM } from "./featureExtractor";
 import { builtinPredict } from "./builtinModel";

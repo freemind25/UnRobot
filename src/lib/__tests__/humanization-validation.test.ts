@@ -155,7 +155,7 @@ describe("Humanisation — Avant / Après", () => {
   });
 
   it("le texte humanisé est différent de l'original", () => {
-    const result = performHumanize(AI_TEXT_UNIFORM, { intensity: "medium", mode: "creative" });
+    const result = performHumanize(AI_TEXT_UNIFORM, { intensity: "moderate", mode: "personnel" });
     // Au moins un caractère de différence (tolérance pour texte inchangé)
     const diff = result.humanizedText !== AI_TEXT_UNIFORM;
     // Ce n'est pas garanti à 100% (le moteur peut ne rien changer)
@@ -241,7 +241,7 @@ describe("Humanisation — Transitions mécaniques", () => {
 
   it("densité de connecteurs baisse après humanisation", () => {
     const before = analyzeText(AI_TEXT_UNIFORM);
-    const after = performHumanize(AI_TEXT_UNIFORM, { intensity: "medium", mode: "naturel" });
+    const after = performHumanize(AI_TEXT_UNIFORM, { intensity: "moderate", mode: "naturel" });
     const afterAnalysis = analyzeText(after.humanizedText);
     // Le score de transition devrait baisser ou rester stable
     expect(afterAnalysis.transitionScore).toBeLessThanOrEqual(before.transitionScore + 5);

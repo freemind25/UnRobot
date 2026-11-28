@@ -50,17 +50,6 @@ const makeProfile = (overrides?: Partial<WriterProfile["metrics"]>): WriterProfi
     firstPersonRate: 0.35,
     ...overrides,
   },
-  punctuationRhythm: {
-    periods: 5, commas: 3, semicolons: 0.5, colons: 0.2,
-    questionMarks: 0.3, exclamationMarks: 0.4, emDashes: 0.1,
-  },
-  syntaxPreference: {
-    subjectFirst: 0.7, adverbFirst: 0.1, conjunctionFirst: 0.05,
-    prepositionFirst: 0.1, otherStart: 0.05,
-  },
-  clauseStructure: {
-    avgClausesPerSentence: 2.1, complexClauseRatio: 0.2,
-  },
   signaturePhrases: ["en fait", "du coup", "je pense que"],
   favoriteTransitions: ["en fait", "du coup", "par contre"],
 });

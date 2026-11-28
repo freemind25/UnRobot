@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://support.gptzero.me/articles/9585228410-how-do-i-interpret-burstiness-or-perplexity",
+    "name": "How do I interpret burstiness or perplexity? - GPTZero Support Center",
+    "snippet": "You can interpret the perplexities per sentence as a measure of how likely an AI model would have chosen the exact same set of words as found in the document.",
+    "host_name": "support.gptzero.me",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://writehuman.ai/blog/gptzero-vs-zerogpt",
+    "name": "GPTZero vs ZeroGPT: What's the Difference? (2026) - WriteHuman",
+    "snippet": "The 7-component detection stack. As of 2026, GPTZero runs seven layers on every submission: perplexity, burstiness, GPTZeroX (full-context ...",
+    "host_name": "writehuman.ai",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.stack-junkie.com/blog/zerogpt-vs-gptzero-free-ai-detector-comparison",
+    "name": "ZeroGPT vs GPTZero: Free Tier Limits and Accuracy Data",
+    "snippet": "ZeroGPT vs GPTZero compared on free tier limits, detection accuracy, false positive rates, and features available without paying for a plan.",
+    "host_name": "www.stack-junkie.com",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.reddit.com/r/humanizeAIwriting/comments/1sufymi/i_tested_every_major_ai_humanizer_in_2026_and_one",
+    "name": "I Tested Every Major AI Humanizer in 2026 and One Actually",
+    "snippet": "Built in detector covers GPTZero ... AI detection in 2026 is measuring perplexity, burstiness and semantic variation now, not just word choice.",
+    "host_name": "www.reddit.com",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=hPyHIHW4lcI",
+    "name": "GPTZero Review 2026: Is This AI Detector Actually the BEST?",
+    "snippet": "... feature, and even that wild custom reviewer tool for teachers ... Best AI Humanizer Free (2026): I Tested 10 AI Detectors to Find the ...",
+    "host_name": "www.youtube.com",
+    "rank": 4,
+    "date": "",
+    "favicon": ""
+  }
+]

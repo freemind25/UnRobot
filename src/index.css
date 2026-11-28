@@ -1,0 +1,266 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Spectral:ital,wght@0,400;0,600;1,400;1,600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* ── UnRobot v2 — Light mode (Paper) ── */
+    --background: 40 41% 94%;
+    --foreground: 240 15% 10%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 240 15% 10%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 15% 10%;
+
+    --primary: 258 42% 48%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 40 27% 91%;
+    --secondary-foreground: 240 15% 18%;
+
+    --muted: 40 25% 93%;
+    --muted-foreground: 240 5% 42%;
+
+    --accent: 258 30% 94%;
+    --accent-foreground: 258 42% 38%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 152 60% 36%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 29 50% 52%;
+    --warning-foreground: 0 0% 100%;
+
+    --border: 240 15% 88%;
+    --input: 240 15% 88%;
+    --ring: 258 42% 48%;
+
+    --radius: 0.75rem;
+
+    /* Brand tokens (raw hex for arbitrary Tailwind / inline styles) */
+    --color-signal: #8B6FD6;
+    --color-human: #A06830;
+
+    /* Custom shadows */
+    --shadow-sm: 0 1px 2px 0 hsl(240 15% 10% / 0.04);
+    --shadow-md: 0 4px 6px -1px hsl(240 15% 10% / 0.06), 0 2px 4px -2px hsl(240 15% 10% / 0.04);
+    --shadow-lg: 0 10px 15px -3px hsl(240 15% 10% / 0.08), 0 4px 6px -4px hsl(240 15% 10% / 0.04);
+    --shadow-xl: 0 20px 25px -5px hsl(240 15% 10% / 0.1), 0 8px 10px -6px hsl(240 15% 10% / 0.04);
+    --shadow-glow: 0 0 20px hsl(258 42% 52% / 0.12);
+
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(258 42% 52%), hsl(258 42% 42%));
+    --gradient-subtle: linear-gradient(180deg, hsl(40 41% 94%), hsl(40 30% 91%));
+    --gradient-card: linear-gradient(135deg, hsl(0 0% 100%), hsl(40 35% 97%));
+
+    /* Sidebar (light) */
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 258 42% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 40 27% 91%;
+    --sidebar-accent-foreground: 240 15% 18%;
+    --sidebar-border: 240 13% 91%;
+    --sidebar-ring: 258 42% 48%;
+
+    /* Brand tokens (light mode — same values, theme-independent) */
+    --color-signal: #8B6FD6;
+    --color-human: #A06830;
+  }
+
+  .dark {
+    /* ── UnRobot v2 — Dark mode (Encre) — DEFAULT ── */
+    --background: 240 22% 5%;
+    --foreground: 40 15% 92%;
+
+    --card: 240 26% 11%;
+    --card-foreground: 40 15% 92%;
+
+    --popover: 240 26% 11%;
+    --popover-foreground: 40 15% 92%;
+
+    --primary: 258 42% 52%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 242 31% 14%;
+    --secondary-foreground: 40 15% 88%;
+
+    --muted: 240 20% 13%;
+    --muted-foreground: 240 10% 55%;
+
+    --accent: 258 42% 15%;
+    --accent-foreground: 258 42% 72%;
+
+    --destructive: 0 62% 45%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 152 50% 42%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 29 50% 52%;
+    --warning-foreground: 0 0% 100%;
+
+    --border: 240 15% 18%;
+    --input: 240 15% 18%;
+    --ring: 258 42% 52%;
+
+    --shadow-sm: 0 1px 2px 0 hsl(0 0% 0% / 0.2);
+    --shadow-md: 0 4px 6px -1px hsl(0 0% 0% / 0.3), 0 2px 4px -2px hsl(0 0% 0% / 0.2);
+    --shadow-lg: 0 10px 15px -3px hsl(0 0% 0% / 0.4), 0 4px 6px -4px hsl(0 0% 0% / 0.2);
+    --shadow-xl: 0 20px 25px -5px hsl(0 0% 0% / 0.5), 0 8px 10px -6px hsl(0 0% 0% / 0.3);
+    --shadow-glow: 0 0 20px hsl(258 42% 52% / 0.25);
+
+    --gradient-primary: linear-gradient(135deg, hsl(258 42% 52%), hsl(258 42% 42%));
+    --gradient-subtle: linear-gradient(180deg, hsl(240 22% 5%), hsl(240 20% 3%));
+    --gradient-card: linear-gradient(135deg, hsl(240 26% 11%), hsl(242 31% 14%));
+
+    /* Sidebar (dark) */
+    --sidebar-background: 240 20% 7%;
+    --sidebar-foreground: 40 10% 90%;
+    --sidebar-primary: 258 42% 52%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 242 31% 14%;
+    --sidebar-accent-foreground: 40 10% 90%;
+    --sidebar-border: 240 15% 18%;
+    --sidebar-ring: 258 42% 52%;
+
+    /* Brand tokens (dark mode — same values, theme-independent) */
+    --color-signal: #8B6FD6;
+    --color-human: #A06830;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-semibold tracking-tight;
+  }
+}
+
+@layer utilities {
+  .shadow-elegant {
+    box-shadow: var(--shadow-lg);
+  }
+
+  .shadow-glow {
+    box-shadow: var(--shadow-glow);
+  }
+
+  .gradient-primary {
+    background: var(--gradient-primary);
+  }
+
+  .gradient-subtle {
+    background: var(--gradient-subtle);
+  }
+
+  .gradient-card {
+    background: var(--gradient-card);
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Custom scrollbar (all browsers) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--muted-foreground) / 0.3) hsl(var(--muted));
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--muted));
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--muted-foreground) / 0.3);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground) / 0.5);
+}
+
+/* ── Animations ── */
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes sparkle {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.2); opacity: 0.8; }
+}
+
+@keyframes blink-cursor {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 2s ease-in-out infinite;
+}
+
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    hsl(var(--muted)) 0%,
+    hsl(var(--accent)) 50%,
+    hsl(var(--muted)) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+.animate-sparkle {
+  animation: sparkle 0.6s ease-in-out;
+}
+
+.animate-blink-cursor {
+  animation: blink-cursor 1s step-end infinite;
+}
+
+.animate-scale-in {
+  animation: scale-in 0.2s ease-out;
+}
+
+/* Print styles */
+@media print {
+  body { background: white !important; color: black !important; }
+  .animate-fade-in, .animate-pulse-soft, .animate-shimmer, .animate-sparkle, .animate-scale-in, .animate-blink-cursor {
+    animation: none !important;
+  }
+  button, [role="toolbar"], .sonner-toaster { display: none !important; }
+}

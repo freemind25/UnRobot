@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=794px, height=1123px">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap');
+  
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  @page {
+    size: 794px 1123px;
+    margin: 0;
+  }
+  
+  html, body {
+    width: 794px;
+    height: 1123px;
+    background: #f2f1f0;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .cover {
+    position: relative;
+    width: 794px;
+    height: 1123px;
+    overflow: hidden;
+  }
+
+  /* Layer 0 - Background */
+  .cover-bg {
+    position: absolute;
+    inset: 0;
+    background: #f2f1f0;
+    z-index: 0;
+  }
+
+  /* Layer 1 - Grid + decorative */
+  .cover-layer1 {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(115, 103, 68, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(115, 103, 68, 0.03) 1px, transparent 1px);
+    background-size: 50px 50px;
+  }
+
+  .anchor-line {
+    position: absolute;
+    left: 95px;
+    top: 112px;
+    bottom: 112px;
+    width: 6px;
+    background: #736744;
+  }
+
+  .block-accent {
+    position: absolute;
+    left: 115px;
+    bottom: 160px;
+    width: 120px;
+    height: 4px;
+    background: #93761e;
+  }
+
+  /* Layer 2 - Structure */
+  .cover-layer2 {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+  }
+
+  .top-rule {
+    position: absolute;
+    left: 125px;
+    top: 100px;
+    right: 60px;
+    height: 0.5px;
+    background: #d8d2c2;
+  }
+
+  .bottom-rule {
+    position: absolute;
+    left: 125px;
+    bottom: 100px;
+    right: 60px;
+    height: 0.5px;
+    background: #d8d2c2;
+  }
+
+  /* Layer 3 - Content */
+  .cover-layer3 {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    padding: 0 60px 0 135px;
+  }
+
+  .kicker {
+    position: absolute;
+    top: 168px;
+    left: 135px;
+    right: 60px;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 3px;
+    color: rgba(115, 103, 68, 0.6);
+    text-transform: uppercase;
+  }
+
+  .hero-title {
+    position: absolute;
+    top: 310px;
+    left: 135px;
+    right: 60px;
+    font-size: 52px;
+    font-weight: 900;
+    line-height: 1.12;
+    color: #171715;
+    letter-spacing: -1px;
+  }
+
+  .hero-title span {
+    color: #736744;
+  }
+
+  .summary {
+    position: absolute;
+    top: 510px;
+    left: 135px;
+    right: 120px;
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.7;
+    color: rgba(23, 23, 21, 0.72);
+  }
+
+  .meta-block {
+    position: absolute;
+    top: 720px;
+    left: 135px;
+    right: 60px;
+  }
+
+  .meta-row {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .meta-label {
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #7d7b74;
+    min-width: 100px;
+  }
+
+  .meta-value {
+    font-size: 13px;
+    font-weight: 400;
+    color: #171715;
+  }
+
+  .footer-line {
+    position: absolute;
+    bottom: 55px;
+    left: 135px;
+    right: 60px;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 2px;
+    color: rgba(125, 123, 116, 0.5);
+    text-transform: uppercase;
+  }
+
+  .stat-boxes {
+    position: absolute;
+    top: 640px;
+    left: 135px;
+    right: 60px;
+    display: flex;
+    gap: 30px;
+  }
+
+  .stat-box {
+    text-align: left;
+  }
+
+  .stat-number {
+    font-size: 32px;
+    font-weight: 900;
+    color: #736744;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #7d7b74;
+    margin-top: 4px;
+  }
+
+  @media screen {
+    .cover {
+      transform-origin: top left;
+      transform: scale(0.55);
+      margin-bottom: -500px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="cover">
+  <div class="cover-bg"></div>
+  <div class="cover-layer1">
+    <div class="grid"></div>
+    <div class="anchor-line"></div>
+    <div class="block-accent"></div>
+  </div>
+  <div class="cover-layer2">
+    <div class="top-rule"></div>
+    <div class="bottom-rule"></div>
+  </div>
+  <div class="cover-layer3">
+    <div class="kicker">Audit Final &mdash; Gel de Roadmap</div>
+    <div class="hero-title">Program<br>Review<br><span>Final</span></div>
+    <div class="summary">
+      Audit exhaustif en 18 sections du programme UnRobot : systeme de detection de bots et d'humanisation de texte bilingue (FR/EN). Etat reel verifie, matrice de completude, audits scientifique et qualite, chemin critique et verdict Go/No-Go.
+    </div>
+    <div class="stat-boxes">
+      <div class="stat-box">
+        <div class="stat-number">35K</div>
+        <div class="stat-label">Lignes de code</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number">613</div>
+        <div class="stat-label">Tests unitaires</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number">113</div>
+        <div class="stat-label">Points livres</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number">52.2%</div>
+        <div class="stat-label">Mutation Score</div>
+      </div>
+    </div>
+    <div class="meta-block">
+      <div class="meta-row">
+        <div class="meta-label">Projet</div>
+        <div class="meta-value">UnRobot</div>
+      </div>
+      <div class="meta-row">
+        <div class="meta-label">Date</div>
+        <div class="meta-value">6 juillet 2026</div>
+      </div>
+      <div class="meta-row">
+        <div class="meta-label">Auditeur</div>
+        <div class="meta-value">CTO Externe</div>
+      </div>
+      <div class="meta-row">
+        <div class="meta-label">Statut</div>
+        <div class="meta-value">Conditionnel Go</div>
+      </div>
+    </div>
+    <div class="footer-line">UnRobot &mdash; Reference Officielle du Programme</div>
+  </div>
+</div>
+</body>
+</html>

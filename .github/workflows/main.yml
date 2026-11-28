@@ -1,0 +1,55 @@
+name: CI/CD UnRobot
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    # Garde-fou secrets (incident MISTRAL_API_KEY — cf. docs/security/incident-mistral-key.md).
+    # Doit passer AVANT toute autre étape ; scanne tous les fichiers trackés.
+    - name: Secret scan (anti credential-leak)
+      run: bash scripts/check-secrets.sh --all
+
+    - name: Use Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+        cache: 'npm'
+
+    - name: Install dependencies
+      run: npm install --legacy-peer-deps
+
+    - name: Typecheck (tsc --noEmit, scope production)
+      run: npm run typecheck
+
+    - name: Lint
+      run: npm run lint
+
+    - name: Build
+      run: npm run build
+
+    # Tests unitaires + intégration (src/** et tests/**) avec couverture.
+    # NB: pas de `|| echo` — un test en échec DOIT faire échouer la CI (PR S1).
+    - name: Run Tests (with coverage)
+      run: npx vitest run --coverage --reporter=dot
+
+    - name: Upload coverage report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: coverage-report
+        path: coverage/
+        retention-days: 14
+
+    # Optionnel: Déploiement (ex: Vercel ou Netlify)
+    # - name: Deploy
+    #   if: github.ref == 'refs/heads/main'
+    #   run: ...

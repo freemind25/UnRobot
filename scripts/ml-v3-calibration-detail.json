@@ -1,0 +1,30 @@
+{
+  "en": {
+    "n": 2409,
+    "ai": 1187,
+    "human": 1222,
+    "threshold": 0.5,
+    "thresholdPercent": 50,
+    "f1": 0.9916,
+    "precision": 0.9916,
+    "recall": 0.9916,
+    "accuracy": 0.9917,
+    "cohensD": 9.4834,
+    "meanProbAI": 0.9643,
+    "meanProbHuman": 0.0547
+  },
+  "fr": {
+    "n": 2881,
+    "ai": 1378,
+    "human": 1503,
+    "threshold": 0.3,
+    "thresholdPercent": 30,
+    "f1": 0.9978,
+    "precision": 0.9978,
+    "recall": 0.9978,
+    "accuracy": 0.9979,
+    "cohensD": 16.1824,
+    "meanProbAI": 0.97,
+    "meanProbHuman": 0.0108
+  }
+}

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=794px, initial-scale=1.0">
+<style>
+@page { size: 794px 1123px; margin: 0; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 794px; height: 1123px; background: #151413; font-family: 'Tinos', 'Noto Sans SC', serif; }
+.cover-page { position: relative; width: 794px; height: 1123px; overflow: hidden; border: none; outline: none; }
+/* Layer 1 - Background */
+.layer-1 { position: absolute; inset: 0; overflow: hidden; z-index: 1; }
+.grid-bg { position: absolute; inset: 0; opacity: 0.03; background-image: linear-gradient(#fff 0.5px, transparent 0.5px), linear-gradient(90deg, #fff 0.5px, transparent 0.5px); background-size: 50px 50px; }
+.accent-block { position: absolute; right: 0; top: 0; width: 320px; height: 1123px; background: linear-gradient(135deg, #655d44 0%, #4a4433 100%); opacity: 0.15; }
+/* Layer 2 - Structure */
+.layer-2 { position: absolute; inset: 0; z-index: 2; }
+.anchor-line { position: absolute; left: 95px; top: 112px; bottom: 112px; width: 6px; background: #b3994b; }
+.corner-mark-tl { position: absolute; top: 40px; left: 40px; width: 30px; height: 30px; border-top: 1.5px solid #b3994b; border-left: 1.5px solid #b3994b; opacity: 0.5; }
+.corner-mark-br { position: absolute; bottom: 40px; right: 40px; width: 30px; height: 30px; border-bottom: 1.5px solid #b3994b; border-right: 1.5px solid #b3994b; opacity: 0.5; }
+.horiz-line { position: absolute; left: 125px; right: 40px; height: 0.5px; background: #b3994b; opacity: 0.25; }
+.horiz-1 { top: 400px; }
+.horiz-2 { top: 780px; }
+/* Layer 3 - Content */
+.layer-3 { position: absolute; inset: 0; z-index: 3; }
+.kicker { position: absolute; left: 130px; top: 168px; font-family: 'Tinos', sans-serif; font-size: 14px; font-weight: 400; letter-spacing: 4px; text-transform: uppercase; color: #b3994b; opacity: 0.7; }
+.hero-title { position: absolute; left: 130px; top: 250px; max-width: 580px; font-family: 'Tinos', serif; font-size: 64px; font-weight: 700; color: #f6f6f5; line-height: 1.1; }
+.summary { position: absolute; left: 130px; top: 440px; max-width: 520px; font-family: 'Tinos', serif; font-size: 16px; font-weight: 400; color: #f6f6f5; line-height: 1.7; opacity: 0.8; }
+.meta { position: absolute; left: 130px; top: 810px; font-family: 'Tinos', serif; font-size: 14px; color: #f6f6f5; opacity: 0.5; line-height: 1.8; }
+.footer { position: absolute; left: 130px; bottom: 50px; font-family: 'Tinos', sans-serif; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: #b3994b; opacity: 0.5; }
+.version-tag { position: absolute; right: 50px; bottom: 50px; font-family: 'Tinos', sans-serif; font-size: 11px; color: #f6f6f5; opacity: 0.3; }
+</style>
+</head>
+<body>
+<div class="cover-page">
+  <div class="layer-1">
+    <div class="grid-bg"></div>
+    <div class="accent-block"></div>
+  </div>
+  <div class="layer-2">
+    <div class="anchor-line"></div>
+    <div class="corner-mark-tl"></div>
+    <div class="corner-mark-br"></div>
+    <div class="horiz-line horiz-1"></div>
+    <div class="horiz-line horiz-2"></div>
+  </div>
+  <div class="layer-3">
+    <div class="kicker">Rapport de presentation du produit</div>
+    <div class="hero-title">UnRobot</div>
+    <div class="summary">Plateforme de detection de texte IA 100% cote client. Analyse linguistique approfondie en 75+ metriques, modele XGBoost ONNX local, pipeline GPTZero, et humanisation intelligente.</div>
+    <div class="meta">
+      Detection IA &bull; Humanisation &bull; Forensique<br>
+      Aucune donnee ne quitte le navigateur<br>
+      Juillet 2026
+    </div>
+    <div class="footer">Documentation technique</div>
+    <div class="version-tag">v2026.07</div>
+  </div>
+</div>
+</body>
+</html>

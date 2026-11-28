@@ -1,0 +1,31 @@
+{
+  "corpusId": "S-003",
+  "currentSize": 300,
+  "targetSize": 300,
+  "language": [
+    "fr",
+    "en"
+  ],
+  "stats": {
+    "totalWords": 524351,
+    "avgWordCount": 1747.8,
+    "languageDistribution": {
+      "fr": 165,
+      "en": 135
+    },
+    "domainDistribution": {
+      "technical": 300
+    },
+    "sourceDistribution": {
+      "human": 300
+    },
+    "qualityDistribution": {
+      "estimated": 150,
+      "verified": 15,
+      "synthetic": 135
+    }
+  },
+  "name": "Corpus Technique",
+  "description": "Documentation technique française — Wikipedia FR + Python docs FR",
+  "version": "2.0.0"
+}

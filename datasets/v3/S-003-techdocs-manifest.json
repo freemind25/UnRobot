@@ -1,0 +1,29 @@
+{
+  "corpusId": "S-003",
+  "name": "Corpus Technique (Docs Scraping)",
+  "description": "Documentation technique française collectée via scraping (MDN, Python docs)",
+  "version": "1.0.0",
+  "language": [
+    "fr"
+  ],
+  "targetSize": 300,
+  "currentSize": 15,
+  "checksum": "1c59d848f3e5465ad4638172586fd80becb3cbe289541565e0dbe7176b244cc4",
+  "stats": {
+    "totalWords": 152843,
+    "avgWordCount": 10189.533333333333,
+    "minWordCount": 185,
+    "maxWordCount": 33527,
+    "avgSentenceCount": 853.7333333333333,
+    "sourceDistribution": {
+      "human": 15
+    },
+    "domainDistribution": {
+      "technical": 15
+    },
+    "languageDistribution": {
+      "fr": 15
+    }
+  },
+  "lastUpdated": "2026-07-09T05:30:40.868279+00:00"
+}

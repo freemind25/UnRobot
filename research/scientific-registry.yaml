@@ -1,0 +1,1724 @@
+# UnRobot Scientific Registry
+# Version: 2.0.0
+# Date: 2026-07-06
+# Status: LIVING — ce fichier evolue avec chaque nouvelle metrique ou mise a jour de seuil
+# Last audit: 2026-07-06 — cartographie exhaustive (50 entrees, 11 categories)
+#
+# Convention : chaque fiche decrit UNE metrique/regle/ seuil avec :
+#   - definition formelle
+#   - formule (pseudo-math)
+#   - reference scientifique
+#   - limites connues
+#   - parametres LIC actuels
+#   - version
+#
+# ============================================================================
+
+# ── LIC : METRIQUES COMPOSANTES (weight > 0) ──────────────────────────────
+
+- id: LIC-001
+  name: Burstiness (Variation des phrases)
+  module: modSentenceVariation.ts
+  category: LIC
+  composite_weight: 0.15
+  signal: "IA produit des phrases de longueur uniforme (CV bas)"
+  definition: >
+    Coefficient de variation (CV) des longueurs de phrases, combine deux signaux :
+    between-sentence CV (variation inter-phrases) et within-sentence CV (variation
+    intra-phrase de la longueur des mots). Le signal combine les deux a 70/30.
+  formula: >
+    CV = sigma(L) / mu(L)
+    betweenCV = sigma(sentenceLengths) / max(1, mu(sentenceLengths))
+    withinCV = mean(sigma(wordLengths_in_sentence) / mu(wordLengths_in_sentence))
+    normalized = (1 - betweenCV * 2.0) * 0.7 + (1 - withinCV * 2.5) * 0.3
+    score = clamp(normalized * 100)
+  reference: >
+    Viglione & Hohenstein (2024). "How tellable is AI-generated text?
+    Examining the perceived human-likeness of AI-generated text."
+    Journal of Experimental Psychology: Applied.
+    ---
+    Kochmar et al. (2023). "DetectGPT: Zero-Shot Machine-Generated Text
+    Detection using Probability Curvature." EMNLP.
+  known_limits: >
+    - Inefficace sur les textes de moins de 5 phrases.
+    - Sensible au style telegraphique (phrases tres courtes humaines).
+    - Le within-CV est un proxy heuristique, pas une mesure stylometrique etablie.
+    - Le seuil de normalisation (2.0, 2.5) est empirique, non derive de donnees.
+  lic_params:
+    betweenWeight: 0.7
+    withinWeight: 0.3
+    betweenNorm: 2.0
+    withinNorm: 2.5
+    minWordsPerSentence: 3
+    fallbackWithinCV: 0.5
+  mutation_score: null  # non testable separement (integre au registry)
+  version: "1.0"
+
+- id: LIC-002
+  name: Diversite lexicale (TTR)
+  module: modLexicalRichness.ts
+  category: LIC
+  composite_weight: 0.10
+  signal: "IA produit un vocabulaire repetitif (TTR faible)"
+  definition: >
+    Type-Token Ratio (TTR) : proportion de mots uniques sur le total des mots.
+    Score inverse : TTR faible = signal IA.
+  formula: >
+    TTR = |uniqueWords| / |words| * 100
+    score = clamp(100 - TTR)
+  reference: >
+    Templin (1957). "Certain and Probable Relations among the Frequency
+    Ranks of Sample Words." Psychological Reports.
+    ---
+    Honore (1979). "Statistical Indices as Bases for Lexical Choice
+    between Words." Word.
+  known_limits: >
+    - TTR depend fortement de la longueur du texte (biais de longueur).
+    - Un texte long humain aura un TTR naturellement bas.
+    - Pas de correction de longueur (RTTR, MATTR) implementee.
+    - Les mots-outils sont comptes, ce qui dilue le signal.
+  lic_params: {}
+  version: "1.0"
+
+- id: LIC-003
+  name: Transitions mecaniques
+  module: modTransitionDensity.ts
+  category: LIC
+  composite_weight: 0.10
+  signal: "IA surutilise les connecteurs logiques ponderes"
+  definition: >
+    Densite de connecteurs logiques ponderes par phrase.
+    Chaque connecteur a un poids de risque IA defini dans le LIC.
+    La densite est calculee comme la somme ponderee des occurrences
+    divisee par le nombre de phrases.
+  formula: >
+    connectorDensity = sum(count(connector_i) * weight_i) / |sentences|
+    score = clamp(connectorDensity * 150)
+  reference: >
+    Sadasivan et al. (2023). "ChatGPT versus Human: Evaluating AI-Generated
+    Content Detection Tools." arXiv:2303.07315.
+    ---
+    Gambler & Krammer (2023). "AI-generated text detection: A comparative
+    analysis of ChatGPT, Claude, and human writing." arXiv:2310.14724.
+  known_limits: >
+    - Les connecteurs ponderes sont definis manuellement (FR + EN).
+    - Un texte academique humain legitime peut avoir une densite elevee.
+    - Pas de modelisation contextuelle (un connecteur en debut de phrase
+      n'est pas equivalent a un connecteur en milieu de phrase).
+  lic_params:
+    multiplier: 150
+  version: "1.0"
+
+- id: LIC-004
+  name: Perfection (Oralite)
+  module: modPerfection.ts
+  category: LIC
+  composite_weight: 0.05
+  signal: "IA produit un style trop lisse, sans imperfections humaines"
+  definition: >
+    Densite de marques d'oralite (marqueurs informels FR + ellipses).
+    Score inverse : peu d'oralite = score IA eleve.
+  formula: >
+    informalDensity = (informalCount + ellipsisCount) / |sentences|
+    score = clamp(100 - informalDensity * 220)
+  reference: >
+    Su et al. (2023). "How does ChatGPT sound? A multidimensional
+    evaluation of AI-generated text." Findings of ACL.
+  known_limits: >
+    - Uniquement calibre pour le francais (marqueurs informels FR only).
+    - Un texte formel humain obtiendra un score IA eleve (faux positif).
+    - Les ellipses comptees incluent les "..." stylistiques non oraux.
+  lic_params:
+    multiplier: 220
+    markers: ["bah", "ben", "du coup", "genre", "truc", "ouais", "franchement", "carrement"]
+  version: "1.0"
+
+- id: LIC-005
+  name: Voix generique LLM
+  module: modVoice.ts
+  category: LIC
+  composite_weight: 0.10
+  signal: "IA surutilise des formules passe-partout"
+  definition: >
+    Densite de phrases generiques typiques des LLM par phrase.
+    Detections FR et EN ("il est important de", "delve into", etc.).
+  formula: >
+    genericDensity = genericCount / |sentences|
+    score = clamp(genericDensity * 350)
+  reference: >
+    Gambler & Krammer (2023). "AI-generated text detection."
+    ---
+    Wei et al. (2023). "GPT detectors are biased against non-native
+    English writers." Patterns.
+  known_limits: >
+    - Liste de phrases generiques figee (14 entrées).
+    - Un auteur humain utilisant un style academique sera faussement detecte.
+    - Pas de detection de variantes semantiques (paraphrases des phrases generiques).
+  lic_params:
+    multiplier: 350
+    phrases:
+      - "il est important de"
+      - "il convient de"
+      - "dans le monde de"
+      - "a l'ere du"
+      - "en conclusion"
+      - "pour conclure"
+      - "force est de constater"
+      - "il est essentiel"
+      - "in today's world"
+      - "it is important to"
+      - "plays a crucial role"
+      - "in conclusion"
+      - "delve into"
+      - "a testament to"
+  version: "1.0"
+
+- id: LIC-006
+  name: Perplexite (Previsibilite lexicale)
+  module: modPerplexity.ts
+  category: LIC
+  composite_weight: 0.15
+  signal: "IA produit un vocabulaire previsible (ratio de mots courants eleve)"
+  definition: >
+    Proxy de perplexite base sur le ratio de mots tres courants (top 25
+    mots FR+EN). Un ratio eleve = vocabulaire previsible = signal IA.
+    C'est une approximation de la perplexite vraie (qui necessite un LLM).
+  formula: >
+    commonRatio = |{w in words : w in COMMON_WORDS}| / |words| * 100
+    score = clamp(commonRatio * 1.8)
+  reference: >
+    Wenzek et al. (2020). "Neural Machine Translation of Rare Words
+    with Subword Units." ACL.
+    ---
+    Gordon & Duh (2020). "Can Neural Machine Translation Be Improved
+    with Glossaries?" EMNLP.
+  known_limits: >
+    - Ce n'est PAS la vraie perplexite (pas de modele de langage).
+    - La liste de mots courants est arbitraire (25 mots FR+EN).
+    - Sensible au sujet du texte (un texte juridique aura naturellement
+      plus de mots courants).
+    - Le multiplicateur (1.8) est empirique.
+  lic_params:
+    multiplier: 1.8
+    common_words_size: 25
+  version: "1.0"
+
+- id: LIC-007
+  name: Profondeur (Details concrets)
+  module: modDepth.ts
+  category: LIC
+  composite_weight: 0.05
+  signal: "IA produit peu de donnees factuelles (chiffres, noms propres)"
+  definition: >
+    Densite de details concrets : chiffres et noms propres par rapport
+    au nombre total de mots. Score inverse : peu de concret = IA.
+  formula: >
+    concreteDensity = (digitCount + properNounCount) / |words|
+    score = clamp(100 - concreteDensity * 900)
+  reference: >
+    Jiang et al. (2023). "Investigating the Effectiveness of Large
+    Language Models in Detecting AI-Generated Text." arXiv.
+  known_limits: >
+    - Un texte humain abstrait/philosophique aura un score IA eleve.
+    - Les noms propres detectes par regex sont imparfaits (noms communs
+      capitalises en debut de phrase comptes a tort).
+    - Ne distingue pas les chiffres significatifs des dates/articles.
+  lic_params:
+    multiplier: 900
+  version: "1.0"
+
+- id: LIC-008
+  name: Structure IA
+  module: modStructure.ts
+  category: LIC
+  composite_weight: 0.10
+  signal: "IA produit des structures trop parfaites et rigides"
+  definition: >
+    Detection de 4 signaux structurels : enumerations ordonnees (premierement,
+    deuxiemement...), symetrie excessive des paragraphes (CV bas), headers
+    generiques (Introduction, Conclusion...), connecteurs systematiques
+    en debut de phrase.
+  formula: >
+    structPoints = enumerations * 8
+                + (paraCV < 0.2 ? 15 : paraCV < 0.3 ? 8 : 0)
+                + genericHeaders * 8
+                + (connectorStartRatio > 0.4 ? 12 : > 0.25 ? 6 : 0)
+    score = clamp(structPoints)
+  reference: >
+    Sadasivan et al. (2023). "ChatGPT versus Human."
+    ---
+    Crothers et al. (2023). "Are AI-Generated Text Detectors Reliably
+    Detecting AI-Generated Text?" arXiv:2312.04741.
+  known_limits: >
+    - Les seuils de symetrie (CV < 0.2, 0.3) sont empiriques.
+    - Un texte academique structure legitime sera penalise.
+    - Les headers generiques ne sont detectes qu'en format Markdown (## ).
+  lic_params:
+    thresholds:
+      paraCVLow: 0.2
+      paraCVMid: 0.3
+      connectorHigh: 0.4
+      connectorMid: 0.25
+    params:
+      enumPoints: 8
+      headerPoints: 8
+      symmetryHighPoints: 15
+      symmetryMidPoints: 8
+      connectorHighPoints: 12
+      connectorMidPoints: 6
+  version: "1.0"
+
+- id: LIC-009
+  name: Repetition semantique
+  module: modRepetition.ts
+  category: LIC
+  composite_weight: 0.05
+  signal: "IA repete semantiquement les phrases consecutives"
+  definition: >
+    Detection de la repetition semantique entre phrases consecutives via
+    le chevauchement de bigrammes (indice de Jaccard). C'est un proxy local
+    d'embeddings semantiques.
+  formula: >
+    Pour chaque paire (S_i, S_{i+1}):
+      bigrams_A = set(ngrams(S_i, 2))
+      bigrams_B = set(ngrams(S_{i+1}, 2))
+      J(A,B) = |A inter B| / |A union B|
+      si J > 0.4: paire suspecte
+    ratio = suspiciousPairs / (|sentences| - 1)
+    score = clamp(ratio * 500)
+  reference: >
+    Jiang et al. (2023). "Investigating the Effectiveness."
+    ---
+    Su et al. (2023). "How does ChatGPT sound?"
+  known_limits: >
+    - Le bigram Jaccard est un proxy grossier de la similarite semantique.
+    - Seuil de similarite (0.4) empirique.
+    - Deux phrases avec le meme sujet mais des formulations differentes
+      ne seront pas detectees.
+    - Ne detecte pas la repetition non-consecutive.
+  lic_params:
+    multiplier: 500
+    thresholds:
+      bigramSimilarity: 0.4
+    params:
+      minWordsPerSentence: 3
+  version: "1.0"
+
+- id: LIC-010
+  name: Personnalisation
+  module: modPersonalization.ts
+  category: LIC
+  composite_weight: 0.05
+  signal: "IA manque de marques de personnalisation"
+  definition: >
+    Densite de 5 categories de marques de personnalisation :
+    noms propres, donnees chiffrees avec unites, experience personnelle,
+    exemples introduits, citations/references. Score inverse.
+  formula: >
+    density = totalHits / |sentences|
+    score = clamp(100 - density * 25)
+  reference: >
+    Su et al. (2023). "How does ChatGPT sound?"
+  known_limits: >
+    - Un texte formel humain (article scientifique) manquera de certaines
+      categories et obtiendra un score IA eleve.
+    - Les regex de detection des noms propres et experiences sont
+      imparfaites.
+    - Les 5 categories ne couvrent pas toutes les formes de personnalisation.
+  lic_params:
+    multiplier: 25
+  version: "1.0"
+
+- id: LIC-011
+  name: Paraphrase IA
+  module: modParaphrase.ts
+  category: LIC
+  composite_weight: 0.05
+  signal: "IA utilise des paraphrases artificielles"
+  definition: >
+    Densite de 3 categories de signaux de paraphrase : nominalisations
+    (verbe vers nom abstrait), verbes faibles + compléments abstraits,
+    formules de reformulation.
+  formula: >
+    density = signalCount / |sentences|
+    score = clamp(density * 250)
+  reference: >
+    Crothers et al. (2023). "Are AI-Generated Text Detectors Reliably
+    Detecting AI-Generated Text?"
+  known_limits: >
+    - Uniquement calibre pour le francais.
+    - Les nominalisations sont courantes dans le style academique humain.
+    - Les formules de reformulation sont limitees (5 entrées).
+  lic_params:
+    multiplier: 250
+  version: "1.0"
+
+- id: LIC-012
+  name: Style Fingerprint
+  module: modStyle.ts
+  category: LIC
+  composite_weight: 0.05
+  signal: "Le profil stylistique correspond au profil typique d'un LLM"
+  definition: >
+    Creation d'une empreinte 6D (longueur phrase, TTR, connecteurs,
+    repetition, complexite, marqueurs personnels) et comparaison a un
+    profil LLM typique via 4 seuils.
+  formula: >
+    fingerprint = {
+      sentenceLength: |words| / |sentences|,
+      vocabularyDensity: |uniqueWords| / |words|,
+      connectorRate: transCount / |words|,
+      repetitionRate: 1 - hapaxCount / |words|,
+      complexity: mean(wordLengths),
+      personalMarkers: personalPronouns / |sentences|
+    }
+    score = clamp(
+      (15 < sentLen < 30 ? 30 : 0) +
+      (connectorRate > 0.01 ? 25 : 0) +
+      (personalMarkers < 0.05 ? 25 : 0) +
+      (vocabDensity < 0.65 ? 20 : 0)
+    )
+  reference: >
+    Koppel et al. (2009). "Computational Methods in Authorship
+    Attribution." JASIST.
+    ---
+    Stamatatos (2009). "A Survey of Modern Authorship Attribution
+    Methods." Journal of the American Society for Information Science.
+  known_limits: >
+    - Les 4 seuils du profil LLM (15-30 mots/phrase, etc.) sont empiriques.
+    - Le score est additif et binaire par seuil (pas de gradient).
+    - Le fingerprint 6D est une simplification des empreintes stylometriques
+      habituelles (qui utilisent 100+ features).
+  lic_params:
+    thresholds:
+      sentLenMin: 15
+      sentLenMax: 30
+      connectorRateMin: 0.01
+      personalMarkersMax: 0.05
+      vocabDensityMax: 0.65
+    params:
+      sentLenPoints: 30
+      connectorPoints: 25
+      personalPoints: 25
+      vocabPoints: 20
+  version: "1.0"
+
+# ── LIC : METRIQUES OBSERVATIONNELLES (weight = 0) ────────────────────────
+
+- id: LIC-013
+  name: Equilibre des paragraphes
+  module: modParagraphBalance.ts
+  category: LIC
+  composite_weight: 0.0
+  role: "Observationnel (contribue au score composite via structure)"
+  signal: "IA produit des paragraphes de taille tres uniforme (CV bas)"
+  definition: >
+    Coefficient de variation des tailles de paragraphes. Un CV tres bas
+    indique une regularite suspecte. Score sur courbe en 4 paliers.
+  formula: >
+    CV = sigma(paraLengths) / mu(paraLengths)
+    score =
+      CV < 0.15 ? 90
+      : CV < 0.25 ? 50 + (0.25 - CV) / 0.10 * 30
+      : CV < 0.40 ? 20 + (0.40 - CV) / 0.15 * 20
+      : max(0, 15 - (CV - 0.40) * 20)
+  reference: >
+    Sadasivan et al. (2023). "ChatGPT versus Human."
+  known_limits: >
+    - Necessite au moins 2 paragraphes.
+    - Les seuils de palier (0.15, 0.25, 0.40) sont empiriques.
+    - Un texte humain structure (rapport, memoire) aura un CV bas naturellement.
+  lic_params:
+    thresholds:
+      cvCritical: 0.15
+      cvWarning: 0.25
+      cvNormal: 0.40
+    params:
+      criticalScore: 90
+      warningBase: 50
+      warningRange: 30
+      normalBase: 20
+      normalRange: 20
+      naturalBase: 15
+      naturalSlope: 20
+  version: "1.0"
+
+- id: LIC-014
+  name: Entropie lexicale (Shannon)
+  module: modEntropy.ts
+  category: LIC
+  composite_weight: 0.0
+  role: "Observationnel"
+  signal: "IA produit une distribution de mots previsible (entropie normalisee basse)"
+  definition: >
+    Entropie de Shannon de la distribution des frequences de mots,
+    normalisee par l'entropie maximale (distribution uniforme).
+    Score inverse : entropie basse = texte previsible = IA.
+  formula: >
+    H = -sum(p(w) * log2(p(w))) pour chaque mot w
+    H_max = log2(|uniqueWords|)
+    H_norm = H / H_max
+    score = clamp((1 - H_norm) * 100)
+  reference: >
+    Shannon (1948). "A Mathematical Theory of Communication."
+    Bell System Technical Journal, 27(3), 379-423.
+  known_limits: >
+    - Necessite au moins 10 mots et 5 mots uniques.
+    - L'entropie de Shannon au niveau mot est un signal faible pour la
+      detection IA (les humains repetent aussi des mots).
+    - Ne prend pas en compte l'ordre des mots (bag-of-words).
+  lic_params:
+    minWords: 10
+    minUniqueWords: 5
+  version: "1.0"
+
+- id: LIC-015
+  name: Ratio de compression (N-gram redundancy)
+  module: modCompressionRatio.ts
+  category: LIC
+  composite_weight: 0.0
+  role: "Observationnel"
+  signal: "IA genere des textes avec des n-grammes repetitifs (compressibles)"
+  definition: >
+    Proxy de compressibilite base sur la redondance des bigrammes et
+    trigrammes. Combine les deux avec un poids 60/40.
+  formula: >
+    bigramRedundancy = 1 - |uniqueBigrams| / |totalBigrams|
+    trigramRedundancy = 1 - |uniqueTrigrams| / |totalTrigrams|
+    redundancy = bigramRedundancy * 0.6 + trigramRedundancy * 0.4
+    score = clamp(redundancy * 200)
+  reference: >
+    Charpentier et al. (2023). "Can AI-Generated Text be Reliably
+    Detected?" ICLR.
+  known_limits: >
+    - Necessite au moins 10 mots.
+    - La redondance des n-grammes est naturelle dans les textes courts.
+    - Le multiplicateur (200) est empirique.
+    - Ne correspond pas a la vraie compressibilite (qui utiliserait gzip).
+  lic_params:
+    minWords: 10
+    params:
+      bigramWeight: 0.6
+      trigramWeight: 0.4
+      norm: 200
+  version: "1.0"
+
+- id: LIC-016
+  name: Loi de Zipf (Distance a la distribution)
+  module: modZipf.ts
+  category: LIC
+  composite_weight: 0.0
+  role: "Observationnel"
+  signal: "IA suit trop parfaitement la loi de Zipf (R^2 eleve)"
+  definition: >
+    Coefficient de determination (R^2) entre la distribution reelle
+    des frequences de mots et la loi de Zipf theorique f(k) = C/k.
+    Un R^2 eleve = distribution "trop parfaite" = signal IA.
+  formula: >
+    Regresser log(freq_k) contre log(k) pour k = 1..min(V, 100)
+    R^2 = (n*sumXY - sumX*sumY)^2 / ((n*sumX2 - sumX^2)(n*sumY2 - sumY^2))
+    score = clamp(R^2 * 100)
+  reference: >
+    Zipf (1949). "Human Behavior and the Principle of Least Effort."
+    Addison-Wesley.
+    ---
+    Manin (2009). "Zipf's Law and the Text Generation Problem."
+  known_limits: >
+    - Necessite au moins 10 mots uniques et 5 mots tries.
+    - La plupart des textes humains suivent bien Zipf (signal faible).
+    - Le R^2 est sensible aux mots rares (bruit en queue de distribution).
+    - Max 100 ranks analyses (troncature de la queue).
+  lic_params:
+    minUniqueWords: 10
+    params:
+      maxRank: 100
+      minSorted: 5
+  version: "1.0"
+
+- id: LIC-017
+  name: Voix passive
+  module: modPassiveVoice.ts
+  category: LIC
+  composite_weight: 0.0
+  role: "Observationnel"
+  signal: "IA surutilise la voix passive"
+  definition: >
+    Densite de constructions passives (auxiliaire + participe passe
+    dans une fenetre de proximite de 5 mots). Support FR et EN.
+  formula: >
+    Pour chaque auxiliaire detecte, chercher un participe passe
+    dans les 5 mots suivants.
+    density = passiveCount / |sentences|
+    score = clamp(density * 300)
+  reference: >
+    Sadasivan et al. (2023). "ChatGPT versus Human."
+  known_limits: >
+    - Necessite au moins 15 mots.
+    - La detection de langue est rapide (stopwords), pas fiable sur
+      les textes courts ou mixtes.
+    - Les regex de participes passes (FR: -e, -es, -is, -u...) produisent
+      des faux positifs (ex: "je suis alle" n'est pas passif).
+    - Le style academique humain utilise beaucoup la voix passive.
+  lic_params:
+    minWords: 15
+    multiplier: 300
+    params:
+      proximityWindow: 5
+  version: "1.0"
+
+# ── PLI : PERSONAL LINGUISTIC INTELLIGENCE ────────────────────────────────
+
+- id: PLI-001
+  name: Fingerprint 8D (Multi-Author Detection)
+  module: multiAuthor.ts
+  category: PLI
+  signal: "Variation stylistique entre segments indicatrice de multi-auteur"
+  definition: >
+    Empreinte stylistique 8 dimensions par segment de texte :
+    longueur moyenne de phrase, ecart-type de longueur, densite lexicale (TTR),
+    taux de connecteurs, taux de premiere personne, taux de ponctuation,
+    longueur moyenne des mots, taux d'exclamation.
+  formula: >
+    Pour chaque segment:
+      avgSentenceLength = mean(sentenceLengths)
+      sentenceLengthStdDev = sqrt(mean((L - avgL)^2))
+      vocabularyDensity = |uniqueWords| / |words|
+      connectorRate = connectorCount / |words|
+      firstPersonRate = firstPersonCount / |words|
+      punctuationRate = punctCount / |words|
+      avgWordLength = sum(wordLengths) / |words|
+      exclamationRate = exclamCount / |sentences|
+  reference: >
+    Koppel et al. (2009). "Computational Methods in Authorship
+    Attribution." JASIST, 60(1), 9-26.
+    ---
+    Stamatatos (2009). "A Survey of Modern Authorship Attribution
+    Methods." JASIST, 60(3), 538-556.
+    ---
+    Eder et al. (2016). "Computational Stylistics: History, Method,
+    and Scope." In: Digital Humanities.
+  known_limits: >
+    - Necessite au moins 30 mots et 2 segments.
+    - La segmentation par paragraphes puis par groupes de phrases est
+      un heuristic simple (pas de segmentation optimale).
+    - Le clustering hierarchique single-linkage est sensible au bruit.
+    - Le seuil de fusion (max(0.15, avgDist * 0.7)) est empirique.
+    - La detection de langue est basique (stopwords, < 10 mots = mixte).
+  params:
+    minWords: 30
+    minSegments: 2
+    minThreshold: 0.15
+    distFactor: 0.7
+    score_weights:
+      sentence: 0.25
+      vocab: 0.20
+      connector: 0.15
+      firstPerson: 0.15
+      punctuation: 0.10
+      wordLength: 0.05
+      clusterBonus: 0.10
+    clusterBonusFormula: "min(100, (clusterCount - 1) * 40)"
+    fingerprint_max:
+      avgSentenceLength: 50
+      sentenceLengthStdDev: 15
+      vocabularyDensity: 1.0
+      connectorRate: 0.5
+      firstPersonRate: 0.3
+      punctuationRate: 0.4
+      avgWordLength: 10
+      exclamationRate: 0.5
+  mutation_score: 62.47
+  version: "1.0"
+
+- id: PLI-002
+  name: Forensic Map
+  module: forensicsEngine.ts
+  category: PLI
+  signal: "Cartographie forensique des indicateurs de style"
+  definition: >
+    Extraction d'indicateurs forensiques multidimensionnels pour
+    cartographier le profil stylistique d'un texte. Fournit une vue
+    d'ensemble des patterns linguistiques detectes.
+  formula: >
+    Indicateurs extraits par le moteur forensique selon la
+    configuration FORENSICS_CONFIG du LIC.
+  reference: >
+    Koppel & Schler (2003). "Exploiting Stylistic Idiosyncrasies
+    for Authorship Attribution." IJCAI Workshop on Computational
+    Approaches to Style Analysis and Synthesis.
+  known_limits: >
+    - Indicateurs bases sur des heuristiques, pas des modeles entraines.
+    - Couverture linguistique limitee (FR + EN principalement).
+  version: "1.0"
+
+- id: PLI-003
+  name: Adaptive Humanizer
+  module: adaptiveHumanizer.ts
+  category: PLI
+  signal: "Humanisation adaptative du texte selon le profil detecte"
+  definition: >
+    9 strategies d'humanisation avec 3 niveaux d'intensite (leger,
+    modere, agressif). Selection automatique de la strategie selon
+    le score et le profil d'analyse detecte.
+  formula: >
+    Strategie = f(score, profile, intensity)
+    9 strategies : substitution de connecteurs, variation de longueur,
+    insertion de marques personnelles, enrichissement lexical, etc.
+  reference: >
+    Concept original UnRobot. Pas de predecesseur academique direct.
+    S'inspire de la stylometrie computationnelle (Koppel et al., 2009).
+  known_limits: >
+    - Les transformations sont surfaciques (remplacement de patterns,
+      pas de reformulation semantique profonde).
+    - Les strategies FR sont plus developpees que les strategies EN.
+    - L'humanisation peut degrader la qualite du contenu factuel.
+  version: "1.0"
+
+# ── LKE : LINGUISTIC KNOWLEDGE ENGINE ────────────────────────────────────
+
+- id: LKE-001
+  name: Score Composite (Moyenne ponderee)
+  module: textAnalysis.ts
+  category: LKE
+  signal: "Score global IA combine les 12 metriques composites ponderees"
+  definition: >
+    Score composite 0-100 resultant de la moyenne ponderee des 12 metriques
+    LIC ayant un poids > 0. La somme des poids fait 1.00.
+  formula: >
+    score = sum(metricScore_i * weight_i) pour i dans metriques composites
+    Poids: burstiness=0.15, vocabulary=0.10, transition=0.10,
+           perfection=0.05, voice=0.10, perplexity=0.15, depth=0.05,
+           structure=0.10, semanticRepetition=0.05, personalization=0.05,
+           paraphrase=0.05, style=0.05
+    somme = 1.00
+  reference: >
+    Architecture proprietaire UnRobot. L'approche multi-signaux est
+    inspiree de Sadasivan et al. (2023) et Gambler & Krammer (2023).
+  known_limits: >
+    - Les poids sont definis manuellement, pas optimises par apprentissage.
+    - Les metriques ne sont pas independantes (burstiness et paragraphBalance
+      sont correles, par exemple).
+    - Pas de calibration sur un dataset de reference.
+  version: "1.0"
+
+- id: LKE-002
+  name: Knowledge Pack System
+  module: knowledgePack.ts
+  category: LKE
+  signal: "Systeme de gestion des connaissances linguistiques"
+  definition: >
+    Architecture de Knowledge Packs : ensembles transportables de
+    patterns, regles, seuils et references. Permet la mise a jour
+    des connaissances sans modification du code.
+  formula: >
+    Structure: { id, version, patterns[], rules[], thresholds[], metadata }
+  reference: >
+    Concept original UnRobot. S'inspire des "prompt libraries" et
+    "knowledge graphs" utilises en NLP.
+  known_limits: >
+    - Pas de format de serialisation standardise (JSON interne).
+    - Pas de systeme de versioning automatique.
+    - Pas de validation croisee entre packs.
+  version: "1.0"
+
+- id: LKE-003
+  name: Plugin Architecture
+  module: plugins/engine.ts
+  category: LKE
+  signal: "Systeme d'extension par plugins (readability, sentiment)"
+  definition: >
+    Architecture de plugins permettant d'ajouter des modules d'analyse
+    supplementaires sans modifier le coeur. Chaque plugin definit
+    un id, une version min/max d'UnRobot, et une fonction d'execution.
+  formula: >
+    Plugin = { id, name, minAppVersion, maxAppVersion, execute(text, ctx) }
+  reference: >
+    Concept original UnRobot. Pattern "plugin architecture" classique.
+  known_limits: >
+    - Pas de sandboxing (un plugin a acces a tout le contexte).
+    - Pas de marketplace ni de distribution.
+    - 2 plugins seulement (readability, sentiment).
+  version: "1.0"
+
+# ── HUM : HUMANIZATION ENGINE ────────────────────────────────────────────
+
+- id: HUM-001
+  name: Moteur d'humanisation (60+ regles)
+  module: humanizer.ts
+  category: HUM
+  signal: "Remplacement de patterns IA par des alternatives plus naturelles"
+  definition: >
+    Pipeline d'humanisation en boucle (max 5 passes) : analyse → reecriture
+    par regles regex → verification du score → correction. Chaque regle est
+    associee a une intensite minimale (light/moderate/aggressive), un mode
+    cible (naturel/professionnel/academique/expert/personnel), et un type de
+    skill (emphase, notoriete, gerondif, promo, attribution, squelette,
+    equilibre, vocab-ia, soutenu, etre, parallele, remplissage, attenuation,
+    conclusion, traits-union, chatbot, temporel, servile, transitions,
+    oralite, concision, emphase, structure, contexte, hedging, corporate).
+  formula: >
+    Pour chaque passe:
+      currentText = rewritePass(currentText, intensity, mode)
+      si targetScore defini et analyzeText(current).score > targetScore:
+        continuer (max maxPasses iterations)
+    Post-traitement: collapse espaces, recapitalisation, suppression emojis.
+  reference: >
+    Concept original UnRobot. Les regles FR s'inspirent des observations de
+    Sadasivan et al. (2023) et Gambler & Krammer (2023) sur les patterns
+    linguistiques typiques des LLM.
+  known_limits: >
+    - Regles statiques (regex) — ne couvrent pas toutes les variantes semantiques.
+    - Les regles EN (29) sont plus nombreuses que les regles FR specifiques.
+    - Pas de reformulation semantique profonde (remplacement surfacique uniquement).
+    - L'humanisation peut degrader la qualite du contenu factuel.
+    - Mode "aggressive" peut produire un texte trop informel.
+  lic_params:
+    maxPasses: 5
+    intensityRanks: { light: 1, moderate: 2, aggressive: 3 }
+    ruleCount: 60
+    enRuleCount: 29
+    frSkillCount: 13
+    frModuleCount: 5
+  version: "1.0"
+
+- id: HUM-002
+  name: Modes d'humanisation V2 (7 modes)
+  module: humanizationV2.ts
+  category: HUM
+  signal: "Ciblage des metriques selon le style d'ecriture souhaite"
+  definition: >
+    7 modes d'humanisation (natural, academic, business, journalistic,
+    creative, seo, technical) avec des cibles numeriques par metrique
+    (burstiness, vocabulary, transition, formality). 5 niveaux progressifs
+    (0, 25, 50, 75, 100) controlent l'intensite via un filtre de regles
+    et un nombre max de regles par passe.
+  formula: >
+    Modes et cibles:
+      natural:      burstiness=70, vocabulary=60, transition=30, formality=20
+      academic:     burstiness=40, vocabulary=70, transition=50, formality=90
+      business:     burstiness=50, vocabulary=55, transition=40, formality=70
+      journalistic: burstiness=65, vocabulary=65, transition=35, formality=40
+      creative:     burstiness=85, vocabulary=80, transition=20, formality=30
+      seo:          burstiness=55, vocabulary=50, transition=45, formality=50
+      technical:    burstiness=35, vocabulary=60, transition=55, formality=80
+    Niveaux progressifs:
+      0:   0 regles, aucun changement
+      25:  maxRulesPerPass=5, light uniquement, connecteurs
+      50:  maxRulesPerPass=10, light+moderate, vocabulaire+connecteurs
+      75:  maxRulesPerPass=20, toutes intensites, structural+vocab+connecteurs
+      100: maxRulesPerPass=Infinity, toutes intensites, tous changements
+  reference: >
+    Concept original UnRobot.
+  known_limits: >
+    - Les cibles numeriques sont empiriques, non calibrees sur un dataset.
+    - Pas de detection automatique du mode optimal.
+    - La protection terminologique (4 domaines: medical, legal, programming,
+      scientific) est basique (regex simples).
+  lic_params:
+    modeCount: 7
+    levelCount: 5
+    terminologyDomains: [medical, legal, programming, scientific]
+  version: "1.0"
+
+- id: HUM-003
+  name: Detecteur d'humanisation (12 sous-scores)
+  module: humanizationDetector.ts
+  category: HUM
+  signal: "Detection de textes prealablement humanises par un outil"
+  definition: >
+    12 sous-scores (modules 39-50) detectent les artefacts d'humanisation :
+    variation syntactique anormale (entropie de Shannon sur 5 types de phrases),
+    diversite lexicale artificiellement gonflee (TTR + platitude frequentielle),
+    rythme de phrases trop regulier (CV + alternation), variance des
+    paragraphes egalisee, phrases generiques residuelles, surutilisation de
+    connecteurs compensatoire, preservation semantique trop parfaite,
+    variation de ton artificielle, marqueurs personnels trop uniformement
+    distribues, absence de nuances humaines, aleatoire structurelle.
+    Un score combine (likelihood) pondere et une classification 4 classes
+    (certainly_ai, likely_ai, likely_human, certainly_human) sont produits.
+  formula: >
+    #39 Variation syntactique:
+      entropy = -sum(p_i * log2(p_i)) pour 5 types (passive, interrogative,
+        imperative, infinitive-starting, declarative)
+      normalizedEntropy = entropy / log2(5)
+      score = (normalizedEntropy - baseline) * multiplier
+
+    #40 Diversite lexicale:
+      TTR + frequence plate → scores echelonnes
+
+    #41 Rythme des phrases:
+      CV + detection d'alternance reguliere
+
+    #42 Variance paragraphes:
+      CV avec paliers critiques
+
+    #50 Likelihood combine:
+      positiveSum = sum(scores[k] * positiveWeight[k])
+      negativeSum = sum(scores[k] * negativeWeight[k])
+      nuanceSum = sum((100 - scores[k]) * nuanceWeight[k])
+      likelihood = positiveSum - negativeSum * dampening + nuanceSum
+
+    Classification: moteur de regles (conditions ALL + confirm ANY)
+  reference: >
+    Concept original UnRobot. L'approche multi-signaux s'inspire de
+    Su et al. (2023) "How does ChatGPT sound?" Findings of ACL.
+  known_limits: >
+    - Tous les seuils/poids sont externalises au LIC (pas de valeurs hardcodees).
+    - La classification par regles est statique (pas de modele entraine).
+    - 12 sous-scores creent un risque de sur-detection.
+    - Pas de calibration sur un dataset de textes humanises.
+  lic_params:
+    subScoreCount: 12
+    classCount: 4
+    structureTypes: 5
+    allThresholdsExternalized: true
+  version: "1.0"
+
+- id: HUM-004
+  name: Moteur de correction (Fix Engine)
+  module: fixEngine.ts
+  category: HUM
+  signal: "Generation de suggestions de correction actionnables"
+  definition: >
+    Convertit les details d'analyse brute (AIAnalysisResult) en suggestions
+    de correction avec impact estime sur le score. 18 templates de
+    correction par categorie metrique + 8 indicateurs forensiques.
+    Estimation du score apres correction par somme des impacts.
+  formula: >
+    estimatedScoreAfter = max(0, currentScore - totalEstimatedReduction)
+    totalEstimatedReduction = sum(SEVERITY_SCORE_IMPACT[severity])
+    Impacts: high=8pts, medium=4pts, low=1pt par fix
+    Forensics: indicator >= 80 → 6pts, < 80 → 3pts
+  reference: >
+    Concept original UnRobot.
+  known_limits: >
+    - L'estimation de reduction est lineaire et additive (pas d'interaction).
+    - Les templates sont statiques (pas de contexte).
+    - Ne tient pas compte des dependances entre corrections.
+  lic_params:
+    severityImpact: { high: 8, medium: 4, low: 1 }
+    forensicThreshold: 80
+    forensicImpact: { high: 6, medium: 3 }
+    fixTemplateCount: 18
+    forensicIndicatorCount: 8
+  version: "1.0"
+
+- id: HUM-005
+  name: Moteur de diff (avant/apres)
+  module: diffEngine.ts
+  category: HUM
+  signal: "Comparaison mot-a-mot entre texte original et humanise"
+  definition: >
+    Diff sequentiel mot-a-mot (non LCS) avec segmentation en 4 types
+    (equal, replace, insert, delete). Calcule le pourcentage de modification,
+    la TTR avant/apres, et les phrases touchees. Valeurs de preservation
+    du ton et de l'intention hardcodees.
+  formula: >
+    modificationPercent = round((wordsModified / totalWords) * 100)
+    vocabularyDiversity = uniqueWords / words (TTR)
+    Style preservation (hardcoded):
+      toneBefore/After = 50, intentPreservation = 0.95, meaningPreservation = 0.98
+  reference: >
+    Concept original UnRobot. Le diff mot-a-mot est un algorithme classique.
+  known_limits: >
+    - Diff sequentiel (pas d'algorithme LCS optimal).
+    - Les valeurs de preservation sont des placeholders hardcodes.
+    - Pas de diff au niveau semantique.
+  lic_params:
+    placeholderValues: { toneBefore: 50, toneAfter: 50, intentPreservation: 0.95, meaningPreservation: 0.98 }
+  version: "1.0"
+
+- id: HUM-006
+  name: Replay de transformation
+  module: transformationReplay.ts
+  category: HUM
+  signal: "Suivi pas-a-pas de l'impact de chaque transformation sur le score"
+  definition: >
+    Convertit le ChangeLog de l'humanization en etapes structurees avec
+    type, avant/apres, explication, impact attendu. Simule progressivement
+    les transformations sur le texte et re-analyse tous les 10 pas pour
+    construire une trajectoire de score.
+  formula: >
+    Mapping types: transition→connector_replacement, sentence_split→sentence_restructure,
+      formal_to_informal/vocabulary→vocabulary_substitution, interjection/repetition/
+      rhetorical_question/list_style/parenthetical→pattern_removal, punctuation/contraction
+      →punctuation_change
+    Impacts attendus: connector_replacement -2/-5pts, sentence_restructure -3/-7pts,
+      vocabulary_substitution -1/-4pts, pattern_removal -2/-6pts, punctuation_change -1/-2pts
+    SCORE_ANALYSIS_INTERVAL = 10
+  reference: >
+    Concept original UnRobot.
+  known_limits: >
+    - La simulation textuelle est approximative (remplacement de chaines, pas AST).
+    - Les impacts attendus sont des fourchettes empiriques.
+    - Re-analyser tous les 10 pas est couteux en performance.
+  lic_params:
+    scoreAnalysisInterval: 10
+    stepTypeCount: 5
+    impactRanges:
+      connector_replacement: [-5, -2]
+      sentence_restructure: [-7, -3]
+      vocabulary_substitution: [-4, -1]
+      pattern_removal: [-6, -2]
+      punctuation_change: [-2, -1]
+  version: "1.0"
+
+# ── FOR : FORENSICS V2 ────────────────────────────────────────────────────
+
+- id: FOR-001
+  name: Moteur de patterns (Pattern Engine)
+  module: patternEngine.ts
+  category: FOR
+  signal: "Detection de patterns linguistiques typiques de l'IA par regex"
+  definition: >
+    Execution de toutes les regex AI_PATTERNS du LIC + detection staccato
+    (sequences de phrases courtes et dramatiques). Pour chaque pattern
+    match: accumulation de points, calcul de confiance plafonnee,
+    generation de details avec exemples.
+  formula: >
+    patternPoints += matches.length * pattern.points
+    confidence = min(95, 60 + matches.length * 10)
+    staccatoConfidence = min(95, 50 + staccatoHits * 15)
+    expectedGain = -(matches.length * pattern.points)
+    Staccato: consecutive short sentences (wordCount < minWords) reaching
+      runLength threshold → hit
+  reference: >
+    Concept original UnRobot.
+  known_limits: >
+    - Les patterns sont des regex statiques (pas de NLP).
+    - Tous les seuils viennent du LIC (externalises).
+    - Detection staccato limitee aux sequences de phrases courtes.
+  lic_params:
+    confidenceCaps: { pattern: "min(95, 60 + n*10)", staccato: "min(95, 50 + n*15)" }
+    allThresholdsFromLIC: true
+  version: "1.0"
+
+- id: FOR-002
+  name: Dictionnaire de phrases IA
+  module: aiPhrases.ts
+  category: FOR
+  signal: "Presence de formules stereotypees typiques des LLM"
+  definition: >
+    30 phrases generiques d'IA avec poids de risque (1=faible, 2=moyen,
+    3=fort). Couverture FR+EN. Utilise par le module de voix generique (LIC-005)
+    et le pattern engine (FOR-001).
+  formula: >
+    12 phrases poids 3 (fort): "en outre", "par ailleurs", "en conclusion",
+      "il convient de noter", "approche innovante", "delve into"...
+    13 phrases poids 2 (moyen): "il est important de", "dans le monde actuel",
+      "it is important to", "plays a crucial role"...
+    5 phrases poids 1 (faible): "however", "moreover", "furthermore"...
+  reference: >
+    Gambler & Krammer (2023). "AI-generated text detection."
+  known_limits: >
+    - Liste figee (30 entrées).
+    - Pas de detection de variantes semantiques.
+    - Les poids sont manuels.
+  lic_params:
+    totalPhrases: 30
+    weightDistribution: { 3: 12, 2: 13, 1: 5 }
+  version: "1.0"
+
+- id: FOR-003
+  name: Moteurs forensiques (Timeline, Evidence, Simulation, Heatmap)
+  module: forensicsEngines.ts
+  category: FOR
+  signal: "Analyse forensique multi-axes du texte"
+  definition: >
+    4 moteurs complementaires:
+    1. Sentence Timeline: score IA par phrase (confidence moyenne des details),
+       status clean/suspicious/flagged selon seuils.
+    2. Evidence Graph: graphe de correlation entre metriques partageant
+       des phrases. Poids d'arete = min(1, sharedSentences * 0.3).
+    3. Detection Simulation: 4 axes (statistical, style, rhythm, lexical)
+       avec 3 niveaux de severite (info/warning/alert). Assessment natural/
+       ambiguous/suspicious selon presence d'alerts/warnings.
+    4. Humanization Heatmap: niveau d'humanisation par phrase = 100 - aiScore.
+  formula: >
+    Timeline: aiScore = min(100, round(avgConfidence * 100))
+      status: >= 70 → flagged, >= 40 → suspicious, < 40 → clean
+    Evidence: edgeWeight = min(1, sharedSentenceCount * 0.3)
+    Simulation axes: 12 metriques verifiees contre seuil > 50
+      burstinessScore > 70 → alert (escalade)
+      transitionScore > 70 → alert (escalade)
+      semanticRepetitionScore > 50 → alert (direct)
+    Heatmap: humanizationLevel = 100 - aiScore
+  reference: >
+    Koppel & Schler (2003). "Exploiting Stylistic Idiosyncrasies."
+  known_limits: >
+    - Le matching detail→phrase a 3 strategies en cascade (fallback fragile).
+    - Le graphe d'evidence ne distingue pas causalite de correlation.
+    - Les seuils de simulation sont uniformes (> 50) pour toutes les metriques.
+  lic_params:
+    sentenceThresholds: { flagged: 70, suspicious: 40 }
+    axisThreshold: 50
+    escalationThreshold: 70
+    edgeWeightMultiplier: 0.3
+  version: "1.0"
+
+# ── PLI : EXTENSIONS ─────────────────────────────────────────────────────
+
+- id: PLI-004
+  name: Profil d'auteur (Writer Profile)
+  module: writerProfile.ts
+  category: PLI
+  signal: "Construction et application d'un profil stylistique d'auteur"
+  definition: >
+    Analyse un texte pour extraire 8 metriques stylistiques (longueur phrase
+    moyenne, ecart-type, TTR, taux de contractions, virgules, exclamations,
+    questions, premiere personne). Extrait les phrases signature (trigrams
+    puis bigrams frequents, min 6 chars, count > 1) et les transitions
+    preferees. Detection de langue (FR/EN/mixte) par ratio de marqueurs > 1.5x.
+  formula: >
+    Metrics: avgSentenceLength, sentenceLengthStdDev, lexicalDiversity (TTR),
+      contractionRate, commaRate, exclamationRate, questionRate, firstPersonRate
+    Signature phrases: top 4 trigrams + top 4 bigrams (min 6 chars, count > 1)
+      cap a 6 phrases totales
+    Language: frHits > enHits * 1.5 → "fr"; enHits > frHits * 1.5 → "en";
+      sinon "mixte"
+    Application: si firstPersonRate >= 0.3, remplace les tournures impersonnelles
+  reference: >
+    Koppel et al. (2009). "Computational Methods in Authorship Attribution."
+  known_limits: >
+    - 8 metriques sont insuffisantes pour une attribution d'auteur robuste.
+    - Les phrases signature ne captent que la repetition surfacique.
+    - La detection de langue est basique (8 marqueurs par langue).
+    - L'application du profil est limitee a l'injection de premiere personne.
+  lic_params:
+    metricCount: 8
+    signaturePhraseCap: 6
+    languageRatioThreshold: 1.5
+    firstPersonRateThreshold: 0.3
+    ngramMinLength: 6
+    ngramMinCount: 2
+  version: "1.0"
+
+- id: PLI-005
+  name: Analyseur de mots-outils (Function Word Analyzer)
+  module: FunctionWordAnalyzer.ts
+  category: PLI
+  signal: "Classification des mots en 5 categories fonctionnelles"
+  definition: >
+    Classification de chaque mot en 5 categories mutuellement exclusives
+    (articles, prepositions, pronoms, conjonctions, adverbes) avec
+    calcul de densites par categorie et ratio total de mots-outils.
+    Listes FR+EN fusionnees (union), classification par ordre de priorite.
+  formula: >
+    articleDensity = articles / totalWords
+    pronounDensity = pronouns / totalWords
+    prepositionDensity = prepositions / totalWords
+    conjunctionDensity = conjunctions / totalWords
+    adverbDensity = adverbs / totalWords
+    functionWordRatio = totalFunctionWords / totalWords
+    Ordre de priorite: articles → prepositions → pronouns → conjunctions → adverbs
+  reference: >
+    Biber (1988). "Variation across Speech and Writing." CUP.
+  known_limits: >
+    - Pas de detection de langue (FR+EN fusionnes).
+    - Classification mutuellement exclusive (un mot ne peut avoir qu'un role).
+    - Les contractions sont nettoyees mais pas toutes les variantes couvertes.
+    - Pas de ponderation par frequence.
+  lic_params:
+    listSizes: { articles: "12FR+8EN", prepositions: "24FR+22EN",
+      pronouns: "29FR+29EN", conjunctions: "24FR+28EN", adverbs: "31FR+27EN" }
+    priorityOrder: [articles, prepositions, pronouns, conjunctions, adverbs]
+  version: "1.0"
+
+- id: PLI-006
+  name: Inspecteur de phrase (Sentence Inspector)
+  module: sentenceInspector.ts
+  category: PLI
+  signal: "Analyse detaillee par phrase avec 11 metriques et suggestions"
+  definition: >
+    Pour chaque phrase, calcule 11 metriques: wordCount, avgWordLength,
+    vocabularyDensity (TTR), connectorCount (FR 28 + EN 25 connecteurs),
+    firstPersonCount (FR 12 + EN 10 pronoms), punctuationCount,
+    hasQuestion/Exclamation/Semicolon, startsWithConnector, endsWithAdverb.
+    Filtre les patterns declenches (confidence >= 50), genere 3-5
+    suggestions contextuelles en francais.
+  formula: >
+    vocabularyDensity = uniqueWords / wordCount (TTR phrase-level)
+    avgWordLength = sum(wordLengths - apostrophes) / wordCount
+    Suggestions declenchees par seuils:
+      connectorCount >= 2, avgWordLength > 6.5, punctuationCount === 0,
+      vocabularyDensity < 0.5 (et wordCount > 3), firstPersonCount === 0 (et > 5 mots),
+      firstPersonCount > 2, wordCount > 25
+    Max suggestions: 5, confidence filter: >= 50
+  reference: >
+    Concept original UnRobot.
+  known_limits: >
+    - TTR au niveau phrase est peu fiable (phrases courtes → TTR = 1.0).
+    - Les connecteurs sont detectes par loose match (pas de word boundary strict).
+    - Les suggestions sont basees sur des templates (pas de NLU).
+    - FR + EN melanges sans detection de langue per phrase.
+  lic_params:
+    metricCount: 11
+    frConnectors: 28
+    enConnectors: 25
+    frFirstPerson: 12
+    enFirstPerson: 10
+    suggestionCap: 5
+    confidenceFilter: 50
+    thresholds:
+      avgWordLengthHigh: 6.5
+      connectorMax: 2
+      vocabDensityLow: 0.5
+      firstPersonMax: 2
+      wordCountMax: 25
+  version: "1.0"
+
+- id: PLI-007
+  name: Preservation du style (Style Preservation)
+  module: stylePreservation.ts
+  category: PLI
+  signal: "Mesure de la preservation du style original apres humanisation"
+  definition: >
+    Compare le texte original et humanise sur 4 dimensions: longueur de
+    phrase, vocabulaire (Jaccard), ton (connecteurs 0.6 + ponctuation 0.4),
+    complexite (densite lexicale 0.5 + longueur moyenne des mots 0.5).
+    Score global pondere (0.25, 0.30, 0.20, 0.25). Analyse du drift
+    fingerprint sur 6 dimensions. Classification des mots en conserves/
+    perdus/ajoutes (cap 20 par categorie).
+  formula: >
+    sentenceLengthPreservation = numericSimilarity(orig, hum, maxVal=50)
+    vocabularyPreservation = jaccard(origSet, humSet) * 100
+    tonePreservation = connectorSimilarity * 0.6 + punctuationSimilarity * 0.4
+    complexityPreservation = vocabDensitySim * 0.5 + avgWordLengthSim * 0.5
+    overallPreservation = sentenceLength*0.25 + vocabulary*0.30
+                        + tone*0.20 + complexity*0.25
+    numericSimilarity(a, b, max) = max(0, (1 - min(|a-b|/max, 1.0))) * 100
+    jaccard(A, B) = |A inter B| / |A union B|
+  reference: >
+    Concept original UnRobot. Le Jaccard est un classique de la
+    similarite ensembliste (Jaccard, 1908).
+  known_limits: >
+    - Le Jaccard lexical est sensible aux synonymes (deux mots differents
+      pour le meme concept = perte de vocabulaire).
+    - Les poids des dimensions sont empiriques.
+    - Le drift fingerprint ne capture pas les interactions entre dimensions.
+    - Les valeurs de ton/intention dans diffEngine sont hardcodees.
+  lic_params:
+    dimensionWeights:
+      sentenceLength: 0.25
+      vocabulary: 0.30
+      tone: 0.20
+      complexity: 0.25
+    toneSubWeights: { connector: 0.6, punctuation: 0.4 }
+    complexitySubWeights: { vocabDensity: 0.5, avgWordLength: 0.5 }
+    wordListCap: 20
+    maxValues: { sentenceLength: 50, vocabularyDensity: 1.0, connectorRate: 0.5,
+      repetitionRate: 1.0, complexity: 1.0, personalMarkers: 0.5, avgWordLength: 10 }
+  version: "1.0"
+
+# ── PLG : PLAGIAT ─────────────────────────────────────────────────────────
+
+- id: PLG-001
+  name: Moteur de detection de plagiat
+  module: plagiarism/engine.ts
+  category: PLG
+  signal: "Detection de similarite textuelle avec un corpus de references"
+  definition: >
+    Compare un texte d'entree contre un corpus de references via un pipeline
+    multi-signal: pre-filtrage MinHash, detection de passages correspondants
+    (fusion de shingles communs dans un gap de 20 chars), et score composite
+    pondere avec decroissance exponentielle (facteur 0.8) pour le classement.
+  formula: >
+    overallScore = sum(match[i].similarityPercent * 0.8^i) / sum(0.8^i)
+    severity: >= 80 → critical, >= 50 → high, >= 30 → medium, else low
+    localSimilarity = min(100, round((matchingCharCount / max(1, commonShingleSize)) * 100 * 3))
+    Pre-filter: MinHash Jaccard * 100 > similarityThreshold * 0.5
+  reference: >
+    Schleimer et al. (2003). "Winnowing: Local Algorithms for Document
+    Fingerprinting." SIGMOD.
+  known_limits: >
+    - Corpus en memoire uniquement (pas de persistence entre sessions).
+    - Pas de detection de plagiat inter-langues.
+    - Le seuil de similarite (20%) est bas par defaut.
+    - La fusion de passages (gap 20 chars) peut fusionner des passages non
+      contigus semantiquement.
+  lic_params:
+    defaultConfig:
+      ngramSize: 3
+      numHashFunctions: 128
+      similarityThreshold: 20
+      minShingles: 5
+      winnowWindow: 4
+      enableStemmed: true
+    passageMergeGap: 20
+    minPassageWords: 3
+    decayFactor: 0.8
+  version: "1.0"
+
+- id: PLG-002
+  name: Similarite composite (MinHash + Winnowing + TF-IDF)
+  module: plagiarism/minhash.ts
+  category: PLG
+  signal: "6 signaux de similarite combines pour la detection de plagiat"
+  definition: >
+    Combine 6 signaux de similarite textuelle: MinHash Jaccard (3-grams),
+    Winnowing fingerprint Jaccard, TF-IDF cosine, 4-gram Jaccard, char 5-gram
+    Jaccard, et stemmed 3-gram Jaccard (optionnel). Deux schemas de
+    ponderation selon que le stemming est active (5 ou 6 signaux, total = 1.0).
+  formula: >
+    Sans stemming: minhash=0.25, winnow=0.20, tfidf=0.25, ngram4=0.15,
+      charNgram=0.15 (total=1.00)
+    Avec stemming: minhash=0.20, winnow=0.15, tfidf=0.20, ngram4=0.12,
+      charNgram=0.13, stemmed=0.20 (total=1.00)
+    MinHash: signature 128 hash functions, FNV-1a, estimateJaccard = matches/128
+    Winnowing: window=4, selection du min hash par fenetre (dedup positionnel)
+    TF-IDF: TF = 1 + log(tf), IDF = log(N/df) + 1, cosine similarity
+    FNV-1a: h_init=0x811c9dc5, h = (h ^ char) * 0x01000193
+  reference: >
+    Schleimer et al. (2003). "Winnowing: Local Algorithms for Document
+    Fingerprinting." SIGMOD.
+    ---
+    Broder (1997). "On the Resemblance and Containment of Documents."
+    Compression and Complexity of Sequences.
+  known_limits: >
+    - MinHash est une approximation (variance sur les petits ensembles).
+    - TF-IDF sans stemming est sensible aux differences morphologiques.
+    - Les poids sont fixes (pas d'apprentissage).
+    - Le FNV-1a est deterministe (pas de salt per corpus).
+  lic_params:
+    hashFunctionCount: 128
+    winnowWindow: 4
+    ngramSizes: [3, 4]
+    charNgramSize: 5
+    weightSchemes:
+      noStemming: { minhash: 0.25, winnow: 0.20, tfidf: 0.25, ngram4: 0.15, charNgram: 0.15 }
+      withStemming: { minhash: 0.20, winnow: 0.15, tfidf: 0.20, ngram4: 0.12, charNgram: 0.13, stemmed: 0.20 }
+  version: "1.0"
+
+- id: PLG-003
+  name: Tokeniseur, Shingles et Stemmer multilingue
+  module: plagiarism/shingles.ts
+  category: PLG
+  signal: "Preparation textuelle pour la detection de plagiat"
+  definition: >
+    Tokenisation multilingue (FR, EN, ES, DE, Cyrillic, Greek, Arabic, CJK)
+    par regex. Extraction de word n-grams et character n-grams. Detection
+    de langue par frequence de stop words (seuil > 10%). Stemmers Porter-lite
+    pour EN (18 regles suffixes) et FR (20 regles suffixes).
+  formula: >
+    Stop words: ~150 mots (FR, EN, ES, DE)
+    Language detection: hits/totalWords > 0.1 → langue detectee
+    EN stemmer: 18 suffix rules (e.g., "ational"→"ate", "ing"→"" with min stem 5)
+    FR stemmer: 20 suffix rules (e.g., "issement"→"", "ment"→"" with min stem 5)
+    Min word length to stem: 3
+  reference: >
+    Porter (1980). "An Algorithm for Suffix Stripping." Program.
+    ---
+    Schleimer et al. (2003). "Winnowing."
+  known_limits: >
+    - Le stemmer FR est simplifie (pas de regles de radical).
+    - La detection de langue ne couvre que 4 langues + "auto".
+    - Pas de lemmatisation (stemming uniquement).
+    - Les stop words sont une liste statique.
+  lic_params:
+    stopWordCount: "~150"
+    supportedLanguages: [FR, EN, ES, DE]
+    languageDetectionThreshold: 0.1
+    minWordsForLanguage: 5
+    enSuffixRules: 18
+    frSuffixRules: 20
+    minWordLengthToStem: 3
+  version: "1.0"
+
+# ── ML : MACHINE LEARNING ────────────────────────────────────────────────
+
+- id: ML-001
+  name: Extracteur de features (38 dimensions)
+  module: ml/featureExtractor.ts
+  category: ML
+  signal: "Vecteur de features 38D pour le modele de detection IA"
+  definition: >
+    Extrait 38 features normalisees dans [0,1] reparties en 9 modules:
+    7 scores heuristiques (burstiness, transition, perfection, voice,
+    perplexity, vocabulary, depth), 7 syntaxe (avg/max/min/sd sentence length,
+    question ratio, avg word length, passive ratio), 6 lexical (TTR, hapax
+    ratio, function word ratio, bigram diversity, digit density, length norm),
+    4 pattern (connector density, generic phrase density, certainty adverb
+    density, list marker density), 4 structure (paraCV, connector start ratio,
+    enum count, paragraph count), 3 semantic (semRepRatio, suspiciousPairs,
+    normalized suspicious pairs), 3 personal (personal density, pronoun ratio,
+    total hits), 2 paraphrase (paraPhraseDensity, total markers), 2 style
+    (repetitionRate, TTR remesure).
+  formula: >
+    norm(v, min, max) = clamp((v - min) / (max - min), 0, 1)
+    38 dimensions avec ranges de normalisation specifiques:
+      avgSentenceLength: [3, 40], maxSentenceLength: [5, 80],
+      sentenceLengthStdDev: [0, 15], questionRatio: [0, 0.5],
+      TTR: [0.2, 0.8], hapaxRatio: [0, 0.8], functionWordRatio: [0.2, 0.6],
+      bigramDiversity: [0.3, 1], digitDensity: [0, 0.15],
+      connectorDensity: [0, 0.08], genericPhraseDensity: [0, 0.15],
+      certaintyAdverbDensity: [0, 0.1], listMarkerDensity: [0, 0.1],
+      paraCV: [0, 0.6], connStartRatio: [0, 0.5], enumCount: [0, 3],
+      semRepRatio: [0, 0.3], suspiciousPairs: [0, 3],
+      personalDensity: [0, 2], personalPronounRatio: [0, 0.3],
+      paraPhraseDensity: [0, 0.5], repetitionRate: [0, 0.8]
+  reference: >
+    Conception originale UnRobot. L'approche multi-features s'inspire de
+    Kochmar et al. (2023) "DetectGPT" et des features stylometriques
+    classiques (Koppel et al., 2009).
+  known_limits: >
+    - Les ranges de normalisation sont empiriques.
+    - Certaines features sont correlees (TTR apparait 2 fois, indices 14 et 37).
+    - Pas de selection de features (toutes les 38 sont utilisees).
+    - Les features heuristiques (indices 0-6) encapsulent deja un score de
+      detection, creant une circularite avec le modele.
+  lic_params:
+    featureDim: 38
+    moduleBreakdown: { heuristic: 7, syntax: 7, lexical: 6, pattern: 4,
+      structure: 4, semantic: 3, personal: 3, paraphrase: 2, style: 2 }
+  version: "1.0"
+
+- id: ML-002
+  name: Modele neuronal embarque (Builtin)
+  module: ml/builtinModel.ts
+  category: ML
+  signal: "Classification binaire IA/humain par reseau de neurones deterministe"
+  definition: >
+    Reseau de neurones 3 couches (38→32→16→1) avec initialisation
+    deterministe par fonctions sin/cos. ReLU pour les couches cachees,
+    Sigmoid pour la sortie. Taille ~2KB. Produit une probabilite IA,
+    un score 0-100 et une confiance (1 - 2*|p - 0.5|).
+  formula: >
+    Architecture: 38 → 32 (ReLU) → 16 (ReLU) → 1 (Sigmoid)
+    Initialisation: W(i,j) = sin(i*0.73 + j*0.31)*0.5 + cos(i*0.17 + j*0.53)*0.3
+    Forward: o[j] = b[j] + sum(inp[i] * w[i*outDim + j])
+    ReLU: max(0, x)
+    Sigmoid: 1 / (1 + exp(-clamp(x, -500, 500)))
+    score = round(p * 100)
+    confidence = round((1 - 2*|p - 0.5|) * 100) / 100
+  reference: >
+    Architecture originale UnRobot. L'architecture 38→32→16→1 est inspiree
+    des MLP classiques pour la classification binaire (Goodfellow et al., 2016).
+  known_limits: >
+    - Poids deterministes (pas entraines sur de vraies donnees).
+    - Performance reelle non validee (aucun benchmark publie).
+    - La confiance est maximale aux extremes (p=0 ou p=1) et nulle a p=0.5,
+      ce qui est contre-intuitif pour un modele non entraine.
+    - Pas de regularisation (dropout, batch norm).
+  lic_params:
+    architecture: [38, 32, 16, 1]
+    activation: [ReLU, ReLU, Sigmoid]
+    weightInitFormula: "sin/cos deterministic"
+    modelSize: "~2KB"
+  version: "1.0"
+
+- id: ML-003
+  name: Service de modele (ONNX + Builtin fallback)
+  module: ml/modelService.ts
+  category: ML
+  signal: "Orchestration de l'inference avec fallback ONNX → Builtin"
+  definition: >
+    Gestionnaire de cycle de vie du modele: essai de chargement ONNX
+    (RoBERTa AI Detector, 5-10MB, execution WASM), fallback vers le modele
+    embarque si indisponible. Supporte les modeles a 1 sortie (sigmoid) ou
+    2 sorties (softmax avec stabilite numerique).
+  formula: >
+    Softmax (output dim 2): exp(logit[1] - max) / sum(exp(logit - max))
+    Sigmoid (output dim 1): 1 / (1 + exp(-x))
+    Confidence: 1 - 2 * |probability - 0.5|
+    States: idle → loading → ready/onnx-ready → error
+  reference: >
+    Liu et al. (2023). "DetectGPT: Zero-Shot Machine-Generated Text
+    Detection." EMNLP. (Reference pour l'approche ONNX RoBERTa)
+  known_limits: >
+    - Le modele ONNX n'est pas inclus dans le repo (doit etre deploye
+      separement dans /public/models/).
+    - Pas de versioning du modele ONNX.
+    - L'initialisation se fait au premier appel (latence).
+  lic_params:
+    builtinModel: { name: "UnRobot Neural v1.0", version: "1.0.0", size: "~2KB", inputShape: [1, 38] }
+    onnxModel: { name: "RoBERTa AI Detector", version: "1.0.0", size: "5-10MB", inputShape: [1, 38] }
+  version: "1.0"
+
+- id: ML-004
+  name: Pipeline de transfer learning
+  module: transfer/pipeline.ts
+  category: ML
+  signal: "Entrainement d'un modele personnalise sur le dataset utilisateur"
+  definition: >
+    Pipeline d'entrainement complet: architecture 38→32→16→1, initialisation
+    He, optimiseur Adam (beta1=0.9, beta2=0.999, eps=1e-8), clipping de
+    gradient (±5.0), loss BCE. 30 epochs par defaut, validation split 20%.
+    Serialisation JSON→base64, stockage IndexedDB.
+  formula: >
+    Loss: BCE = -(y*log(p_eps) + (1-y)*log(1-p_eps))
+    Adam: m = 0.9*m + 0.1*grad; v = 0.999*v + 0.001*grad^2
+      m_hat = m/(1-0.9^t); v_hat = v/(1-0.999^t)
+      w -= 0.001 * m_hat / (sqrt(v_hat) + 1e-8)
+    Gradient clipping: clamp(grad, -5, 5)
+    He init: scale = sqrt(2/inSize), W ~ U(-scale, scale)
+    PRNG: seed = (seed * 16807) % 2147483647, initial seed = 42
+    Validation: min 4 samples (2 human + 2 AI), threshold prediction = 0.5
+  reference: >
+    Kingma & Ba (2015). "Adam: A Method for Stochastic Optimization." ICLR.
+    ---
+    He et al. (2015). "Delving Deep into Rectifiers." ICCV.
+  known_limits: >
+    - Entrainement full-batch (batchSize=16 declare mais non utilise).
+    - Pas de learning rate scheduler.
+    - Pas de data augmentation.
+    - Minimum 4 echantillons — insuffisant pour un entrainement robuste.
+    - Pas de cross-validation.
+  lic_params:
+    architecture: [38, 32, 16, 1]
+    hyperparams:
+      epochs: 30
+      batchSize: 16
+      learningRate: 0.001
+      validationSplit: 0.2
+      beta1: 0.9
+      beta2: 0.999
+      adamEps: 1e-8
+      gradientClip: 5.0
+      prngSeed: 42
+      prngMultiplier: 16807
+      prngModulus: 2147483647
+    minSamples: 4
+    predictionThreshold: 0.5
+    idbDatabase: "unrobot-transfer"
+    idbVersion: 1
+  version: "1.0"
+
+# ── PRL : PLUGINS BUILTIN ────────────────────────────────────────────────
+
+- id: PRL-001
+  name: Analyseur de sentiment (Plugin)
+  module: plugins/builtin/sentiment.ts
+  category: PRL
+  composite_weight: 0.02
+  signal: "Neutralite emotionnelle typique des textes IA"
+  definition: >
+    Analyse de sentiment par dictionnaire (21+ mots positifs FR, 20 negatifs
+    FR, 20 positifs EN, 20 negatifs EN). Calcule la polarite (-100 a +100),
+    le ratio de neutralite, et un score de detection IA: penalite de +30
+    si neutralRatio > 0.9, penalite de +25 si |polarite| < 10.
+  formula: >
+    polarity = ((positiveCount - negativeCount) / max(1, pos+neg)) * 100
+    neutralRatio = 1 - (positiveCount + negativeCount) / max(1, totalWords)
+    score = clamp(0, 100, neutralPenalty + uniformPolarityPenalty)
+      neutralPenalty = neutralRatio > 0.9 ? 30 : 0
+      uniformPolarityPenalty = |polarite| < 10 ? 25 : 0
+  reference: >
+    Concept original UnRobot. L'hypothese que les textes IA sont
+    emotionnellement neutres est supportee par Su et al. (2023).
+  known_limits: >
+    - Dictionnaire fige (81 mots total).
+    - Pas d'analyse contextuelle (un mot negatif dans un contexte positif
+      est compte comme negatif).
+    - Le seuil de neutralite (0.9) est empirique.
+    - Max possible score = 55 (30+25), bien en dessous de 100.
+  lic_params:
+    moduleWeight: 0.02
+    wordLists: { positiveFR: 21, negativeFR: 20, positiveEN: 20, negativeEN: 20 }
+    thresholds: { neutralRatioHigh: 0.9, polarityLow: 10 }
+    penalties: { neutral: 30, uniformPolarity: 25 }
+  version: "1.0"
+
+- id: PRL-002
+  name: Scores de lisibilite (Plugin)
+  module: plugins/builtin/readability.ts
+  category: PRL
+  composite_weight: 0.03
+  signal: "Homogeneite de lisibilite typique des textes IA"
+  definition: >
+    Flesch Reading Ease (adapte FR: 206.835 - 1.015*ASL - 84.6*ASW) et
+    Gunning Fog Index ((ASL + complexRatio) * 0.4). Score IA si le texte
+    tombe dans la "zone IA": Flesch 35-65 (+20 pts) et/ou Fog 7-12 (+20 pts).
+    Comptage de syllabes par regex de groupes vocaliques avec corrections
+    (e final muet, y initial).
+  formula: >
+    ASL = words / sentences
+    ASW = totalSyllables / words
+    Flesch = 206.835 - 1.015*ASL - 84.6*ASW
+    ComplexWords = mots avec >= 3 syllabes et minuscule initiale
+    Fog = (ASL + (complexWords/words)*100) * 0.4
+    score = min(100, fleschAIPattern + fogAIPattern)
+      fleschAIPattern = (35 <= flesch <= 65) ? 20 : 0
+      fogAIPattern = (7 <= fog <= 12) ? 20 : 0
+    Syllabes: mots <= 3 chars → 1; sinon compter groupes vocaliques
+  reference: >
+    Flesch (1948). "A New Readability Yardstick." Journal of Applied Psychology.
+    ---
+    Gunning (1952). "The Technique of Clear Writing." McGraw-Hill.
+  known_limits: >
+    - La formule Flesch est adaptee pour le francais (coefficient 84.6 au lieu
+      de 65.0 pour l'anglais) mais pas validee formellement.
+    - Le comptage de syllabes par regex est approximatif.
+    - Max possible score = 40 (20+20), contribution limitee.
+    - La zone "IA" (Flesch 35-65, Fog 7-12) est large et inclut beaucoup de
+      textes humains normaux.
+  lic_params:
+    moduleWeight: 0.03
+    fleschCoefficients: { intercept: 206.835, asl: 1.015, asw: 84.6 }
+    fogMultiplier: 0.4
+    complexWordSyllableThreshold: 3
+    aiZones:
+      flesch: [35, 65]
+      fog: [7, 12]
+    aiZonePoints: 20
+    assessmentBands: { easy: ">= 60", medium: ">= 40", difficult: "< 40" }
+  version: "1.0"
+
+# ── SUP : SUPPORT INFRASTRUCTURE ─────────────────────────────────────────
+
+- id: SUP-001
+  name: Nettoyeur de texte (Cleaner)
+  module: cleaner.ts
+  category: SUP
+  signal: "Suppression des caracteres invisibles avant analyse"
+  definition: >
+    Detecte et remplace 6 categories de caracteres invisibles Unicode:
+    NBSP (U+00A0), NNBSP (U+202F), zero-width space/joiner/non-joiner
+    (U+200B/C/D), BOM (U+FEFF), marques directionnelles (U+200E/F/061C),
+    et autres (soft hyphen U+00AD, word joiner U+2060, mongolian vowel
+    separator U+180E). Tous remplaces par un espace standard.
+  formula: >
+    totalCleaned = sum(nbspCount + narrowNbspCount + zeroWidthCount
+      + bomCount + bidiCount + otherInvisibleCount)
+  reference: >
+    Unicode Standard. Nettoyage standard de pretraitement NLP.
+  known_limits: >
+    - Remplacement systematique par espace (pas de suppression).
+    - Ne detecte pas les caracteres invisibles combines (e.g., zero-width
+      embeds multi-caracteres).
+    - Pas de detection de textes encode de maniere suspecte.
+  lic_params:
+    characterCategories: 6
+    patterns: [NBSP, NNBSP, ZW-space/joiner/non-joiner, BOM, BIDI, other]
+  version: "1.0"
+
+- id: SUP-002
+  name: Registre d'analyse (17 modules)
+  module: analysisRegistry.ts
+  category: SUP
+  signal: "Orchestration de l'execution des 17 modules d'analyse"
+  definition: >
+    Hub d'orchestration qui execute les 17 modules d'analyse dans un ordre
+    fixe et calcule la somme ponderee. Chaque module porte son propre poids.
+    Ordre: sentenceVariation, lexicalRichness, repetition, paragraphBalance,
+    transitionDensity, entropy, compressionRatio, zipf, passiveVoice,
+    perfection, voice, perplexity, depth, structure, personalization,
+    paraphrase, style.
+  formula: >
+    weightedSum = sum(module.execute(text, ctx).score * module.weight)
+    17 modules executes sequentiellement
+  reference: >
+    Architecture proprietaire UnRobot.
+  known_limits: >
+    - Execution sequentielle (pas de parallelisme).
+    - Pas de cache entre les modules (meme texte re-analyse si appele plusieurs fois).
+    - L'ordre d'execution n'a pas d'impact fonctionnel (pas de dependances).
+  lic_params:
+    moduleCount: 17
+    executionOrder: [sentenceVariation, lexicalRichness, repetition,
+      paragraphBalance, transitionDensity, entropy, compressionRatio,
+      zipf, passiveVoice, perfection, voice, perplexity, depth,
+      structure, personalization, paraphrase, style]
+  version: "1.0"
+
+- id: SUP-003
+  name: Moteur de connaissances (Knowledge Engine)
+  module: knowledgeEngine.ts
+  category: SUP
+  signal: "Gestion des versions et import/export des Knowledge Packs"
+  definition: >
+    Systeme de gestion des connaissances linguistiques avec versioning
+    (format vYYYY.MM), import/export de bundles, migration entre versions,
+    et rollback. Stockage localStorage. Version minimale compatible: 2.0.0.
+  formula: >
+    Version: "v" + year + "." + zeroPaddedMonth
+    Import: validate → save previous → run migration → create version → update history
+    Rollback: find target → activate → deactivate current → save
+  reference: >
+    Concept original UnRobot.
+  known_limits: >
+    - localStorage uniquement (pas de persistence serveur).
+    - Pas de merge de versions (rollback = remplacement).
+    - Pas de validation semantique du contenu des packs.
+    - Limite de taille localStorage (~5-10MB selon navigateur).
+  lic_params:
+    storageKeys: ["unrobot-knowledge-version", "unrobot-knowledge-packs"]
+    minCompatibleVersion: "2.0.0"
+    versionFormat: "vYYYY.MM"
+  version: "1.0"
+
+# ── SUC : SUCKS QUALITY SCORE ────────────────────────────────────────────
+
+- id: SUC-001
+  name: SUCKS Score (5 dimensions qualite)
+  module: textAnalysis.ts
+  category: SUC
+  signal: "Evaluation de la qualite redactionnelle du texte ( Specific, Unique, Clear, Kept-simple, Sticky)"
+  definition: >
+    Score de qualite redactionnelle 0-100 base sur 5 sous-dimensions
+    (moyenne). Chaque dimension est calculee inversement a partir des scores
+    de detection IA avec des poids et bonus/penalites configures dans le LIC.
+    specific: profondeur (presence de chiffres/noms propres → bonus),
+    unique: voix (absence de patterns generiques → penalite),
+    clear: transitions (absence de connecteurs excessifs → penalite),
+    simple: vocabulaire (phrases trop longues → penalite),
+    sticky: perfection (absence d'imperfections → penalite).
+  formula: >
+    specific  = clamp(100 - depthScore * S.specific.weight
+      + (digits + properNouns > S.specific.threshold ? S.specific.bonus : 0))
+    unique    = clamp(100 - voiceScore * S.unique.weight
+      - (patternHits[S.unique.flag] ? S.unique.penalty : 0))
+    clear     = clamp(100 - transitionScore * S.clear.weight
+      - (patternHits[S.clear.flag] ? S.clear.penalty : 0))
+    simple    = clamp(100 - vocabularyScore * S.simple.weight
+      - (avgLength > S.simple.avgLengthThreshold ? S.simple.penalty : 0))
+    sticky    = clamp(100 - perfectionScore * S.sticky.weight
+      - (patternHits[S.sticky.flag] ? S.sticky.penalty : 0))
+    sucksScore = clamp((specific + unique + clear + simple + sticky) / 5)
+    Tous les parametres S.* proviennent de knowledge.global().sucks (LIC)
+  reference: >
+    Inspiration: Heath & Heath (2007). "Made to Stick: Why Some Ideas
+    Survive and Others Die." Random House. (Acronyme SUCKS adapte en
+    Specific, Unique, Clear, Kept-simple, Sticky)
+  known_limits: >
+    - Tous les poids/seuils sont externalises au LIC.
+    - Les 5 dimensions sont inversees des metriques IA → un texte "trop
+      humain" (profonde, personnel, imperfectible) aura un score SUCKS eleve,
+      meme si le contenu est de mauvaise qualite.
+    - Pas de validation independante de la qualite redactionnelle.
+  lic_params:
+    dimensionCount: 5
+    dimensions: [specific, unique, clear, simple, sticky]
+    allParamsFromLIC: true
+  version: "1.0"
+
+# ── REG : REGRESSION TESTING ─────────────────────────────────────────────
+
+- id: REG-001
+  name: Pipeline de regression (seuil 40)
+  module: regressionPipeline.ts
+  category: REG
+  signal: "Validation de la separation humain/IA sur le corpus de reference"
+  definition: >
+    Pipeline de test de non-regression sur 9 sources de corpus (human +
+    AI variants). Calcule les moyennes par source et par metrique (12 metriques
+    composites). Passe si textes humains scorent < 40 et textes IA > 40.
+  formula: >
+    avgScore = totalScore / count
+    Pour source "human": passed = avgScore < 40
+    Pour autres sources: passed = avgScore > 40
+    THRESHOLD = 40
+    12 metriques trackees: burstiness, transition, perfection, voice,
+      perplexity, vocabulary, depth, structure, semanticRepetition,
+      personalization, paraphrase, style
+  reference: >
+    Concept original UnRobot.
+  known_limits: >
+    - Seuil fixe de 40 (pas de marge statistique).
+    - Pas de calcul de precision/recall/F1.
+    - Le corpus est statique (pas de cross-validation).
+    - 9 sources mais pas de details sur la taille de chacune.
+  lic_params:
+    threshold: 40
+    metricCount: 12
+    sourceCount: 9
+  version: "1.0"

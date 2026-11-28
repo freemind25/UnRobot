@@ -1,0 +1,30 @@
+{
+  "corpusId": "S-001",
+  "currentSize": 500,
+  "targetSize": 500,
+  "language": [
+    "fr",
+    "en"
+  ],
+  "stats": {
+    "totalWords": 715239,
+    "avgWordCount": 1430.5,
+    "languageDistribution": {
+      "fr": 322,
+      "en": 178
+    },
+    "domainDistribution": {
+      "academic": 500
+    },
+    "sourceDistribution": {
+      "human": 500
+    },
+    "qualityDistribution": {
+      "estimated": 462,
+      "synthetic": 38
+    }
+  },
+  "name": "Corpus Académique",
+  "description": "Articles académiques français — archive.org + Wikipedia FR (HuggingFace)",
+  "version": "2.0.0"
+}

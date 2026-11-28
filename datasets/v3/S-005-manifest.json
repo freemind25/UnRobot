@@ -1,0 +1,32 @@
+{
+  "corpusId": "S-005",
+  "currentSize": 300,
+  "targetSize": 300,
+  "language": [
+    "fr",
+    "en"
+  ],
+  "stats": {
+    "totalWords": 65326,
+    "avgWordCount": 217.8,
+    "languageDistribution": {
+      "fr": 214,
+      "en": 86
+    },
+    "domainDistribution": {
+      "creative": 86,
+      "academic": 75,
+      "journalistic": 65,
+      "technical": 74
+    },
+    "sourceDistribution": {
+      "humanized": 300
+    },
+    "qualityDistribution": {
+      "synthetic": 300
+    }
+  },
+  "name": "Corpus Humanisé",
+  "description": "AI text humanized via Mistral API prompt engineering",
+  "version": "3.0.0"
+}

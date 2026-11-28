@@ -1,0 +1,34 @@
+/**
+ * Module LexicalRichness (AWPA — Diversité lexicale)
+ *
+ * Mesure la richesse du vocabulaire via le TTR (Type-Token Ratio).
+ * Un TTR faible = beaucoup de répétitions = signal IA.
+ * Un TTR élevé = vocabulaire riche = signal humain.
+ *
+ * Sprint 5 : weight → LIC
+ */
+
+import type { AnalysisModule, AnalysisContext, AnalysisModuleResult } from "./AnalysisModule";
+import { clampScore as clamp } from "./utils";
+import { knowledge } from "./knowledge/registry";
+
+
+export const lexicalRichnessModule: AnalysisModule = {
+  id: "vocabulary",
+  label: "Diversité lexicale",
+  weight: knowledge.weight("vocabulary"),
+
+  execute(_text: string, ctx: AnalysisContext): AnalysisModuleResult {
+    const { words, uniqueWords } = ctx;
+    if (words.length === 0) return { score: 0 };
+
+    const ttr = (uniqueWords.size / Math.max(1, words.length)) * 100;
+    // Score inversé : TTR faible → score élevé (IA)
+    const score = clamp(100 - ttr);
+
+    return {
+      score,
+      data: { ttr: Math.round(ttr * 10) / 10 },
+    };
+  },
+};

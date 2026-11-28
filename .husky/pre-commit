@@ -1,0 +1,4 @@
+# pre-commit hook — garde-fou secrets (rapide, < 1s).
+# Réactivé suite à l'incident MISTRAL_API_KEY (cf. docs/security/incident-mistral-key.md).
+# Le lint complet reste en CI (`npm run lint`) pour ne pas ralentir les commits.
+bash scripts/check-secrets.sh

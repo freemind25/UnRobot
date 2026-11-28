@@ -1,0 +1,681 @@
+[
+  {
+    "pdf": "2401.00001.pdf",
+    "totalElements": 127,
+    "elementDistribution": {
+      "heading": 29,
+      "paragraph": 46,
+      "list": 10,
+      "image": 20,
+      "caption": 17,
+      "table": 5
+    },
+    "elementRatios": {
+      "heading": 0.2283464566929134,
+      "paragraph": 0.36220472440944884,
+      "list": 0.07874015748031496,
+      "image": 0.15748031496062992,
+      "caption": 0.13385826771653545,
+      "table": 0.03937007874015748
+    },
+    "headings": {
+      "count": 29,
+      "uniqueLevels": 6,
+      "fontSizes": [
+        20.0,
+        17.215,
+        14.346,
+        14.346,
+        14.346,
+        14.346,
+        11.955,
+        9.963,
+        9.963,
+        11.955
+      ],
+      "meanFontSize": 12.65,
+      "stdFontSize": 2.18,
+      "coefficientOfVariation": 0.1727
+    },
+    "paragraphs": {
+      "count": 46,
+      "wordLengths": {
+        "mean": 55.8,
+        "std": 61.8,
+        "min": 1,
+        "max": 267,
+        "coefficientOfVariation": 1.1068
+      }
+    },
+    "tables": {
+      "count": 5,
+      "ratio": 0.0394
+    },
+    "formulas": {
+      "count": 0,
+      "ratio": 0.0
+    },
+    "lists": {
+      "count": 10,
+      "ratio": 0.0787
+    },
+    "boundingBoxes": {
+      "count": 127
+    },
+    "aiStructureSignal": 0.3993,
+    "entryId": "acad-en-odl-url-0000",
+    "sourceUrl": "https://arxiv.org/pdf/2401.00001",
+    "language": "en",
+    "wordCount": 4299
+  },
+  {
+    "pdf": "2401.00002.pdf",
+    "totalElements": 105,
+    "elementDistribution": {
+      "paragraph": 82,
+      "heading": 10,
+      "image": 6,
+      "caption": 1,
+      "list": 6
+    },
+    "elementRatios": {
+      "paragraph": 0.780952380952381,
+      "heading": 0.09523809523809523,
+      "image": 0.05714285714285714,
+      "caption": 0.009523809523809525,
+      "list": 0.05714285714285714
+    },
+    "headings": {
+      "count": 10,
+      "uniqueLevels": 3,
+      "fontSizes": [
+        20.0,
+        9.963,
+        9.963,
+        9.963,
+        9.963,
+        9.963,
+        9.963,
+        9.963,
+        9.963,
+        9.963
+      ],
+      "meanFontSize": 10.97,
+      "stdFontSize": 3.01,
+      "coefficientOfVariation": 0.2746
+    },
+    "paragraphs": {
+      "count": 82,
+      "wordLengths": {
+        "mean": 39.2,
+        "std": 40.6,
+        "min": 1,
+        "max": 230,
+        "coefficientOfVariation": 1.0377
+      }
+    },
+    "tables": {
+      "count": 0,
+      "ratio": 0.0
+    },
+    "formulas": {
+      "count": 0,
+      "ratio": 0.0
+    },
+    "lists": {
+      "count": 6,
+      "ratio": 0.0571
+    },
+    "boundingBoxes": {
+      "count": 105
+    },
+    "aiStructureSignal": 0.5314,
+    "entryId": "acad-en-odl-url-0001",
+    "sourceUrl": "https://arxiv.org/pdf/2401.00002",
+    "language": "en",
+    "wordCount": 3762
+  },
+  {
+    "pdf": "2401.00003.pdf",
+    "totalElements": 622,
+    "elementDistribution": {
+      "heading": 38,
+      "paragraph": 393,
+      "image": 129,
+      "list": 39,
+      "text block": 3,
+      "table": 16,
+      "caption": 4
+    },
+    "elementRatios": {
+      "heading": 0.06109324758842444,
+      "paragraph": 0.6318327974276527,
+      "image": 0.20739549839228297,
+      "list": 0.06270096463022508,
+      "text block": 0.00482315112540193,
+      "table": 0.02572347266881029,
+      "caption": 0.006430868167202572
+    },
+    "headings": {
+      "count": 38,
+      "uniqueLevels": 14,
+      "fontSizes": [
+        20.0,
+        13.772,
+        9.564,
+        11.955,
+        5.749,
+        11.955,
+        6.624,
+        13.249,
+        9.963,
+        11.955
+      ],
+      "meanFontSize": 11.14,
+      "stdFontSize": 2.53,
+      "coefficientOfVariation": 0.2266
+    },
+    "paragraphs": {
+      "count": 393,
+      "wordLengths": {
+        "mean": 26.6,
+        "std": 53.7,
+        "min": 1,
+        "max": 319,
+        "coefficientOfVariation": 2.0192
+      }
+    },
+    "tables": {
+      "count": 16,
+      "ratio": 0.0257
+    },
+    "formulas": {
+      "count": 0,
+      "ratio": 0.0
+    },
+    "lists": {
+      "count": 39,
+      "ratio": 0.0627
+    },
+    "boundingBoxes": {
+      "count": 622
+    },
+    "aiStructureSignal": 0.4405,
+    "entryId": "acad-en-odl-url-0002",
+    "sourceUrl": "https://arxiv.org/pdf/2401.00003",
+    "language": "en",
+    "wordCount": 15922
+  },
+  {
+    "pdf": "2401.00005.pdf",
+    "totalElements": 536,
+    "elementDistribution": {
+      "heading": 19,
+      "list": 29,
+      "paragraph": 467,
+      "image": 19,
+      "caption": 2
+    },
+    "elementRatios": {
+      "heading": 0.03544776119402985,
+      "list": 0.054104477611940295,
+      "paragraph": 0.871268656716418,
+      "image": 0.03544776119402985,
+      "caption": 0.0037313432835820895
+    },
+    "headings": {
+      "count": 19,
+      "uniqueLevels": 12,
+      "fontSizes": [
+        18.0,
+        9.96,
+        9.96,
+        9.96,
+        13.102,
+        10.671,
+        13.329,
+        10.183,
+        10.663,
+        10.511
+      ],
+      "meanFontSize": 11.9,
+      "stdFontSize": 2.43,
+      "coefficientOfVariation": 0.204
+    },
+    "paragraphs": {
+      "count": 467,
+      "wordLengths": {
+        "mean": 20.9,
+        "std": 36.8,
+        "min": 1,
+        "max": 263,
+        "coefficientOfVariation": 1.7567
+      }
+    },
+    "tables": {
+      "count": 0,
+      "ratio": 0.0
+    },
+    "formulas": {
+      "count": 0,
+      "ratio": 0.0
+    },
+    "lists": {
+      "count": 29,
+      "ratio": 0.0541
+    },
+    "boundingBoxes": {
+      "count": 536
+    },
+    "aiStructureSignal": 0.549,
+    "entryId": "acad-en-odl-url-0003",
+    "sourceUrl": "https://arxiv.org/pdf/2401.00005",
+    "language": "en",
+    "wordCount": 12640
+  },
+  {
+    "pdf": "2401.00006.pdf",
+    "totalElements": 535,
+    "elementDistribution": {
+      "heading": 54,
+      "paragraph": 412,
+      "image": 29,
+      "list": 20,
+      "table": 11,
+      "caption": 9
+    },
+    "elementRatios": {
+      "heading": 0.10093457943925234,
+      "paragraph": 0.7700934579439253,
+      "image": 0.05420560747663551,
+      "list": 0.037383177570093455,
+      "table": 0.020560747663551402,
+      "caption": 0.016822429906542057
+    },
+    "headings": {
+      "count": 54,
+      "uniqueLevels": 14,
+      "fontSizes": [
+        14.346,
+        20.0,
+        11.955,
+        11.955,
+        11.136,
+        14.173,
+        11.955,
+        11.955,
+        11.955,
+        9.963
+      ],
+      "meanFontSize": 10.84,
+      "stdFontSize": 2.09,
+      "coefficientOfVariation": 0.1933
+    },
+    "paragraphs": {
+      "count": 412,
+      "wordLengths": {
+        "mean": 25.1,
+        "std": 47.0,
+        "min": 1,
+        "max": 335,
+        "coefficientOfVariation": 1.8735
+      }
+    },
+    "tables": {
+      "count": 11,
+      "ratio": 0.0206
+    },
+    "formulas": {
+      "count": 0,
+      "ratio": 0.0
+    },
+    "lists": {
+      "count": 20,
+      "ratio": 0.0374
+    },
+    "boundingBoxes": {
+      "count": 535
+    },
+    "aiStructureSignal": 0.4694,
+    "entryId": "acad-en-odl-url-0004",
+    "sourceUrl": "https://arxiv.org/pdf/2401.00006",
+    "language": "en",
+    "wordCount": 15247
+  },
+  {
+    "pdf": "2401.00008.pdf",
+    "totalElements": 2887,
+    "elementDistribution": {
+      "heading": 1,
+      "paragraph": 52,
+      "image": 2816,
+      "caption": 11,
+      "list": 6,
+      "table": 1
+    },
+    "elementRatios": {
+      "heading": 0.00034638032559750607,
+      "paragraph": 0.018011776931070315,
+      "image": 0.975406996882577,
+      "caption": 0.0038101835815725666,
+      "list": 0.0020782819535850364,
+      "table": 0.00034638032559750607
+    },
+    "headings": {
+      "count": 1,
+      "uniqueLevels": 1,
+      "fontSizes": [
+        24.0
+      ],
+      "meanFontSize": 24.0,
+      "stdFontSize": 0,
+      "coefficientOfVariation": 0.0
+    },
+    "paragraphs": {
+      "count": 52,
+      "wordLengths": {
+        "mean": 51.6,
+        "std": 60.5,
+        "min": 1,
+        "max": 269,
+        "coefficientOfVariation": 1.1741
+      }
+    },
+    "tables": {
+      "count": 1,
+      "ratio": 0.0003
+    },
+    "formulas": {
+      "count": 0,
+      "ratio": 0.0
+    },
+    "lists": {
+      "count": 6,
+      "ratio": 0.0021
+    },
+    "boundingBoxes": {
+      "count": 2887
+    },
+    "aiStructureSignal": 0.7382,
+    "entryId": "acad-en-odl-url-0005",
+    "sourceUrl": "https://arxiv.org/pdf/2401.00008",
+    "language": "en",
+    "wordCount": 3834
+  },
+  {
+    "pdf": "2401.00010.pdf",
+    "totalElements": 307,
+    "elementDistribution": {
+      "heading": 27,
+      "paragraph": 243,
+      "list": 16,
+      "text block": 6,
+      "table": 4,
+      "image": 8,
+      "caption": 3
+    },
+    "elementRatios": {
+      "heading": 0.08794788273615635,
+      "paragraph": 0.7915309446254072,
+      "list": 0.05211726384364821,
+      "text block": 0.019543973941368076,
+      "table": 0.013029315960912053,
+      "image": 0.026058631921824105,
+      "caption": 0.009771986970684038
+    },
+    "headings": {
+      "count": 27,
+      "uniqueLevels": 5,
+      "fontSizes": [
+        20.0,
+        17.215,
+        10.909,
+        10.909,
+        10.909,
+        10.909,
+        10.909,
+        10.909,
+        8.966,
+        10.909
+      ],
+      "meanFontSize": 11.19,
+      "stdFontSize": 2.24,
+      "coefficientOfVariation": 0.2001
+    },
+    "paragraphs": {
+      "count": 243,
+      "wordLengths": {
+        "mean": 17.5,
+        "std": 30.7,
+        "min": 1,
+        "max": 167,
+        "coefficientOfVariation": 1.7564
+      }
+    },
+    "tables": {
+      "count": 4,
+      "ratio": 0.013
+    },
+    "formulas": {
+      "count": 0,
+      "ratio": 0.0
+    },
+    "lists": {
+      "count": 16,
+      "ratio": 0.0521
+    },
+    "boundingBoxes": {
+      "count": 307
+    },
+    "aiStructureSignal": 0.4979,
+    "entryId": "acad-en-odl-url-0006",
+    "sourceUrl": "https://arxiv.org/pdf/2401.00010",
+    "language": "en",
+    "wordCount": 7334
+  },
+  {
+    "pdf": "2401.00011.pdf",
+    "totalElements": 660,
+    "elementDistribution": {
+      "heading": 26,
+      "paragraph": 614,
+      "table": 5,
+      "image": 1,
+      "list": 14
+    },
+    "elementRatios": {
+      "heading": 0.03939393939393939,
+      "paragraph": 0.9303030303030303,
+      "table": 0.007575757575757576,
+      "image": 0.0015151515151515152,
+      "list": 0.021212121212121213
+    },
+    "headings": {
+      "count": 26,
+      "uniqueLevels": 6,
+      "fontSizes": [
+        20.0,
+        11.955,
+        8.966,
+        8.966,
+        9.963,
+        8.966,
+        12.0,
+        12.0,
+        12.0,
+        12.0
+      ],
+      "meanFontSize": 10.74,
+      "stdFontSize": 2.42,
+      "coefficientOfVariation": 0.2251
+    },
+    "paragraphs": {
+      "count": 614,
+      "wordLengths": {
+        "mean": 17.3,
+        "std": 37.8,
+        "min": 1,
+        "max": 257,
+        "coefficientOfVariation": 2.1853
+      }
+    },
+    "tables": {
+      "count": 5,
+      "ratio": 0.0076
+    },
+    "formulas": {
+      "count": 0,
+      "ratio": 0.0
+    },
+    "lists": {
+      "count": 14,
+      "ratio": 0.0212
+    },
+    "boundingBoxes": {
+      "count": 660
+    },
+    "aiStructureSignal": 0.5574,
+    "entryId": "acad-en-odl-url-0007",
+    "sourceUrl": "https://arxiv.org/pdf/2401.00011",
+    "language": "en",
+    "wordCount": 12445
+  },
+  {
+    "pdf": "2401.00013.pdf",
+    "totalElements": 920,
+    "elementDistribution": {
+      "heading": 12,
+      "paragraph": 771,
+      "list": 40,
+      "table": 82,
+      "caption": 9,
+      "text block": 5,
+      "image": 1
+    },
+    "elementRatios": {
+      "heading": 0.013043478260869565,
+      "paragraph": 0.8380434782608696,
+      "list": 0.043478260869565216,
+      "table": 0.0891304347826087,
+      "caption": 0.009782608695652175,
+      "text block": 0.005434782608695652,
+      "image": 0.0010869565217391304
+    },
+    "headings": {
+      "count": 12,
+      "uniqueLevels": 5,
+      "fontSizes": [
+        23.91,
+        20.0,
+        9.963,
+        9.183,
+        9.963,
+        9.963,
+        9.963,
+        9.963,
+        9.963,
+        9.963
+      ],
+      "meanFontSize": 11.9,
+      "stdFontSize": 4.57,
+      "coefficientOfVariation": 0.3844
+    },
+    "paragraphs": {
+      "count": 771,
+      "wordLengths": {
+        "mean": 19.6,
+        "std": 35.5,
+        "min": 1,
+        "max": 247,
+        "coefficientOfVariation": 1.8088
+      }
+    },
+    "tables": {
+      "count": 82,
+      "ratio": 0.0891
+    },
+    "formulas": {
+      "count": 0,
+      "ratio": 0.0
+    },
+    "lists": {
+      "count": 40,
+      "ratio": 0.0435
+    },
+    "boundingBoxes": {
+      "count": 920
+    },
+    "aiStructureSignal": 0.3039,
+    "entryId": "acad-en-odl-url-0008",
+    "sourceUrl": "https://arxiv.org/pdf/2401.00013",
+    "language": "en",
+    "wordCount": 22016
+  },
+  {
+    "pdf": "2401.00015.pdf",
+    "totalElements": 187,
+    "elementDistribution": {
+      "heading": 22,
+      "paragraph": 123,
+      "list": 14,
+      "image": 19,
+      "caption": 9
+    },
+    "elementRatios": {
+      "heading": 0.11764705882352941,
+      "paragraph": 0.6577540106951871,
+      "list": 0.0748663101604278,
+      "image": 0.10160427807486631,
+      "caption": 0.0481283422459893
+    },
+    "headings": {
+      "count": 22,
+      "uniqueLevels": 4,
+      "fontSizes": [
+        20.0,
+        13.772,
+        9.564,
+        11.955,
+        11.955,
+        11.955,
+        9.963,
+        9.963,
+        9.963,
+        11.955
+      ],
+      "meanFontSize": 11.3,
+      "stdFontSize": 2.21,
+      "coefficientOfVariation": 0.196
+    },
+    "paragraphs": {
+      "count": 123,
+      "wordLengths": {
+        "mean": 54.0,
+        "std": 79.3,
+        "min": 1,
+        "max": 369,
+        "coefficientOfVariation": 1.4693
+      }
+    },
+    "tables": {
+      "count": 0,
+      "ratio": 0.0
+    },
+    "formulas": {
+      "count": 0,
+      "ratio": 0.0
+    },
+    "lists": {
+      "count": 14,
+      "ratio": 0.0749
+    },
+    "boundingBoxes": {
+      "count": 187
+    },
+    "aiStructureSignal": 0.551,
+    "entryId": "acad-en-odl-url-0009",
+    "sourceUrl": "https://arxiv.org/pdf/2401.00015",
+    "language": "en",
+    "wordCount": 9274
+  }
+]

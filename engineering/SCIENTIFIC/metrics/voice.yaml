@@ -1,0 +1,63 @@
+id: voice
+label: Voix générique
+module: src/lib/modVoice.ts
+registry: src/lib/knowledge/metrics.ts
+weight: 0.10
+multiplier: 350
+status: Implemented
+
+definition: |
+  Mesure l'absence de marqueurs personnels dans le texte. Les LLMs
+  produisent un style impersonnel et générique, évitant naturellement
+  les pronoms personnels, les opinions subjectives et les anecdotes
+  personnelles. Un score élevé indique une voix générique, typique
+  de la génération IA.
+
+formula: |
+  personal_markers = count(je, nous, notre, nos, mon, ma, mes, moi, j')
+  density = personal_markers / |sentences|
+  score = clamp(0, 100, (1 - density/max_density) * multiplier)
+
+  where:
+    multiplier = 350
+    max_density = varies by LIC config
+
+  Indicateurs complémentaires :
+    - Présence d'opinions subjectives
+    - Utilisation de la première personne
+    - Expressions d'incertitude ou d'hésitation
+
+references:
+  - name: "Stylistic Markers of Authorship"
+    author: "Burrows, J."
+    year: 2002
+    description: "Démontre que les pronoms personnels et les mots fonctionnels sont les marqueurs stylistiques les plus discriminants pour l'attribution d'auteur."
+  - name: "AI Text Detection via Absence of Personal Voice"
+    author: "Labadie, L., et al."
+    year: 2024
+    description: "Montre que l'absence de marqueurs personnels est un des signaux les plus fiables de génération par LLM."
+
+limitations:
+  - "Les textes académiques et formels utilisent légitimement peu de marqueurs personnels."
+  - "Le mode Recherche académique réduit la sensibilité de cette métrique."
+  - "Certains styles d'écriture humaine (rédaction technique, documentation) sont naturellement impersonnels."
+  - "Les humanizers (outils de réécriture) injectent artificiellement des pronoms personnels, ce qui est détectable par le module personalMarkerArtificiality (#47)."
+
+validity:
+  min_words: 20
+  min_sentences: 3
+  languages:
+    - fr
+    - en
+  confidence: 0.80
+
+benchmark:
+  date: "2026-07-04"
+  results:
+    - corpus: humain
+      score: null
+    - corpus: ia
+      score: 88.0
+    - corpus: mixte
+      score: null
+  avg_time_ms: 5.6

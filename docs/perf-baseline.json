@@ -1,0 +1,315 @@
+{
+  "version": "v2.0-alpha",
+  "date": "2026-09-05T10:52:10.742Z",
+  "node": "v24.19.0",
+  "measurements": [
+    {
+      "wordCount": 1008,
+      "style": "ai",
+      "iterations": 20,
+      "totalTimeMs": 127.78,
+      "avgTimeMs": 6.39,
+      "minTimeMs": 5.87,
+      "maxTimeMs": 6.97,
+      "wordsPerSecond": 157771,
+      "memoryDeltaMB": 4.6
+    },
+    {
+      "wordCount": 990,
+      "style": "human",
+      "iterations": 20,
+      "totalTimeMs": 111.05,
+      "avgTimeMs": 5.55,
+      "minTimeMs": 5.02,
+      "maxTimeMs": 6.13,
+      "wordsPerSecond": 178304,
+      "memoryDeltaMB": 3.46
+    },
+    {
+      "wordCount": 9756,
+      "style": "ai",
+      "iterations": 10,
+      "totalTimeMs": 536.52,
+      "avgTimeMs": 53.65,
+      "minTimeMs": 53.02,
+      "maxTimeMs": 54.93,
+      "wordsPerSecond": 181838,
+      "memoryDeltaMB": 9.9
+    },
+    {
+      "wordCount": 9690,
+      "style": "human",
+      "iterations": 10,
+      "totalTimeMs": 454.32,
+      "avgTimeMs": 45.43,
+      "minTimeMs": 44.61,
+      "maxTimeMs": 46.06,
+      "wordsPerSecond": 213284,
+      "memoryDeltaMB": 3.8
+    },
+    {
+      "wordCount": 48672,
+      "style": "ai",
+      "iterations": 5,
+      "totalTimeMs": 1400.89,
+      "avgTimeMs": 280.18,
+      "minTimeMs": 276.33,
+      "maxTimeMs": 285.96,
+      "wordsPerSecond": 173718,
+      "memoryDeltaMB": 6.75
+    },
+    {
+      "wordCount": 48390,
+      "style": "human",
+      "iterations": 5,
+      "totalTimeMs": 1194.4,
+      "avgTimeMs": 238.88,
+      "minTimeMs": 234.08,
+      "maxTimeMs": 256.58,
+      "wordsPerSecond": 202570,
+      "memoryDeltaMB": -71.68
+    },
+    {
+      "wordCount": 97308,
+      "style": "ai",
+      "iterations": 3,
+      "totalTimeMs": 1657.52,
+      "avgTimeMs": 552.51,
+      "minTimeMs": 543.62,
+      "maxTimeMs": 559.09,
+      "wordsPerSecond": 176121,
+      "memoryDeltaMB": 4.59
+    },
+    {
+      "wordCount": 96780,
+      "style": "human",
+      "iterations": 3,
+      "totalTimeMs": 1469.58,
+      "avgTimeMs": 489.86,
+      "minTimeMs": 471.84,
+      "maxTimeMs": 513.04,
+      "wordsPerSecond": 197567,
+      "memoryDeltaMB": -9.74
+    }
+  ],
+  "memoryLeak": {
+    "iterations": 20,
+    "memoryStartMB": 17,
+    "memoryEndMB": 34,
+    "growthMB": 17.05,
+    "growthPercent": 99.01,
+    "passed": true
+  },
+  "bundle": {
+    "totalSizeKB": 28982,
+    "mainChunkKB": 58,
+    "onnxChunkKB": 387,
+    "chunkCount": 51,
+    "chunks": [
+      {
+        "name": "ort-wasm-simd-threaded.jsep-DC5y_g6C.wasm",
+        "sizeKB": 26199
+      },
+      {
+        "name": "index-DFee6iBx.js",
+        "sizeKB": 1184
+      },
+      {
+        "name": "onnx-1SmNj7FJ.js",
+        "sizeKB": 387
+      },
+      {
+        "name": "AIAnalysis-Czxqfy-q.js",
+        "sizeKB": 384
+      },
+      {
+        "name": "textProcessor.worker-B_Kw8aod.js",
+        "sizeKB": 230
+      },
+      {
+        "name": "html2canvas-DwCAe7Se.js",
+        "sizeKB": 195
+      },
+      {
+        "name": "index.es-COixlix8.js",
+        "sizeKB": 148
+      },
+      {
+        "name": "index-Cdg50T56.css",
+        "sizeKB": 58
+      },
+      {
+        "name": "purify.es-adlwq8Pz.js",
+        "sizeKB": 26
+      },
+      {
+        "name": "TransferLearningPanel-CUSd6Idb.js",
+        "sizeKB": 23
+      },
+      {
+        "name": "FixesPanel-Z44zt6af.js",
+        "sizeKB": 18
+      },
+      {
+        "name": "WritingCoachPanel-BrQdtKSk.js",
+        "sizeKB": 18
+      },
+      {
+        "name": "ConsistencyLabPanel-Cr3WMoeH.js",
+        "sizeKB": 12
+      },
+      {
+        "name": "HumanizeLog-CXu_U08U.js",
+        "sizeKB": 10
+      },
+      {
+        "name": "PlagiarismPanel-CWao1Cw1.js",
+        "sizeKB": 9
+      },
+      {
+        "name": "SignatureDriftPanel-CE8g2eGU.js",
+        "sizeKB": 8
+      },
+      {
+        "name": "FingerprintManager-DHwOII64.js",
+        "sizeKB": 7
+      },
+      {
+        "name": "react-lCSYwAWP.js",
+        "sizeKB": 7
+      },
+      {
+        "name": "BeforeAfterDiffView-B_e2r-J0.js",
+        "sizeKB": 6
+      },
+      {
+        "name": "StyleDistancePanel-HijSwcBk.js",
+        "sizeKB": 6
+      },
+      {
+        "name": "EvolutionPanel-BbUZmSrM.js",
+        "sizeKB": 4
+      },
+      {
+        "name": "SentenceInspector-DPBfnM0a.js",
+        "sizeKB": 4
+      },
+      {
+        "name": "CleaningStats-Cy7uCAyO.js",
+        "sizeKB": 3
+      },
+      {
+        "name": "EvidenceGraph-BE1KRgBY.js",
+        "sizeKB": 3
+      },
+      {
+        "name": "RuleInspector-BY-Vlms6.js",
+        "sizeKB": 3
+      },
+      {
+        "name": "TransformationReplay-DaKvbS04.js",
+        "sizeKB": 3
+      },
+      {
+        "name": "humanizationV2-CSg-Wl2Q.js",
+        "sizeKB": 3
+      },
+      {
+        "name": "DetectionSimulation-CwguKNPz.js",
+        "sizeKB": 2
+      },
+      {
+        "name": "HumanizationHeatmap-BiM0_wWu.js",
+        "sizeKB": 2
+      },
+      {
+        "name": "ProgressiveHumanizationSlider-DDHnRSxN.js",
+        "sizeKB": 2
+      },
+      {
+        "name": "SentenceTimeline-DFbYM8bX.js",
+        "sizeKB": 2
+      },
+      {
+        "name": "dialog-B1KvZu26.js",
+        "sizeKB": 2
+      },
+      {
+        "name": "progress-BbuipZqi.js",
+        "sizeKB": 2
+      },
+      {
+        "name": "styleDistance-BP3fJdZc.js",
+        "sizeKB": 2
+      },
+      {
+        "name": "HumanizationModeSelector-oiJXjEYM.js",
+        "sizeKB": 1
+      },
+      {
+        "name": "badge-DDYxrqxE.js",
+        "sizeKB": 1
+      },
+      {
+        "name": "cpu-AvnSbMjP.js",
+        "sizeKB": 1
+      },
+      {
+        "name": "createLucideIcon-By_DvWg7.js",
+        "sizeKB": 1
+      },
+      {
+        "name": "rolldown-runtime-aKtaBQYM.js",
+        "sizeKB": 1
+      },
+      {
+        "name": "arrow-down-BZpTETYt.js",
+        "sizeKB": 0
+      },
+      {
+        "name": "arrow-right-left-B_DctkqT.js",
+        "sizeKB": 0
+      },
+      {
+        "name": "chevron-up-CHCkYBAu.js",
+        "sizeKB": 0
+      },
+      {
+        "name": "circle-alert-B0Qfc1TM.js",
+        "sizeKB": 0
+      },
+      {
+        "name": "circle-check-DRRrnWf6.js",
+        "sizeKB": 0
+      },
+      {
+        "name": "circle-x-BWDflBnn.js",
+        "sizeKB": 0
+      },
+      {
+        "name": "database-CkjkZylO.js",
+        "sizeKB": 0
+      },
+      {
+        "name": "eye-DUjgkPHD.js",
+        "sizeKB": 0
+      },
+      {
+        "name": "info-DjHbJQNF.js",
+        "sizeKB": 0
+      },
+      {
+        "name": "jsx-runtime-DKdBMi_L.js",
+        "sizeKB": 0
+      },
+      {
+        "name": "repeat-zTqBAQg6.js",
+        "sizeKB": 0
+      },
+      {
+        "name": "skeleton-lq-BwZ_j.js",
+        "sizeKB": 0
+      }
+    ]
+  }
+}

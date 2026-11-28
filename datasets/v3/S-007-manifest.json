@@ -1,0 +1,41 @@
+{
+  "corpusId": "S-007",
+  "currentSize": 1300,
+  "targetSize": 1300,
+  "language": [
+    "en"
+  ],
+  "stats": {
+    "totalWords": 515863,
+    "avgWordCount": 396.8,
+    "languageDistribution": {
+      "en": 1300
+    },
+    "domainDistribution": {
+      "essay": 1000,
+      "academic": 100,
+      "journalistic": 200
+    },
+    "sourceDistribution": {
+      "human": 800,
+      "ai": 500
+    },
+    "qualityDistribution": {
+      "verified": 800,
+      "synthetic": 500
+    },
+    "aiModelDistribution": {
+      "ai": 500
+    }
+  },
+  "name": "Corpus Multilingue Cross-Domain",
+  "description": "Multilingual cross-domain corpus combining ag_news (journalistic), wikitext-103 (encyclopedic), and artem9k human essays with AI-generated essay counterparts. Inspired by MULTITuDE (Macko et al., EMNLP 2023). 3 domains, EN language, balanced human/AI.",
+  "version": "1.0.0",
+  "provenance": {
+    "sourceUrl": "https://huggingface.co/datasets/ag_news",
+    "license": "CC BY-SA 4.0 (ag_news) + MIT (artem9k)",
+    "ingestedAt": "2026-07-10T17:11:25.246723+00:00",
+    "ingestScript": "scripts/ingest-s007-multilingual.py",
+    "inspiredBy": "MULTITuDE (Macko et al., EMNLP 2023) - 10.5281/zenodo.10013755"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "identifier": "default",
+  "description": "UnRobot Desktop capabilities (durci S1 : dialog uniquement, fs/shell plugins retir\u00e9s)",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    "dialog:default",
+    "dialog:allow-open",
+    "dialog:allow-save"
+  ]
+}

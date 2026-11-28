@@ -1,0 +1,59 @@
+id: vocabulary
+label: Diversité lexicale
+module: src/lib/modLexicalRichness.ts
+registry: src/lib/knowledge/metrics.ts
+weight: 0.10
+mode_weights:
+  academic: 0.18
+  creative: 0.15
+  technical: 0.12
+status: Implemented
+
+definition: |
+  Mesure la richesse du vocabulaire utilisé via le Type-Token Ratio (TTR).
+  Un TTR faible indique une pauvreté lexicale inhabituelle pour un texte
+  humain naturel. Les LLMs tendent à réutiliser un vocabulaire restreint,
+  ce qui abaisse artificiellement ce ratio.
+
+formula: |
+  TTR = |unique_words| / |total_words|
+  hapax_ratio = |words_appearing_once| / |unique_words|
+  score = clamp(0, 100, (1 - TTR) * multiplier + (1 - hapax_ratio) * hapaxWeight)
+
+  where:
+    multiplier  = varies by LIC config
+    hapaxWeight = varies by LIC config
+
+references:
+  - name: "Type-Token Ratio"
+    author: "Templin, M. C."
+    year: 1957
+    description: "Le TTR est la mesure fondamentale de la diversité lexicale. Il décroît naturellement avec la longueur du texte (effet de plateau)."
+  - name: "Hapax Legomena in Corpus Linguistics"
+    author: "Zipf, G. K."
+    year: 1932
+    description: "La proportion de mots apparaissant une seule fois (hapax) est un indicateur de richesse lexicale plus stable que le TTR seul."
+
+limitations:
+  - "Le TTR est sensible à la longueur du texte : il décroît naturellement pour les longs textes."
+  - "Le TTR brut n'est pas comparable entre textes de tailles différentes (utiliser le TTR corrigé de Guiraud ou le MTLD pour des comparaisons inter-textes)."
+  - "Les textes académiques avec terminologie répétée peuvent avoir un TTR artificiellement bas."
+
+validity:
+  min_words: 30
+  min_sentences: 3
+  languages:
+    - fr
+    - en
+  confidence: 0.80
+
+benchmark:
+  date: "2026-07-04"
+  results:
+    - corpus: humain
+      score: 5.0
+    - corpus: ia
+      score: 10.0
+    - corpus: mixte
+      score: 11.0
+  avg_time_ms: 5.6

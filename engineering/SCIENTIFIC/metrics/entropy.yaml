@@ -1,0 +1,54 @@
+id: entropy
+label: Entropie
+module: src/lib/modEntropy.ts
+registry: src/lib/knowledge/metrics.ts
+weight: 0.02
+status: Implemented
+
+definition: |
+  Mesure la distribution de fréquence des mots dans le texte via l'entropie
+  de Shannon. Les textes IA tendent à avoir une distribution de mots
+  anormalement prévisible (entropie plus basse que la normale humaine),
+  car les LLMs optimisent la probabilité des séquences.
+
+formula: |
+  H(X) = -sum(p_i * log2(p_i))  for each word frequency p_i
+
+  L'entropie est comparée à l'entropie attendue pour un texte de même
+  longueur en français. L'écart normalisé produit le score.
+
+  score = clamp(0, 100, |H_expected - H_actual| / H_expected * multiplier)
+
+references:
+  - name: "A Mathematical Theory of Communication"
+    author: "Shannon, C. E."
+    year: 1948
+    description: "Fondement théorique de la mesure d'entropie appliquée à la communication et à la linguistique."
+  - name: "Entropic Characteristics of Large Language Model Text"
+    author: "Wen, T., et al."
+    year: 2023
+    description: "Montre que les textes générés par LLM ont une entropie de mots statistiquement plus basse que les textes humains."
+
+limitations:
+  - "L'entropie dépend fortement de la langue et de la longueur du texte."
+  - "Les textes spécialisés (juridiques, scientifiques) ont naturellement une entropie plus basse."
+  - "L'entropie au niveau des mots est moins discriminante que l'entropie au niveau des caractères ou des POS tags."
+
+validity:
+  min_words: 50
+  min_sentences: 3
+  languages:
+    - fr
+    - en
+  confidence: 0.70
+
+benchmark:
+  date: "2026-07-04"
+  results:
+    - corpus: humain
+      score: null
+    - corpus: ia
+      score: null
+    - corpus: mixte
+      score: null
+  avg_time_ms: 5.6

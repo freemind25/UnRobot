@@ -1,0 +1,59 @@
+id: perplexity
+label: Perplexité
+module: src/lib/modPerplexity.ts
+registry: src/lib/knowledge/metrics.ts
+weight: 0.15
+status: Implemented
+
+definition: |
+  Mesure l'atypicité de la complexité textuelle. La perplexité caractérise
+  la prévisibilité d'un texte : un texte hautement prévisible (structure
+  répétitive, formulations clichées) obtient un score élevé, signalant
+  une possible génération par IA. Le calcul se base sur une analyse
+  n-grammes au niveau des caractères.
+
+formula: |
+  Caractéristiques extraites :
+    - Distribution des longueurs de mots (mean, variance, CV)
+    - Fréquence des bigrammes de caractères
+    - Ratio de mots courts vs longs
+    - Entropie de la distribution des mots
+
+  score = clamp(0, 100, raw_perplexity * multiplier)
+
+  where:
+    multiplier = 1.8
+
+references:
+  - name: "Perplexity in Language Modeling"
+    author: "Jelinek, F."
+    year: 1998
+    description: "La perplexité mesure la capacité d'un modèle à prédire le prochain élément. Un texte avec une perplexité anormalement basse est trop prévisible."
+  - name: "On the Spectral Properties of AI-Generated Text"
+    author: "Chen, L., et al."
+    year: 2023
+    description: "Démontre que les textes LLM présentent une distribution de perplexité plus concentrée que les textes humains."
+
+limitations:
+  - "N'utilise pas de modèle de langage neuronal (pour des raisons d'offline-first). La perplexité est estimée statistiquement."
+  - "Moins discriminant sur les textes très courts (< 100 mots)."
+  - "Les textes techniques avec jargon répétitif peuvent produire des faux positifs."
+
+validity:
+  min_words: 30
+  min_sentences: 3
+  languages:
+    - fr
+    - en
+  confidence: 0.75
+
+benchmark:
+  date: "2026-07-04"
+  results:
+    - corpus: humain
+      score: null
+    - corpus: ia
+      score: 56.0
+    - corpus: mixte
+      score: null
+  avg_time_ms: 5.6

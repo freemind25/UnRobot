@@ -1,0 +1,61 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Dependencies
+node_modules
+dist
+dist-ssr
+
+# Environment variables (secrets)
+.env
+.env.*
+!.env.example
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+skills/
+tool-results/
+scripts/gen-icons.py
+
+# Dataset cache (large binary/raw files)
+datasets/_cache/
+
+# Temporary download artifacts
+download/
+
+# ── Hygiène repo (PR S1) ──────────────────────────────
+# Virtualenv Python
+.venv*/
+venv/
+# Cache Python
+__pycache__/
+*.pyc
+# Documents internes / dumps (ne jamais commiter)
+upload/
+download/
+# Rapports de test générés
+playwright-report/
+reports/
+coverage/
+test-results/
+# Artefacts Stryker
+stryker-setup-*.js
+.stryker-tmp/
+
+# Lockfile unique : npm (CI = npm install/cache npm). bun.lock local non suivi.
+bun.lock

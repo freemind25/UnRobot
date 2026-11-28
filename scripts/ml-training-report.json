@@ -1,0 +1,99 @@
+{
+  "timestamp": "2026-07-11T07:08:45Z",
+  "model": "XGBoost",
+  "version": "v3.0",
+  "feature_dim": 38,
+  "feature_notes": "Enriched Arabic-aligned features, mirrors featureExtractor.ts",
+  "total_samples": 5290,
+  "ai_samples": 2565,
+  "human_samples": 2725,
+  "cv_folds": 5,
+  "avg_metrics": {
+    "f1": 0.9725,
+    "auc": 0.9954
+  },
+  "fold_metrics": [
+    {
+      "fold": 1,
+      "f1": 0.9729,
+      "precision": 0.9672,
+      "recall": 0.9786,
+      "auc": 0.9906
+    },
+    {
+      "fold": 2,
+      "f1": 0.9727,
+      "precision": 0.9746,
+      "recall": 0.9708,
+      "auc": 0.996
+    },
+    {
+      "fold": 3,
+      "f1": 0.9718,
+      "precision": 0.969,
+      "recall": 0.9747,
+      "auc": 0.9962
+    },
+    {
+      "fold": 4,
+      "f1": 0.9726,
+      "precision": 0.9764,
+      "recall": 0.9688,
+      "auc": 0.9973
+    },
+    {
+      "fold": 5,
+      "f1": 0.9727,
+      "precision": 0.9727,
+      "recall": 0.9727,
+      "auc": 0.9968
+    }
+  ],
+  "per_language": {
+    "en": {
+      "n": 2409,
+      "ai": 1187,
+      "human": 1222,
+      "accuracy": 0.9917,
+      "precision": 0.9916,
+      "recall": 0.9916,
+      "f1": 0.9916,
+      "auc": 0.9992
+    },
+    "fr": {
+      "n": 2881,
+      "ai": 1378,
+      "human": 1503,
+      "accuracy": 0.9958,
+      "precision": 0.9978,
+      "recall": 0.9935,
+      "f1": 0.9956,
+      "auc": 0.9999
+    }
+  },
+  "calibration": {
+    "en": {
+      "threshold": 0.5,
+      "f1": 0.9916,
+      "n": 2409
+    },
+    "fr": {
+      "threshold": 0.3,
+      "f1": 0.9978,
+      "n": 2881
+    }
+  },
+  "onnx_exported": true,
+  "onnx_model": "ai-detector-v3.onnx",
+  "onnx_size_kb": 242.9,
+  "corpora_used": [
+    "S-001",
+    "S-002",
+    "S-003",
+    "S-004",
+    "S-005",
+    "S-006",
+    "S-007",
+    "S-008"
+  ]
+}

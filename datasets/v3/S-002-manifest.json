@@ -1,0 +1,30 @@
+{
+  "corpusId": "S-002",
+  "currentSize": 500,
+  "targetSize": 500,
+  "language": [
+    "fr",
+    "en"
+  ],
+  "stats": {
+    "totalWords": 262415,
+    "avgWordCount": 524.8,
+    "languageDistribution": {
+      "fr": 351,
+      "en": 149
+    },
+    "domainDistribution": {
+      "journalistic": 500
+    },
+    "sourceDistribution": {
+      "human": 500
+    },
+    "qualityDistribution": {
+      "estimated": 452,
+      "synthetic": 48
+    }
+  },
+  "name": "Corpus Journalistique",
+  "description": "Articles de presse français — archive.org + diverse_french_news (HuggingFace)",
+  "version": "2.0.0"
+}

@@ -1,0 +1,39 @@
+{
+  "corpusId": "S-004-creative",
+  "name": "Corpus Créatif (reclassifié)",
+  "description": "Textes littéraires français d'archive.org — reclassés de S-004 (mal étiqueté) vers creative/human",
+  "version": "2.0.0",
+  "language": [
+    "fr",
+    "en"
+  ],
+  "targetSize": 500,
+  "currentSize": 515,
+  "checksum": "25ac0ec62cd4ffff0d44d2983933e8eeefd0ef0b47116819c76032c512d1f3ce",
+  "stats": {
+    "totalWords": 194621,
+    "avgWordCount": 377.90485436893204,
+    "minWordCount": 252,
+    "maxWordCount": 529,
+    "avgSentenceCount": 25.796116504854368,
+    "sourceDistribution": {
+      "human": 515
+    },
+    "domainDistribution": {
+      "creative": 515
+    },
+    "languageDistribution": {
+      "fr": 439,
+      "en": 76
+    },
+    "qualityDistribution": {
+      "synthetic": 515
+    },
+    "collectedByDistribution": {
+      "ai-gen-v1/mistral": 416,
+      "ai-gen-v1/gpt-5": 77,
+      "ai-gen-v1/claude": 22
+    }
+  },
+  "lastUpdated": "2026-07-09T07:41:20.213770+00:00"
+}

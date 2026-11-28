@@ -386,19 +386,19 @@ describe("PLI behavioral distinction: AI-like vs human-like", () => {
   it("human-like text has higher punctuation uniformityIndex than AI-like text", () => {
     const aiData = punctuationRhythmModule.execute(aiText, aiCtx).data!;
     const humanData = punctuationRhythmModule.execute(humanText, humanCtx).data!;
-    expect(humanData.uniformityIndex).toBeGreaterThan(aiData.uniformityIndex);
+    expect(Number(humanData.uniformityIndex)).toBeGreaterThan(Number(aiData.uniformityIndex));
   });
 
   it("human-like text has higher syntax variationIndex than AI-like text", () => {
     const aiData = syntaxPreferenceModule.execute(aiText, aiCtx).data!;
     const humanData = syntaxPreferenceModule.execute(humanText, humanCtx).data!;
-    expect(humanData.variationIndex).toBeGreaterThan(aiData.variationIndex);
+    expect(Number(humanData.variationIndex)).toBeGreaterThan(Number(aiData.variationIndex));
   });
 
   it("AI-like text has higher subjectFirstRatio than human-like text", () => {
     const aiData = syntaxPreferenceModule.execute(aiText, aiCtx).data!;
     const humanData = syntaxPreferenceModule.execute(humanText, humanCtx).data!;
-    expect(aiData.subjectFirstRatio).toBeGreaterThan(humanData.subjectFirstRatio);
+    expect(Number(aiData.subjectFirstRatio)).toBeGreaterThan(Number(humanData.subjectFirstRatio));
   });
 
   it("human-like text has more varied complexityDistribution than AI-like text", () => {

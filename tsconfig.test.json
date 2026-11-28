@@ -1,18 +1,30 @@
 {
-  /**
-   * Configuration typecheck pour les FICHIERS DE TEST (inclus __tests__ + helpers).
-   *
-   * Rôle : configuration IDE/éditeur + cible du nettoyage progressif S2 (PR P7+) —
-   * 234 erreurs de typage y restent, elles seront résolues fichier par fichier
-   * avant d'étendre le scope du check CI.
-   *
-   * ⚠️ Volontairement NON branchée sur le check CI tant que le nettoyage n'est pas
-   * fait (le check CI utilise tsconfig.app.json, qui exclut __tests__).
-   * L'exécution des tests (vitest) n'utilise PAS tsc et n'est pas affectée.
-   */
+  // Typecheck des tests : tsconfig.app.json exclut src/**/__tests__ et n'inclut
+  // pas tests/, si bien qu'aucun fichier de test n'était vérifié. Ce projet les
+  // couvre, avec la même tolérance que le code de production (pas de strict ici :
+  // la migration stricte se fait séparément, cf. tsconfig.strict.json).
   "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "resolveJsonModule": true
+  },
   "include": [
-    "src"
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    "src/**/__tests__/**/*.ts",
+    "src/**/__tests__/**/*.tsx",
+    "tests/**/*.ts",
+    "tests/**/*.tsx",
+    "vitest.setup.ts"
   ],
-  "exclude": []
+  "exclude": [
+    "node_modules",
+    // Suites N1 non exécutables : le corpus tests/datasets/n1 n'a jamais été
+    // commité (mêmes exclusions que vitest.config.mjs).
+    "tests/regression/n1-regression.test.ts",
+    "tests/regression/reproducibility.test.ts",
+    "tests/scientific/metric-validation.test.ts",
+    "tests/scientific/reference-values.test.ts",
+    "tests/unit/explainability.test.ts"
+  ]
 }

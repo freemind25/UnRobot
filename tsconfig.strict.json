@@ -1,5 +1,7 @@
 {
-  // Cible de la migration TypeScript strict de src/lib.
+  // Cible de la migration TypeScript strict : tout src/ (hors __tests__).
+  // Historiquement limité à src/lib ; étendu aux composants, hooks et pages
+  // après correction des 8 erreurs restantes (0 dette stricte à ce jour).
   // Le nombre d'erreurs est plafonné par fichier via scripts/typecheck-ratchet.mjs
   // (baseline : tsconfig.strict-baseline.json). Les options sont listées
   // explicitement, plutôt que via "strict": true seul, pour documenter le périmètre
@@ -18,6 +20,6 @@
     "noImplicitOverride": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src/lib/**/*.ts"],
+  "include": ["src"],
   "exclude": ["src/**/__tests__"]
 }

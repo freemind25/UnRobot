@@ -7,7 +7,7 @@ import { I18nProvider } from "@/i18n";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AppShell } from "@/components/AppShell";
-import { AnalysisProvider } from "@/contexts/AnalysisContext";
+import { AnalysisProvider } from "@/contexts/AnalysisProvider";
 // Code-splitting : chaque route dans son propre chunk (P5 — le bundle
 // principal dépassait 1,2 Mo, recharts/jspdf/knowledge tirés eager).
 const Index = lazy(() => import("./pages/Index"));

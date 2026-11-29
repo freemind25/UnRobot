@@ -225,3 +225,143 @@ describe("humanizer : pipeline", () => {
     }
   });
 });
+
+/* ── Télémétrie plume-humaine-v2 ──────────────────────────────── */
+
+/** Compte les mots comme la télémétrie : découpage sur espaces, vide = 0. */
+function countWords(text: string): number {
+  const trimmed = text.trim();
+  return trimmed.length === 0 ? 0 : trimmed.split(/\s+/).length;
+}
+
+/** Textes sans motif IA, donc stables à travers la réécriture. */
+const NEUTRAL_TEXT = "zorglub mironton tartempion bibelor krodorek flonflon grabuge loustic mirliton";
+
+describe("humanizer : télémétrie — zipPyEntropy", () => {
+  it("est plus faible pour un texte répétitif que pour un texte varié", () => {
+    const repetitive = performHumanize("Le système fonctionne bien. ".repeat(20), {
+      intensity: "light",
+      seed: 7,
+    });
+    const varied = performHumanize(
+      Array.from({ length: 120 }, (_, i) => `mot${i}`).join(" "),
+      { intensity: "light", seed: 7 }
+    );
+    expect(repetitive.zipPyEntropy).toBeLessThan(varied.zipPyEntropy);
+  });
+
+  it("reste un entier borné entre 0 et 100, entrée vide comprise", () => {
+    const inputs = [
+      "",
+      "a",
+      "Le chat dort sur le canapé depuis midi.",
+      "Il est important de noter que cette approche est cruciale.",
+    ];
+    for (const text of inputs) {
+      const r = performHumanize(text, { intensity: "light", seed: 11 });
+      expect(Number.isInteger(r.zipPyEntropy)).toBe(true);
+      expect(r.zipPyEntropy).toBeGreaterThanOrEqual(0);
+      expect(r.zipPyEntropy).toBeLessThanOrEqual(100);
+    }
+  });
+});
+
+describe("humanizer : télémétrie — semanticFidelity", () => {
+  it("vaut 100 quand la réécriture ne change aucun mot", () => {
+    const r = performHumanize(NEUTRAL_TEXT, { intensity: "light", seed: 3 });
+    expect(r.semanticFidelity).toBe(100);
+  });
+
+  it("diminue quand la réécriture supprime du vocabulaire", () => {
+    const r = performHumanize(
+      "Il est important de noter que cette approche joue un rôle crucial. " +
+        "En effet, il convient de souligner que les résultats sont remarquables.",
+      { intensity: "aggressive", seed: 3 }
+    );
+    expect(r.semanticFidelity).toBeLessThan(100);
+  });
+
+  it("reste un entier borné entre 0 et 100", () => {
+    const inputs = ["", "   ", "Le chat dort.", NEUTRAL_TEXT];
+    for (const text of inputs) {
+      const r = performHumanize(text, { intensity: "aggressive", seed: 3 });
+      expect(Number.isInteger(r.semanticFidelity)).toBe(true);
+      expect(r.semanticFidelity).toBeGreaterThanOrEqual(0);
+      expect(r.semanticFidelity).toBeLessThanOrEqual(100);
+    }
+  });
+});
+
+describe("humanizer : télémétrie — fiveGramBreakage", () => {
+  it("vaut 0 quand aucun 5-gramme n'est modifié", () => {
+    const r = performHumanize(NEUTRAL_TEXT, { intensity: "light", seed: 2 });
+    expect(r.fiveGramBreakage).toBe(0);
+  });
+
+  it("vaut 0 pour un texte plus court que k=5", () => {
+    const r = performHumanize("zorglub mironton tartempion", { intensity: "light", seed: 2 });
+    expect(r.fiveGramBreakage).toBe(0);
+  });
+
+  it("compte les 5-grammes cassés par la suppression d'une clause", () => {
+    // 9 mots, fenêtres échantillonnées aux positions 0 et 4 (w=4) :
+    // « cette technologie joue un rôle » et « rôle crucial dans nos vies »
+    // disparaissent toutes deux, d'où 2 5-grammes cassés.
+    const r = performHumanize("Cette technologie joue un rôle crucial dans nos vies.", {
+      intensity: "aggressive",
+      seed: 2,
+    });
+    expect(r.fiveGramBreakage).toBe(2);
+  });
+});
+
+describe("humanizer : télémétrie — wordDelta", () => {
+  it("vaut 0 sur entrée vide ou uniquement blanche", () => {
+    expect(performHumanize("", { intensity: "light", seed: 1 }).wordDelta).toBe(0);
+    expect(performHumanize("   \n\t  ", { intensity: "light", seed: 1 }).wordDelta).toBe(0);
+  });
+
+  it("ignore les tokens fantômes des espaces de bord", () => {
+    const r = performHumanize("  zorglub mironton  ", { intensity: "light", seed: 1 });
+    expect(r.wordDelta).toBe(0);
+  });
+
+  it("reste cohérent avec le nombre de mots des deux textes", () => {
+    const inputs = [
+      "",
+      "   ",
+      "Le chat dort.",
+      "Il est important de noter que cette approche est cruciale.",
+      NEUTRAL_TEXT,
+    ];
+    for (const text of inputs) {
+      const r = performHumanize(text, { intensity: "aggressive", seed: 5 });
+      expect(r.wordDelta).toBe(countWords(r.humanizedText) - countWords(text));
+    }
+  });
+});
+
+describe("humanizer : télémétrie — reproductibilité", () => {
+  it("produit des statistiques identiques pour une graine fixée", () => {
+    const text =
+      "Il est important de noter que cette approche joue un rôle crucial. " +
+      "En effet, il convient de souligner l'importance. " +
+      "Par ailleurs, les résultats sont remarquables.";
+    const options = {
+      intensity: "aggressive" as const,
+      mode: "personnel" as const,
+      seed: 424242,
+      maxPasses: 3,
+      targetScore: 40,
+    };
+    const first = performHumanize(text, options);
+    const second = performHumanize(text, options);
+
+    expect(second).toEqual(first);
+    expect(second.zipPyEntropy).toBe(first.zipPyEntropy);
+    expect(second.semanticFidelity).toBe(first.semanticFidelity);
+    expect(second.wordDelta).toBe(first.wordDelta);
+    expect(second.fiveGramBreakage).toBe(first.fiveGramBreakage);
+    expect(second.humanScoreTriColor).toBe(first.humanScoreTriColor);
+  });
+});

@@ -365,3 +365,57 @@ describe("humanizer : télémétrie — reproductibilité", () => {
     expect(second.humanScoreTriColor).toBe(first.humanScoreTriColor);
   });
 });
+
+/* ── Protection LaTeX / code (régression) ─────────────────────── */
+
+describe("humanizer : protection LaTeX / code", () => {
+  const options = { intensity: "aggressive" as const, seed: 9 };
+
+  it("protège une formule display avant la règle inline", () => {
+    const r = performHumanize("La célèbre formule $$E=mc^2$$ reste intacte.", options);
+    expect(r.humanizedText).toContain("$$E=mc^2$$");
+    // La régression transformait « $$…$$ » en « $…$ » (display détruit).
+    expect(r.humanizedText).not.toMatch(/(^|[^$])\$E=mc\^2\$([^$]|$)/);
+  });
+
+  it("protège plusieurs formules display et inline dans le même texte", () => {
+    const r = performHumanize("D'abord $$a+b$$, puis $x$, enfin $$c/d$$.", options);
+    expect(r.humanizedText).toContain("$$a+b$$");
+    expect(r.humanizedText).toContain("$x$");
+    expect(r.humanizedText).toContain("$$c/d$$");
+  });
+
+  it("protège une formule display multi-ligne", () => {
+    const formula = "$$\n\\sum_{i=1}^{n} x_i\n$$";
+    const r = performHumanize(`Le total ${formula} est exact.`, options);
+    expect(r.humanizedText).toContain(formula);
+  });
+
+  it("restaure littéralement le contenu contenant « $& »", () => {
+    // Une restauration via replace(placeholder, original) interprétait « $& »
+    // comme le motif matché et corrompait la formule.
+    const formula = "$$a $& b$$";
+    const r = performHumanize(`Soit ${formula} la relation.`, options);
+    expect(r.humanizedText).toContain(formula);
+  });
+
+  it("protège les clés \\cite multi-caractères", () => {
+    const r = performHumanize("Voir \\cite{knuth1984} et \\cite{lamport1994}.", options);
+    expect(r.humanizedText).toContain("\\cite{knuth1984}");
+    expect(r.humanizedText).toContain("\\cite{lamport1994}");
+  });
+
+  it("protège une clé \\cite qui serait réécrite sans protection", () => {
+    // « leverage » est réécrit par une règle : la clé prouve que la citation
+    // a bien été mise en placeholder avant la réécriture.
+    const r = performHumanize("Voir \\cite{leverage} pour la méthode.", options);
+    expect(r.humanizedText).toContain("\\cite{leverage}");
+    expect(r.humanizedText).not.toContain("\\cite{use}");
+  });
+
+  it("protège les blocs de code du contenu réécrit", () => {
+    const code = "```\nIl est important de noter que x = 1;\n```";
+    const r = performHumanize(`Exemple :\n${code}\nFin.`, options);
+    expect(r.humanizedText).toContain("Il est important de noter que x = 1;");
+  });
+});

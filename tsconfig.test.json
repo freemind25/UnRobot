@@ -19,8 +19,6 @@
   ],
   // Plus aucune exclusion : les suites N1 importent désormais
   // tests/datasets/n1/index.ts, qui charge le corpus depuis N1_CORPUS_PATH
-  // (vide → suites skip) au lieu d'un module inexistant.
-  "exclude": [
-    "node_modules"
-  ]
+  // (vide → suites skip) au lieu d'un module inexistant. node_modules reste
+  // exclu par défaut dès qu'aucun "exclude" n'est déclaré.
 }

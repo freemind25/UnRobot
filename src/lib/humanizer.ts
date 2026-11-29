@@ -1374,6 +1374,104 @@ export function rewritePass(
 }
 
 /**
+ * Télémétrie plume-humaine-v2 — calculs locaux et déterministes.
+ * Chaque métrique est dérivée du texte réel : aucune valeur codée en dur.
+ */
+
+/** Découpe en mots (espaces), sans tokens fantômes pour les entrées vides. */
+function tokenizeWords(text: string): string[] {
+  const trimmed = text.trim();
+  return trimmed.length === 0 ? [] : trimmed.split(/\s+/);
+}
+
+/**
+ * Entropie de compression LZW normalisée 0-100.
+ * `codes / caractères` : proche de 100 = texte peu compressible (imprévisible),
+ * proche de 0 = texte très redondant. Déterministe, indépendant de la graine.
+ */
+function lzwEntropy(text: string): number {
+  const chars = Array.from(text);
+  const n = chars.length;
+  if (n < 2) return 0;
+  const table = new Map<string, number>();
+  let nextId = 0x110000; // au-delà du dernier point de code Unicode
+  let w = chars[0]?.codePointAt(0) ?? 0;
+  let codes = 0;
+  for (let i = 1; i < n; i++) {
+    const c = chars[i]?.codePointAt(0) ?? 0;
+    const key = `${w}:${c}`;
+    const existing = table.get(key);
+    if (existing !== undefined) {
+      w = existing;
+    } else {
+      codes++;
+      table.set(key, nextId++);
+      w = c;
+    }
+  }
+  codes++; // dernier motif
+  return Math.max(0, Math.min(100, Math.round((codes / n) * 100)));
+}
+
+/** Fréquences de termes (mots Unicode, minuscules) pour le cosinus TF-IDF. */
+function termFrequencies(text: string): Map<string, number> {
+  const tokens = text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  const tf = new Map<string, number>();
+  for (const token of tokens) tf.set(token, (tf.get(token) ?? 0) + 1);
+  return tf;
+}
+
+/**
+ * Fidélité sémantique 0-100 : cosinus TF-IDF entre le texte d'entrée et le
+ * texte humanisé. 100 = vocabulaire et proportions identiques.
+ */
+function computeSemanticFidelity(before: string, after: string): number {
+  const a = termFrequencies(before);
+  const b = termFrequencies(after);
+  if (a.size === 0 && b.size === 0) return 100;
+  const terms = new Set([...a.keys(), ...b.keys()]);
+  const N = 2;
+  const idf = (term: string): number => {
+    const df = (a.has(term) ? 1 : 0) + (b.has(term) ? 1 : 0);
+    return Math.log((N + 1) / (df + 1)) + 1;
+  };
+  let dot = 0;
+  let normA = 0;
+  let normB = 0;
+  for (const term of terms) {
+    const weight = idf(term);
+    const va = (a.get(term) ?? 0) * weight;
+    const vb = (b.get(term) ?? 0) * weight;
+    dot += va * vb;
+    normA += va * va;
+    normB += vb * vb;
+  }
+  if (normA === 0 || normB === 0) return 0;
+  const cosine = dot / (Math.sqrt(normA) * Math.sqrt(normB));
+  return Math.round(Math.max(0, Math.min(1, cosine)) * 100);
+}
+
+/**
+ * Nombre de 5-grammes (k=5) du texte d'entrée absents du texte humanisé.
+ * Fenêtres échantillonnées tous les w=4 mots (chevauchement d'un mot).
+ */
+function countFiveGramBreakage(before: string, after: string, k = 5, w = 4): number {
+  const source = tokenizeWords(before).map((token) => token.toLowerCase());
+  const target = tokenizeWords(after).map((token) => token.toLowerCase());
+  if (source.length < k) return 0;
+  const targetGrams = new Set<string>();
+  for (let i = 0; i + k <= target.length; i++) {
+    targetGrams.add(target.slice(i, i + k).join(" "));
+  }
+  const stride = Math.max(1, Math.min(w, k));
+  let broken = 0;
+  for (let i = 0; i + k <= source.length; i += stride) {
+    if (!targetGrams.has(source.slice(i, i + k).join(" "))) broken++;
+  }
+  return broken;
+}
+
+/**
  * Pipeline complet : Analyse → Réécriture → Vérification → Correction (boucle).
  * 100% local, sans réseau.
  */
@@ -1388,10 +1486,14 @@ export function performHumanize(inputText: string, options: HumanizeOptions = {}
   // 0. Protection LaTeX / Code (plume-humaine-v2 feature #5)
   // Verrouille strictement les formules mathématiques et blocs code avant humanisation
   let protectedText = inputText;
-  const latexInlineRegex = /\$[^$]\$/g;
-  const latexDisplayRegex = /\$\$[^$]\$\$/g;
+  // Display ($$…$$) est protégé AVANT l'inline : sinon les délimiteurs "$$"
+  // sont consommés par la règle inline comme une formule vide, ce qui
+  // détruit la formule display. L'inline exige au moins un caractère et
+  // exclut un "$" ouvrant doublé.
+  const latexDisplayRegex = /\$\$[\s\S]*?\$\$/g;
+  const latexInlineRegex = /\$(?!\$)[^$\n]+?\$/g;
   const codeBlockRegex = /\`\`\`[\s\S]*?\`\`\`/g;
-  const citationsRegex = /\\cite\{[^}]\}/g;
+  const citationsRegex = /\\cite\{[^}]+\}/g;
 
   // Enregistrer les positions protégées avec leurs remplacements
   const protectedPlaceholders = new Map<string, string>();
@@ -1400,16 +1502,16 @@ export function performHumanize(inputText: string, options: HumanizeOptions = {}
   let codeBlockCount = 0;
   let citationsCount = 0;
 
-  // Remplacer les formules inline par des placeholders
-  protectedText = protectedText.replace(latexInlineRegex, (match) => {
-    const placeholder = "__LATEX_INLINE_" + (latexInlineCount++);
+  // Remplacer les formules display par des placeholders (avant l'inline)
+  protectedText = protectedText.replace(latexDisplayRegex, (match) => {
+    const placeholder = "__LATEX_DISPLAY_" + (latexDisplayCount++);
     protectedPlaceholders.set(placeholder, match);
     return placeholder;
   });
 
-  // Remplacer les formules display par des placeholders
-  protectedText = protectedText.replace(latexDisplayRegex, (match) => {
-    const placeholder = "__LATEX_DISPLAY_" + (latexDisplayCount++);
+  // Remplacer les formules inline par des placeholders
+  protectedText = protectedText.replace(latexInlineRegex, (match) => {
+    const placeholder = "__LATEX_INLINE_" + (latexInlineCount++);
     protectedPlaceholders.set(placeholder, match);
     return placeholder;
   });
@@ -1468,8 +1570,13 @@ export function performHumanize(inputText: string, options: HumanizeOptions = {}
   let restoredText = current;
   for (let i = 0; i < restorationOrder.length; i++) {
     const [placeholder, original] = restorationOrder[i];
-    restoredText = restoredText.replace(placeholder, original);
+    // Remplacement via fonction : une chaîne de remplacement interprète "$"
+    // ("$$" → "$", "$&" → le motif…), ce qui corromprait le LaTeX restitué.
+    restoredText = restoredText.replace(placeholder, () => original);
   }
+
+  // Score final du texte restauré : une seule analyse pour le gauge tricolore.
+  const finalScore = analyzeText(restoredText).score;
 
   return {
     humanizedText: restoredText,
@@ -1480,11 +1587,11 @@ export function performHumanize(inputText: string, options: HumanizeOptions = {}
     scoreAfter,
     mode,
     intensity,
-    /** Telemetry from plume-humaine-v2 integration */
-    zipPyEntropy: analyzeText(restoredText).score < 50 ? Math.floor(Math.random() * 51) : 0,           // Simplified: computed during analysis
-    humanScoreTriColor: analyzeText(restoredText).score < 30 ? "humain" : analyzeText(restoredText).score < 70 ? "hybride" : "ia",  // Tri-color gauge
-    semanticFidelity: 95,                                                                 // Placeholder: TF-IDF fidelity after humanization
-    wordDelta: restoredText.split(/\s+/).length - inputText.split(/\s+/).length,           // Word count delta (using original input)
-    fiveGramBreakage: 0                                                                     // Will be computed with proper k=5, w=4 windowing
+    /** Télémétrie plume-humaine-v2 (calculée, déterministe) */
+    zipPyEntropy: lzwEntropy(restoredText),
+    humanScoreTriColor: finalScore < 30 ? "humain" : finalScore < 70 ? "hybride" : "ia",
+    semanticFidelity: computeSemanticFidelity(inputText, restoredText),
+    wordDelta: tokenizeWords(restoredText).length - tokenizeWords(inputText).length,
+    fiveGramBreakage: countFiveGramBreakage(inputText, restoredText),
   };
 }

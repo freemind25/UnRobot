@@ -29,11 +29,11 @@ interface HumanizeLogProps {
     scoreAfter: number;
     mode: string;
     intensity: string;
-    humanScoreTriColor?: "ia" | "hybride" | "humain";
-    semanticFidelity?: number;
-    zipPyEntropy?: number;
-    wordDelta?: number;
-    fiveGramBreakage?: number;
+    humanScoreTriColor: "ia" | "hybride" | "humain";
+    semanticFidelity: number;
+    zipPyEntropy: number;
+    wordDelta: number;
+    fiveGramBreakage: number;
   };
 }
 
@@ -109,24 +109,17 @@ const TRI_COLOR_META: Record<string, { label: string; dot: string }> = {
 export const HumanizeLog: React.FC<HumanizeLogProps> = ({ changeLog, summary }) => {
   const [expandedTypes, setExpandedTypes] = React.useState<Record<string, boolean>>({});
 
-  const hasTelemetry =
-    summary !== undefined &&
-    summary.semanticFidelity !== undefined &&
-    summary.zipPyEntropy !== undefined &&
-    summary.wordDelta !== undefined &&
-    summary.fiveGramBreakage !== undefined;
-
-  const telemetryBanner = summary && hasTelemetry ? (
+  const telemetryBanner = summary ? (
     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 text-xs font-machine">
       <div className="p-2 rounded-md border border-border bg-background/40">
         <div className="font-semibold text-foreground flex items-center gap-1.5">
           <span
             className={cn(
               "inline-block h-2 w-2 rounded-full",
-              TRI_COLOR_META[summary.humanScoreTriColor ?? ""]?.dot ?? "bg-muted-foreground"
+              TRI_COLOR_META[summary.humanScoreTriColor].dot
             )}
           />
-          {TRI_COLOR_META[summary.humanScoreTriColor ?? ""]?.label ?? "—"}
+          {TRI_COLOR_META[summary.humanScoreTriColor].label}
         </div>
         <div className="text-muted-foreground">gauge tricolore</div>
       </div>

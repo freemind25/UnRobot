@@ -185,6 +185,12 @@ function formatTextResult(analysis: Record<string, unknown>, humanized?: Record<
     lines.push(`Passes effectuées     : ${humanized.passes}`);
     lines.push(`Mode                  : ${humanized.mode}`);
     lines.push(`Intensité             : ${humanized.intensity}`);
+    const wordDelta = Number(humanized.wordDelta);
+    lines.push(`Gauge tricolore       : ${humanized.humanScoreTriColor}`);
+    lines.push(`Fidélité sémantique   : ${humanized.semanticFidelity}/100`);
+    lines.push(`Entropie LZW          : ${humanized.zipPyEntropy}/100`);
+    lines.push(`Variation de mots     : ${wordDelta > 0 ? `+${wordDelta}` : wordDelta}`);
+    lines.push(`5-grammes cassés      : ${humanized.fiveGramBreakage}`);
     lines.push("\n── Texte humanisé ──");
     lines.push(String(humanized.humanizedText));
   }

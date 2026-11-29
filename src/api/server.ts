@@ -249,23 +249,23 @@ async function handleHumanize(_body: unknown): Promise<ApiResponse> {
   if (typeof body.maxPasses === "number") options.maxPasses = body.maxPasses;
 
   const performHumanize = await getPerformHumanize();
-  const stats = performHumanize(text, options);
+  const stats = performHumanize(text, options) as Record<string, unknown>;
 
   return {
     status: 200,
     body: {
-      humanizedText: (stats as Record<string, unknown>).humanizedText,
-      scoreBefore: (stats as Record<string, unknown>).scoreBefore,
-      scoreAfter: (stats as Record<string, unknown>).scoreAfter,
-      modificationsCount: (stats as Record<string, unknown>).modificationsCount,
-      passes: (stats as Record<string, unknown>).passes,
-      mode: (stats as Record<string, unknown>).mode,
-      intensity: (stats as Record<string, unknown>).intensity,
-      humanScoreTriColor: (stats as Record<string, unknown>).humanScoreTriColor,
-      semanticFidelity: (stats as Record<string, unknown>).semanticFidelity,
-      zipPyEntropy: (stats as Record<string, unknown>).zipPyEntropy,
-      wordDelta: (stats as Record<string, unknown>).wordDelta,
-      fiveGramBreakage: (stats as Record<string, unknown>).fiveGramBreakage,
+      humanizedText: stats.humanizedText,
+      scoreBefore: stats.scoreBefore,
+      scoreAfter: stats.scoreAfter,
+      modificationsCount: stats.modificationsCount,
+      passes: stats.passes,
+      mode: stats.mode,
+      intensity: stats.intensity,
+      humanScoreTriColor: stats.humanScoreTriColor,
+      semanticFidelity: stats.semanticFidelity,
+      zipPyEntropy: stats.zipPyEntropy,
+      wordDelta: stats.wordDelta,
+      fiveGramBreakage: stats.fiveGramBreakage,
     },
   };
 }

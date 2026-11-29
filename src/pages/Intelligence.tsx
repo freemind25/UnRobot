@@ -259,6 +259,11 @@ const Intelligence: React.FC = () => {
                   scoreAfter: a.humanizeStats.scoreAfter,
                   mode: a.humanizeStats.mode,
                   intensity: a.humanizeStats.intensity,
+                  humanScoreTriColor: a.humanizeStats.humanScoreTriColor,
+                  semanticFidelity: a.humanizeStats.semanticFidelity,
+                  zipPyEntropy: a.humanizeStats.zipPyEntropy,
+                  wordDelta: a.humanizeStats.wordDelta,
+                  fiveGramBreakage: a.humanizeStats.fiveGramBreakage,
                 }}
               />
             </Suspense>

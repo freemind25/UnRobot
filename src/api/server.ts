@@ -261,6 +261,11 @@ async function handleHumanize(_body: unknown): Promise<ApiResponse> {
       passes: (stats as Record<string, unknown>).passes,
       mode: (stats as Record<string, unknown>).mode,
       intensity: (stats as Record<string, unknown>).intensity,
+      humanScoreTriColor: (stats as Record<string, unknown>).humanScoreTriColor,
+      semanticFidelity: (stats as Record<string, unknown>).semanticFidelity,
+      zipPyEntropy: (stats as Record<string, unknown>).zipPyEntropy,
+      wordDelta: (stats as Record<string, unknown>).wordDelta,
+      fiveGramBreakage: (stats as Record<string, unknown>).fiveGramBreakage,
     },
   };
 }

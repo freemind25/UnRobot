@@ -29,6 +29,11 @@ interface HumanizeLogProps {
     scoreAfter: number;
     mode: string;
     intensity: string;
+    humanScoreTriColor?: "ia" | "hybride" | "humain";
+    semanticFidelity?: number;
+    zipPyEntropy?: number;
+    wordDelta?: number;
+    fiveGramBreakage?: number;
   };
 }
 
@@ -95,27 +100,78 @@ const typeMeta: Record<string, { label: string; icon: React.ReactNode; variant: 
   },
 };
 
+const TRI_COLOR_META: Record<string, { label: string; dot: string }> = {
+  humain: { label: "Humain", dot: "bg-success" },
+  hybride: { label: "Hybride", dot: "bg-ambre" },
+  ia: { label: "IA", dot: "bg-destructive" },
+};
+
 export const HumanizeLog: React.FC<HumanizeLogProps> = ({ changeLog, summary }) => {
   const [expandedTypes, setExpandedTypes] = React.useState<Record<string, boolean>>({});
 
+  const hasTelemetry =
+    summary !== undefined &&
+    summary.semanticFidelity !== undefined &&
+    summary.zipPyEntropy !== undefined &&
+    summary.wordDelta !== undefined &&
+    summary.fiveGramBreakage !== undefined;
+
+  const telemetryBanner = summary && hasTelemetry ? (
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 text-xs font-machine">
+      <div className="p-2 rounded-md border border-border bg-background/40">
+        <div className="font-semibold text-foreground flex items-center gap-1.5">
+          <span
+            className={cn(
+              "inline-block h-2 w-2 rounded-full",
+              TRI_COLOR_META[summary.humanScoreTriColor ?? ""]?.dot ?? "bg-muted-foreground"
+            )}
+          />
+          {TRI_COLOR_META[summary.humanScoreTriColor ?? ""]?.label ?? "—"}
+        </div>
+        <div className="text-muted-foreground">gauge tricolore</div>
+      </div>
+      <div className="p-2 rounded-md border border-border bg-background/40">
+        <div className="font-semibold text-foreground">{summary.semanticFidelity}%</div>
+        <div className="text-muted-foreground">fidélité sémantique</div>
+      </div>
+      <div className="p-2 rounded-md border border-border bg-background/40">
+        <div className="font-semibold text-foreground">{summary.zipPyEntropy}/100</div>
+        <div className="text-muted-foreground">entropie</div>
+      </div>
+      <div className="p-2 rounded-md border border-border bg-background/40">
+        <div className="font-semibold text-foreground">
+          {summary.wordDelta > 0 ? `+${summary.wordDelta}` : summary.wordDelta}
+        </div>
+        <div className="text-muted-foreground">variation de mots</div>
+      </div>
+      <div className="p-2 rounded-md border border-border bg-background/40">
+        <div className="font-semibold text-foreground">{summary.fiveGramBreakage}</div>
+        <div className="text-muted-foreground">5-grammes cassés</div>
+      </div>
+    </div>
+  ) : null;
+
   const summaryBanner = summary ? (
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-machine">
-      <div className="p-2 rounded-md border border-border bg-background/40">
-        <div className="font-semibold text-foreground">{summary.mode}</div>
-        <div className="text-muted-foreground">mode</div>
+    <div className="space-y-2">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-machine">
+        <div className="p-2 rounded-md border border-border bg-background/40">
+          <div className="font-semibold text-foreground">{summary.mode}</div>
+          <div className="text-muted-foreground">mode</div>
+        </div>
+        <div className="p-2 rounded-md border border-border bg-background/40">
+          <div className="font-semibold text-foreground">{summary.passes}</div>
+          <div className="text-muted-foreground">passe{summary.passes > 1 ? "s" : ""}</div>
+        </div>
+        <div className="p-2 rounded-md border border-signal/20 bg-signal/5">
+          <div className="font-semibold text-signal">{summary.scoreBefore}% → {summary.scoreAfter}%</div>
+          <div className="text-muted-foreground">score IA</div>
+        </div>
+        <div className="p-2 rounded-md border border-ambre/20 bg-ambre/5">
+          <div className="font-semibold text-ambre capitalize">{summary.intensity}</div>
+          <div className="text-muted-foreground">intensité</div>
+        </div>
       </div>
-      <div className="p-2 rounded-md border border-border bg-background/40">
-        <div className="font-semibold text-foreground">{summary.passes}</div>
-        <div className="text-muted-foreground">passe{summary.passes > 1 ? "s" : ""}</div>
-      </div>
-      <div className="p-2 rounded-md border border-signal/20 bg-signal/5">
-        <div className="font-semibold text-signal">{summary.scoreBefore}% → {summary.scoreAfter}%</div>
-        <div className="text-muted-foreground">score IA</div>
-      </div>
-      <div className="p-2 rounded-md border border-ambre/20 bg-ambre/5">
-        <div className="font-semibold text-ambre capitalize">{summary.intensity}</div>
-        <div className="text-muted-foreground">intensité</div>
-      </div>
+      {telemetryBanner}
     </div>
   ) : null;
 

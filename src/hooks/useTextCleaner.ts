@@ -154,28 +154,54 @@ export const useTextCleaner = () => {
     return text.trim() ? text.trim().split(/\s+/).length : 0;
   }, [text]);
 
-  return {
-    text,
-    setText,
-    isProcessing,
-    isHumanizing,
-    isCleaned,
-    isHumanized,
-    stats,
-    humanizeStats,
-    intensity,
-    setIntensity,
-    mode,
-    setMode,
-    untilNatural,
-    setUntilNatural,
-    profile,
-    setProfile,
-    performClean,
-    performHumanize,
-    undo,
-    canUndo: history.length > 0,
-    clearAll,
-    wordCount,
-  };
+  const canUndo = history.length > 0;
+
+  // L'objet retourné est mémoïsé : sans cela, il changeait d'identité à chaque
+  // rendu et tout `useMemo`/`useEffect` qui s'appuie dessus (dont la valeur du
+  // contexte d'analyse) était invalidé alors qu'aucune valeur n'avait changé.
+  return useMemo(
+    () => ({
+      text,
+      setText,
+      isProcessing,
+      isHumanizing,
+      isCleaned,
+      isHumanized,
+      stats,
+      humanizeStats,
+      intensity,
+      setIntensity,
+      mode,
+      setMode,
+      untilNatural,
+      setUntilNatural,
+      profile,
+      setProfile,
+      performClean,
+      performHumanize,
+      undo,
+      canUndo,
+      clearAll,
+      wordCount,
+    }),
+    [
+      text,
+      isProcessing,
+      isHumanizing,
+      isCleaned,
+      isHumanized,
+      stats,
+      humanizeStats,
+      intensity,
+      mode,
+      untilNatural,
+      profile,
+      performClean,
+      performHumanize,
+      undo,
+      canUndo,
+      clearAll,
+      wordCount,
+    ],
+  );
 };

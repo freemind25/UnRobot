@@ -7,6 +7,7 @@ import { AnalysisContext, type AnalysisState } from "./analysisContext";
 
 export const AnalysisProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const tc = useTextCleaner();
+  const resetCleaner = tc.clearAll;
   const { analyzeText } = useAIDetector();
   const { modelState, modelInfo, isInitializing, analyzeWithML } = useMLDetector();
 
@@ -28,11 +29,11 @@ export const AnalysisProvider: React.FC<{ children: ReactNode }> = ({ children }
   }, [tc.text, analyzeText, analyzeWithML]);
 
   const clearAll = useCallback(() => {
-    tc.clearAll();
+    resetCleaner();
     setAnalysis(null);
     setHybrid(null);
     setShowFixes(false);
-  }, [tc]);
+  }, [resetCleaner]);
 
   const value = useMemo<AnalysisState>(() => ({
     ...tc,

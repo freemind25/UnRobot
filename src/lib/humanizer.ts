@@ -95,6 +95,18 @@ const GERONDIF_VERBES: Record<string, string> = {
   illustrant: "illustre",
 };
 
+/**
+ * Participes présents d'emphase → verbe conjugué. Même logique que les
+ * gérondifs : la proposition est conservée (sinon la phrase se réduit à un
+ * fragment sans prédicat, « Un événement. »).
+ */
+const PARTICIPE_VERBES: Record<string, string> = {
+  "marquant un tournant": "marque un tournant",
+  "façonnant le": "façonne le",
+  "ouvrant la voie à": "ouvre la voie à",
+  "contribuant à": "contribue à",
+};
+
 const RULES: Rule[] = [
   // ── MOTIFS DE CONTENU (skill #1-7) ───────────────────────────────
 
@@ -110,19 +122,26 @@ const RULES: Rule[] = [
   },
   {
     type: "emphase",
-    reason: "Suppression « marquant un tournant » (#1)",
-    // La fin de phrase est absorbée (point compris) : sinon le reste de la
-    // proposition réapparaissait après le point, avec une majuscule.
-    regex: /,?\s*marquant un tournant (?:majeur|dans l'évolution)[^.]*\.?/gi,
-    to: ".",
+    reason: "Reconjugaison d'un participe en apposition (#1)",
+    regex: /\s*,\s*(marquant un tournant|façonnant le|ouvrant la voie à|contribuant à)\s+([^,.]*?)\s*,/gi,
+    to: (m, participe, complement) =>
+      `, qui ${PARTICIPE_VERBES[participe.toLowerCase()] ?? participe} ${complement.trim()},`,
     minIntensity: "light",
   },
   {
     type: "emphase",
-    reason: "Suppression « façonnant le / ouvrant la voie » (#1)",
-    // `\.?` évite de laisser le point d'origine : « Une révolution.. ».
-    regex: /,?\s*(façonnant le|ouvrant la voie à|contribuant à)[^.]*\.?/gi,
-    to: ".",
+    reason: "Reconjugaison d'un participe détaché en fin de proposition (#1)",
+    regex: /\s*,\s*(marquant un tournant|façonnant le|ouvrant la voie à|contribuant à)\s+([^.,]+)([.]|$)/gi,
+    to: (m, participe, complement, ponctuation) =>
+      `, ce qui ${PARTICIPE_VERBES[participe.toLowerCase()] ?? participe} ${complement.trim()}${ponctuation}`,
+    minIntensity: "light",
+  },
+  {
+    type: "emphase",
+    reason: "Reconjugaison d'un participe épithète (#1)",
+    regex: /\b(marquant un tournant|façonnant le|ouvrant la voie à|contribuant à)\s+([^,.]*?)([.]|$)/gi,
+    to: (m, participe, complement, ponctuation) =>
+      `${PARTICIPE_VERBES[participe.toLowerCase()] ?? participe} ${complement.trim()}${ponctuation}`,
     minIntensity: "light",
   },
 

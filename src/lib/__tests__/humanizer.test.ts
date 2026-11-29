@@ -43,18 +43,28 @@ describe("humanizer FR : emphase artificielle", () => {
     expect(r.humanizedText).not.toContain("joue un rôle crucial");
     expect(r.humanizedText).toContain("dans notre société");
   });
-  it("supprime « façonnant le »", () => {
+  it("reconjugue « façonnant le »", () => {
     const r = singlePass("Une révolution façonnant le paysage technologique.");
-    expect(r.humanizedText).not.toContain("façonnant le");
-  });
-  it("ne laisse pas de point doublé après la suppression d'une proposition", () => {
-    const r = singlePass("Une révolution façonnant le paysage technologique.");
+    expect(r.humanizedText).not.toContain("façonnant");
+    expect(r.humanizedText).toContain("façonne le paysage technologique");
     expect(r.humanizedText).not.toMatch(/\.\./);
   });
-  it("absorbe la fin de proposition de « marquant un tournant »", () => {
+  it("reconjugue « marquant un tournant »", () => {
     const r = singlePass("Un événement marquant un tournant majeur dans l'évolution du secteur.");
-    expect(r.humanizedText).not.toContain("Dans l'évolution");
-    expect(r.humanizedText).not.toMatch(/\.\s+\S/);
+    expect(r.humanizedText).not.toContain("marquant");
+    expect(r.humanizedText).toContain("marque un tournant majeur dans l'évolution du secteur");
+  });
+  it("reconjugue un participe en apposition", () => {
+    const r = singlePass("Le rapport, marquant un tournant majeur, a été publié.");
+    expect(r.humanizedText).toContain("qui marque un tournant majeur");
+  });
+  it("reconjugue un participe détaché en fin de proposition", () => {
+    const r = singlePass("Le vote a été adopté, ouvrant la voie à une réforme.");
+    expect(r.humanizedText).toContain("ce qui ouvre la voie à une réforme");
+  });
+  it("reconjugue « contribuant à » dans une proposition détachée", () => {
+    const r = singlePass("La taxe a augmenté, contribuant à la hausse des prix.");
+    expect(r.humanizedText).toContain("ce qui contribue à la hausse des prix");
   });
   it("conserve un prédicat pour l'affirmation de notoriété", () => {
     const r = singlePass("Cette entreprise, elle maintient une présence active sur les réseaux sociaux.");

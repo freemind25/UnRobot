@@ -417,6 +417,29 @@ describe("humanizer : protection LaTeX / code", () => {
     expect(r.humanizedText).toContain(formula);
   });
 
+  it("ne prend pas deux prix en dollars pour une formule inline", () => {
+    // « $5, par ailleurs $10 » était protégé comme une formule inline : la
+    // locution entre les deux montants échappait à la réécriture.
+    const r = performHumanize("Prix : $5, par ailleurs $10 au total.", options);
+    expect(r.humanizedText).toContain("$5");
+    expect(r.humanizedText).toContain("$10");
+    expect(r.humanizedText).not.toContain("par ailleurs");
+  });
+
+  it("traite « \\$ » comme un dollar littéral, pas comme un délimiteur", () => {
+    const r = performHumanize("Coût : \\$5, par ailleurs \\$10 au total.", options);
+    expect(r.humanizedText).toContain("\\$5");
+    expect(r.humanizedText).toContain("\\$10");
+    expect(r.humanizedText).not.toContain("par ailleurs");
+  });
+
+  it("protège toujours une formule inline sans espace de bord", () => {
+    // Contrôle positif : la règle sur les espaces ne doit pas désactiver
+    // l'inline. « leverage » serait réécrit sans protection.
+    const r = performHumanize("Soit $leverage$ la méthode.", options);
+    expect(r.humanizedText).toContain("$leverage$");
+  });
+
   it("protège les clés \\cite multi-caractères", () => {
     const r = performHumanize("Voir \\cite{knuth1984} et \\cite{lamport1994}.", options);
     expect(r.humanizedText).toContain("\\cite{knuth1984}");

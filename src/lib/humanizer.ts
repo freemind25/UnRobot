@@ -1488,10 +1488,13 @@ export function performHumanize(inputText: string, options: HumanizeOptions = {}
   let protectedText = inputText;
   // Display ($$…$$) est protégé AVANT l'inline : sinon les délimiteurs "$$"
   // sont consommés par la règle inline comme une formule vide, ce qui
-  // détruit la formule display. L'inline exige au moins un caractère et
-  // exclut un "$" ouvrant doublé.
-  const latexDisplayRegex = /\$\$[\s\S]*?\$\$/g;
-  const latexInlineRegex = /\$(?!\$)[^$\n]+?\$/g;
+  // détruit la formule display.
+  // Inline ($…$) suit la convention des maths en Markdown : le contenu ne
+  // commence ni ne finit par un espace, ce qui écarte les prix
+  // (« $5, soit $10 ») sans exclure « $a + b$ ». Un dollar échappé (« \$ »)
+  // n'ouvre ni ne ferme jamais une formule.
+  const latexDisplayRegex = /(?<!\\)\$\$[\s\S]*?\$\$/g;
+  const latexInlineRegex = /(?<!\\)\$(?!\$)(?!\s)[^$\n]+?(?<!\s)(?<!\\)\$/g;
   const codeBlockRegex = /\`\`\`[\s\S]*?\`\`\`/g;
   const citationsRegex = /\\cite\{[^}]+\}/g;
 

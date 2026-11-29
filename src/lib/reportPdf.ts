@@ -525,6 +525,11 @@ export async function downloadReportPDFNative(data: ReportData): Promise<void> {
       doc.text(`Mode : ${h.mode} | Intensite : ${h.intensity}`, margin + 120, y);
       y += 5;
       doc.text(`Passes : ${h.passes} | Modifications : ${h.modificationsCount}`, margin + 3, y);
+      y += 5;
+      if (y > 245) { doc.addPage(); y = 25; }
+      doc.text(`Gauge : ${h.humanScoreTriColor} | Fidelite : ${h.semanticFidelity}% | Entropie : ${h.zipPyEntropy}/100`, margin + 3, y);
+      y += 5;
+      doc.text(`Variation de mots : ${h.wordDelta > 0 ? `+${h.wordDelta}` : h.wordDelta} | 5-grammes casses : ${h.fiveGramBreakage}`, margin + 3, y);
       y += 8;
     }
 

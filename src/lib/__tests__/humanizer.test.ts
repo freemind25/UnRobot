@@ -378,6 +378,24 @@ describe("humanizer : protection LaTeX / code", () => {
     expect(r.humanizedText).not.toMatch(/(^|[^$])\$E=mc\^2\$([^$]|$)/);
   });
 
+  it("protège une formule display contenant un mot réécrivable", () => {
+    // « leverage » est réécrit par une règle : un motif display trop étroit
+    // laissait la formule hors protection, d'où « $$ le use de x $$ ».
+    const formula = "$$ le leverage de x $$";
+    const r = performHumanize(`Soit ${formula} la relation.`, options);
+    expect(r.humanizedText).toContain(formula);
+    expect(r.humanizedText).not.toContain("le use");
+  });
+
+  it("ne confond pas un texte littéral « __LATEX_* » avec un placeholder", () => {
+    // La restauration remplaçait la première occurrence du jeton : un texte
+    // déjà présent dans l'entrée était substitué et la formule restait coincée.
+    const literal = "__LATEX_DISPLAY_0 __LATEX_INLINE_0";
+    const formula = "$$E=mc^2$$";
+    const r = performHumanize(`${literal} ${formula}`, options);
+    expect(r.humanizedText).toBe(`${literal} ${formula}`);
+  });
+
   it("protège plusieurs formules display et inline dans le même texte", () => {
     const r = performHumanize("D'abord $$a+b$$, puis $x$, enfin $$c/d$$.", options);
     expect(r.humanizedText).toContain("$$a+b$$");

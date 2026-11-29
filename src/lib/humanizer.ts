@@ -1495,6 +1495,14 @@ export function performHumanize(inputText: string, options: HumanizeOptions = {}
   const codeBlockRegex = /\`\`\`[\s\S]*?\`\`\`/g;
   const citationsRegex = /\\cite\{[^}]+\}/g;
 
+  // Un texte peut contenir littéralement « __LATEX_… » : un jeton fixe serait
+  // alors remplacé à tort à la restauration, avant le vrai placeholder.
+  // On choisit un préfixe garanti absent de l'entrée (déterministe).
+  let placeholderPrefix = "__LATEX_";
+  while (inputText.includes(placeholderPrefix)) {
+    placeholderPrefix = "_" + placeholderPrefix;
+  }
+
   // Enregistrer les positions protégées avec leurs remplacements
   const protectedPlaceholders = new Map<string, string>();
   let latexInlineCount = 0;
@@ -1504,28 +1512,28 @@ export function performHumanize(inputText: string, options: HumanizeOptions = {}
 
   // Remplacer les formules display par des placeholders (avant l'inline)
   protectedText = protectedText.replace(latexDisplayRegex, (match) => {
-    const placeholder = "__LATEX_DISPLAY_" + (latexDisplayCount++);
+    const placeholder = placeholderPrefix + "DISPLAY_" + (latexDisplayCount++);
     protectedPlaceholders.set(placeholder, match);
     return placeholder;
   });
 
   // Remplacer les formules inline par des placeholders
   protectedText = protectedText.replace(latexInlineRegex, (match) => {
-    const placeholder = "__LATEX_INLINE_" + (latexInlineCount++);
+    const placeholder = placeholderPrefix + "INLINE_" + (latexInlineCount++);
     protectedPlaceholders.set(placeholder, match);
     return placeholder;
   });
 
   // Remplacer les blocs code par des placeholders
   protectedText = protectedText.replace(codeBlockRegex, (match) => {
-    const placeholder = "__CODE_BLOCK_" + (codeBlockCount++);
+    const placeholder = placeholderPrefix + "CODE_BLOCK_" + (codeBlockCount++);
     protectedPlaceholders.set(placeholder, match);
     return placeholder;
   });
 
   // Remplacer les citations par des placeholders
   protectedText = protectedText.replace(citationsRegex, (match) => {
-    const placeholder = "__CITATION_" + (citationsCount++);
+    const placeholder = placeholderPrefix + "CITATION_" + (citationsCount++);
     protectedPlaceholders.set(placeholder, match);
     return placeholder;
   });

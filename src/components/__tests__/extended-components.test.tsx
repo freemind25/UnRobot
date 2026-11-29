@@ -27,7 +27,7 @@ vi.mock("react-helmet-async", () => ({
   Helmet: ({ children }: any) => <>{children}</>,
 }));
 
-vi.mock("@/contexts/AnalysisContext", () => ({
+vi.mock("@/contexts/useAnalysis", () => ({
   useAnalysis: () => ({ text: "", analysis: null, humanizeStats: null }),
 }));
 

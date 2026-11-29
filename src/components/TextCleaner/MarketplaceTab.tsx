@@ -5,7 +5,7 @@
  * Uses the marketplace engine for all operations.
  */
 
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useReducer } from "react";
 import { toast } from "sonner";
 import {
   Search,
@@ -175,12 +175,10 @@ const PackCard: React.FC<{
 
 const MarketplaceTab: React.FC = () => {
   const [filter, setFilter] = useState<MarketplaceFilter>(getDefaultFilter());
-  const [, setRefresh] = useState(0);
-
-  const forceRefresh = useCallback(() => setRefresh(n => n + 1), []);
-
-  // The catalog is a mutable registry (install/uninstall mutate it), so it is
-  // read on each render instead of being cached in a memo keyed on a counter.
+  // Le catalogue est un registre mutable (install/uninstall le modifient) : il
+  // est relu à chaque rendu, et ce compteur ne sert qu'à déclencher un rendu
+  // après une mutation.
+  const [, forceRefresh] = useReducer((n: number) => n + 1, 0);
   const packs = filterPacks(getAllPacks(), filter);
 
   const handleInstall = useCallback((id: string) => {
@@ -190,25 +188,25 @@ const MarketplaceTab: React.FC = () => {
     installPack(id);
     forceRefresh();
     toast.success(`Pack installé — ${count} modification(s) appliquée(s)`);
-  }, [forceRefresh]);
+  }, []);
 
   const handleUninstall = useCallback((id: string) => {
     uninstallPack(id);
     forceRefresh();
     toast.success('Pack désinstallé');
-  }, [forceRefresh]);
+  }, []);
 
   const handleRate = useCallback((id: string, n: number) => {
     ratePack(id, n);
     forceRefresh();
     toast.success('Note enregistrée');
-  }, [forceRefresh]);
+  }, []);
 
   const handleDelete = useCallback((id: string) => {
     deletePack(id);
     forceRefresh();
     toast.success('Pack supprimé');
-  }, [forceRefresh]);
+  }, []);
 
   const handleExport = useCallback((pack: MarketplacePack) => {
     const json = exportPackData(pack);
@@ -226,7 +224,7 @@ const MarketplaceTab: React.FC = () => {
     resetOverlay();
     forceRefresh();
     toast.success('Overlay réinitialisé');
-  }, [forceRefresh]);
+  }, []);
 
   const categories = getCategories();
   const overlayCount = getOverlayCount();

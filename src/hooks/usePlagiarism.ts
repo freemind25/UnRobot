@@ -6,7 +6,6 @@ export const usePlagiarism = () => {
   const [references, setReferences] = useState<ReferenceDocument[]>([]);
   const [lastResult, setLastResult] = useState<PlagiarismResult | null>(null);
   const [isChecking, setIsChecking] = useState(false);
-  const [isLoaded, setIsLoaded] = useState(false);
   const sizeRef = useRef(0);
 
   // Load corpus from IndexedDB on mount (replaces localStorage bootstrap)
@@ -15,7 +14,6 @@ export const usePlagiarism = () => {
       const docs = getCorpus();
       setReferences([...docs]);
       sizeRef.current = docs.length;
-      setIsLoaded(true);
     });
   }, []);
 
@@ -67,5 +65,5 @@ export const usePlagiarism = () => {
     } catch { toast.error("Lecture impossible."); }
   }, [addRef]);
 
-  return { checkPlagiarism, addRef, removeRef, clearAllRefs, references, corpusSize: sizeRef.current, lastResult, isChecking, importFile, isCorpusLoaded: isLoaded };
+  return { checkPlagiarism, addRef, removeRef, clearAllRefs, references, corpusSize: sizeRef.current, lastResult, isChecking, importFile };
 };

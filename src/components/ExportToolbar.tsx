@@ -21,7 +21,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-import { useAnalysis } from "@/contexts/AnalysisContext";
+import { useAnalysis } from "@/contexts/useAnalysis";
 import {
   downloadReportJSON,
   downloadScientificReport,

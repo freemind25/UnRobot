@@ -3,9 +3,6 @@ import { fr } from "./fr";
 import { en } from "./en";
 import { I18nContext, type I18nContextValue, type Lang, type Translations } from "./context";
 
-export type { Lang, Translations, I18nContextValue } from "./context";
-export { I18nContext } from "./context";
-
 /* ── Translations map ───────────────────────────────────────── */
 
 const translations: Record<Lang, Translations> = { fr, en };

@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useCallback, useState } from "react";
 import { Helmet } from "react-helmet-async";
-import { useAnalysis } from "@/contexts/AnalysisContext";
+import { useAnalysis } from "@/contexts/useAnalysis";
 import { Header, ZoneLabel } from "@/components/TextCleaner/Header";
 import { TextEditor } from "@/components/TextCleaner/TextEditor";
 import { ActionBar } from "@/components/TextCleaner/ActionBar";

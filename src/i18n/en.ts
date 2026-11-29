@@ -1,4 +1,4 @@
-import type { Translations } from "./index";
+import type { Translations } from "./context";
 
 export const en: Translations = {
   /* ── Navigation & Layout ──────────────────────────────────── */

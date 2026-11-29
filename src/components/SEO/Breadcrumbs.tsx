@@ -1,5 +1,4 @@
 import { Helmet } from "react-helmet-async";
-import type { BreadcrumbItem } from "./breadcrumbItems";
 
 /* ── BreadcrumbList JSON-LD ────────────────────────────────────
    Utilisé sur chaque page interne (pas la homepage).
@@ -7,7 +6,11 @@ import type { BreadcrumbItem } from "./breadcrumbItems";
    ────────────────────────────────────────────────────────────── */
 
 const SITE_URL = "https://unrobot.app";
-const SITE_NAME = "UnRobot";
+
+interface BreadcrumbItem {
+  name: string;
+  path: string;
+}
 
 interface BreadcrumbsProps {
   /** Liste des éléments du fil d'Ariane (du 1er au dernier = page courante) */

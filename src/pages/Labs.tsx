@@ -18,7 +18,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { toast } from "sonner";
-import { useAnalysis } from "@/contexts/AnalysisContext";
+import { useAnalysis } from "@/contexts/useAnalysis";
 import { cn } from "@/lib/utils";
 import { fingerprintDB, type StoredFingerprint } from "@/lib/fingerprintDB";
 import { computeEvolution, type EvolutionResult, type DimensionTrend } from "@/lib/evolutionEngine";

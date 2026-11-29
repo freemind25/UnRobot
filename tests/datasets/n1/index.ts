@@ -46,7 +46,7 @@ export interface N1Item {
 export const N1_CORPUS_PATH: string = process.env.N1_CORPUS_PATH?.trim() ?? "";
 
 /** Raison affichée quand les suites N1 sont ignorées. */
-export const N1_SKIP_REASON: string =
+const N1_SKIP_REASON =
   "corpus N1 absent : définir N1_CORPUS_PATH (le corpus n'est pas versionné)";
 
 function isLabel(value: unknown): value is N1Label {
@@ -152,9 +152,4 @@ if (!hasN1Corpus) {
 /** Filtre par label binaire (human / ai). */
 export function filterByLabel(corpus: readonly N1Item[], label: N1Label): N1Item[] {
   return corpus.filter((item) => item.label === label);
-}
-
-/** Filtre par catégorie (thème, domaine ou genre du texte). */
-export function filterByCategory(corpus: readonly N1Item[], category: string): N1Item[] {
-  return corpus.filter((item) => item.category === category);
 }

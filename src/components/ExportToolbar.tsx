@@ -3,7 +3,7 @@
 import React, { useCallback, useMemo } from "react";
 import { FileJson, FileText, FileDown, File, FileType, Download } from "lucide-react";
 import { toast } from "sonner";
-import { useTranslation } from "@/i18n";
+import { useTranslation } from "@/i18n/useTranslation";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -80,7 +80,7 @@ const ExportToolbar: React.FC<ExportToolbarProps> = ({
   const handleJSON = useCallback(() => {
     downloadReportJSON(reportData);
     toast.success(t("exportToolbar.toastJson"));
-  }, [reportData]);
+  }, [reportData, t]);
 
   const handlePDF = useCallback(() => {
     if (!analysis) {
@@ -97,7 +97,7 @@ const ExportToolbar: React.FC<ExportToolbarProps> = ({
     downloadReportPDFNative(nativeData).catch(() =>
       toast.error(t("exportToolbar.pdfError"))
     );
-  }, [reportData, analysis]);
+  }, [reportData, analysis, t]);
 
   const handleScientificPDF = useCallback(() => {
     if (!hasAnalysis) {
@@ -105,7 +105,7 @@ const ExportToolbar: React.FC<ExportToolbarProps> = ({
       return;
     }
     downloadScientificReport(reportData);
-  }, [reportData, hasAnalysis]);
+  }, [reportData, hasAnalysis, t]);
 
   const handleDOCX = useCallback(() => {
     downloadReportDOCX(reportData);
@@ -118,7 +118,7 @@ const ExportToolbar: React.FC<ExportToolbarProps> = ({
     }
     downloadMarkdownReport(analysis!, text, humanize);
     toast.success(t("exportToolbar.toastMd"));
-  }, [analysis, text, humanize, hasAnalysis]);
+  }, [analysis, text, humanize, hasAnalysis, t]);
 
   /* ── Render ── */
 

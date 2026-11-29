@@ -8,7 +8,7 @@ import { MetricCard, EvidenceCard } from "@/components/ui/cards";
 import { ZoneLabel } from "./Header";
 import { WaterfallChart } from "@/components/charts/WaterfallChart";
 import { computeModuleContributions } from "@/lib/textAnalysis";
-import { useTranslation } from "@/i18n";
+import { useTranslation } from "@/i18n/useTranslation";
 
 /* ── Classification badge ──────────────────────────────── */
 

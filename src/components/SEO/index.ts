@@ -1,2 +1,3 @@
 export { StructuredData } from "./StructuredData";
-export { Breadcrumbs, PAGE_BREADCRUMBS } from "./Breadcrumbs";
+export { Breadcrumbs } from "./Breadcrumbs";
+export { PAGE_BREADCRUMBS, type BreadcrumbItem } from "./breadcrumbItems";

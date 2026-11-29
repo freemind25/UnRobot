@@ -233,7 +233,7 @@ export function downloadReportPDF(data: ReportData) {
         <tr><td>Intensité</td><td style="text-align:right;font-weight:600">${escapeHtml(h.intensity)}</td></tr>
         <tr><td>Passes</td><td style="text-align:right;font-weight:600">${h.passes}</td></tr>
         <tr><td>Modifications</td><td style="text-align:right;font-weight:600">${h.modificationsCount}</td></tr>
-        <tr><td>Gauge tricolore</td><td style="text-align:right;font-weight:600">${escapeHtml(h.humanScoreTriColor)}</td></tr>
+        <tr><td>Gauge tricolore</td><td style="text-align:right;font-weight:600">${h.humanScoreTriColor}</td></tr>
         <tr><td>Fidélité sémantique</td><td style="text-align:right;font-weight:600">${h.semanticFidelity}%</td></tr>
         <tr><td>Entropie LZW</td><td style="text-align:right;font-weight:600">${h.zipPyEntropy}/100</td></tr>
         <tr><td>Variation de mots</td><td style="text-align:right;font-weight:600">${h.wordDelta > 0 ? `+${h.wordDelta}` : h.wordDelta}</td></tr>

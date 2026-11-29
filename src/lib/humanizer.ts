@@ -86,9 +86,11 @@ const RULES: Rule[] = [
   // #1 Emphase artificielle
   {
     type: "emphase",
-    reason: "Suppression d'une formule d'emphase artificielle (#1)",
-    regex: /\b(joue un rôle (vital|significatif|crucial|déterminant))\b[^.]*/gi,
-    to: "",
+    reason: "Remplacement d'une formule d'emphase artificielle (#1)",
+    // Le verbe est conservé : supprimer toute la fin de phrase laissait un
+    // sujet orphelin (« Cette technologie. ») et perdait le complément.
+    regex: /\b(joue un rôle (vital|significatif|crucial|déterminant))\b/gi,
+    to: "intervient",
     minIntensity: "light",
   },
   {
@@ -179,7 +181,8 @@ const RULES: Rule[] = [
   {
     type: "vocab-ia",
     reason: "Remplacement d'un mot typique IA (#9)",
-    regex: /\bpar ailleurs\b/gi,
+    // La virgule existante est absorbée, sinon « Par ailleurs, » donne « En plus,, ».
+    regex: /\bpar ailleurs\b,?\s*/gi,
     to: ["En plus, ", "Aussi, ", "De plus, "],
     minIntensity: "light",
     modes: ["naturel", "personnel"],

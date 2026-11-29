@@ -30,6 +30,19 @@ describe("humanizer FR : emphase artificielle", () => {
     expect(r.humanizedText).not.toContain("joue un rôle crucial");
     expect(r.modificationsCount).toBeGreaterThan(0);
   });
+  it("conserve un prédicat quand la formule termine la phrase", () => {
+    const r = singlePass("Il est important de noter que cette approche joue un rôle crucial.");
+    expect(r.humanizedText).not.toContain("joue un rôle crucial");
+    // Régression : la règle supprimait toute la fin de phrase, ne laissant
+    // qu'un sujet sans verbe (« … que cette approche. »).
+    expect(r.humanizedText).not.toMatch(/cette approche\s*\./);
+    expect(r.humanizedText).toMatch(/cette approche \w+\./);
+  });
+  it("préserve le complément qui suit la formule", () => {
+    const r = singlePass("Cette technologie joue un rôle crucial dans notre société.");
+    expect(r.humanizedText).not.toContain("joue un rôle crucial");
+    expect(r.humanizedText).toContain("dans notre société");
+  });
   it("supprime « façonnant le »", () => {
     const r = singlePass("Une révolution façonnant le paysage technologique.");
     expect(r.humanizedText).not.toContain("façonnant le");
@@ -42,6 +55,12 @@ describe("humanizer FR : vocabulaire IA", () => {
   it("remplace « par ailleurs » (mode naturel)", () => {
     const r = singlePass("Par ailleurs, les résultats sont remarquables.", "light", "naturel");
     expect(r.humanizedText).not.toContain("Par ailleurs");
+  });
+  it("ne double pas la virgule déjà présente", () => {
+    const r = singlePass("Par ailleurs, les résultats sont remarquables.", "light", "naturel");
+    // Régression : « Par ailleurs, » devenait « En plus,, ».
+    expect(r.humanizedText).not.toMatch(/,\s*,/);
+    expect(r.humanizedText).toMatch(/^(En plus|Aussi|De plus), les résultats sont remarquables\.$/);
   });
   it("remplace « s'avérer nécessaire » par « faut » (forme infinitive)", () => {
     const r = singlePass("Il s'avérer nécessaire de revoir cette approche.");

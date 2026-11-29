@@ -159,6 +159,11 @@ export const useTextCleaner = () => {
   // L'objet retourné est mémoïsé : sans cela, il changeait d'identité à chaque
   // rendu et tout `useMemo`/`useEffect` qui s'appuie dessus (dont la valeur du
   // contexte d'analyse) était invalidé alors qu'aucune valeur n'avait changé.
+  // Les dépendances sont énumérées à la main : `react-hooks/exhaustive-deps`
+  // (lint) et `AnalysisState = ReturnType<typeof useTextCleaner>` (typecheck
+  // du provider, qui consomme `...tc`) garantissent qu'un champ ajouté au hook
+  // est également pris en compte ici — sinon le lint échoue ou le typecheck
+  // du provider signale le champ manquant.
   return useMemo(
     () => ({
       text,

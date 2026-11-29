@@ -27,13 +27,14 @@ jobs:
     - name: Install dependencies
       run: npm install --legacy-peer-deps
 
-    - name: Typecheck (tsc --noEmit, scope production)
-      run: npm run typecheck
-
     # ── Dette TypeScript : ratchets (scripts/typecheck-ratchet.mjs) ──────────
     # Les tests n'étaient couverts par aucun typecheck, et seuls src/lib l'étaient
     # en strict. Ces deux étapes couvrent maintenant tests/** et tout src/ en
     # strict, avec un plafond par fichier.
+    # `tsconfig.strict.json` étend `tsconfig.app.json` avec les mêmes include et
+    # exclude et n'ajoute que des options plus strictes : `npm run typecheck`
+    # (ancienne étape CI, conservée comme script local) ne peut donc rien
+    # signaler que le ratchet strict ne signale pas déjà.
     # État livré : 0 erreur sur les deux périmètres (plafond 0 → bloquant).
     # Toute nouvelle erreur fait échouer la CI ; après un correctif, régénérer
     # le plafond : npm run typecheck:<scope>:update

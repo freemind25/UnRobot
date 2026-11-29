@@ -80,6 +80,21 @@ const pick = (arr: string[]) => arr[Math.floor(activeRng() * arr.length)];
  * Règles de réécriture locales (FR + EN). Chaque règle cible un tic d'IA.
  * Les variantes par mode permettent d'ajuster le registre.
  */
+/**
+ * Gérondifs superficiels → verbe conjugué. La proposition est conservée et
+ * rattachée par « qui » (apposition) ou « ce qui » (proposition détachée) :
+ * la supprimer laissait un fragment nominal (« Son engagement, ») qui perdait
+ * le lien logique de la phrase.
+ */
+const GERONDIF_VERBES: Record<string, string> = {
+  soulignant: "souligne",
+  "mettant en évidence": "met en évidence",
+  "mettant en avant": "met en avant",
+  reflétant: "reflète",
+  symbolisant: "symbolise",
+  illustrant: "illustre",
+};
+
 const RULES: Rule[] = [
   // ── MOTIFS DE CONTENU (skill #1-7) ───────────────────────────────
 
@@ -126,12 +141,18 @@ const RULES: Rule[] = [
   // #3 Gérondifs superficiels
   {
     type: "gerondif",
-    reason: "Remplacement d'un gérondif superficiel par une formulation directe (#3)",
-    regex: /\b(soulignant|mettant en (?:évidence|avant)|reflétant|symbolisant|illustrant)\s+(?:son|leur|sa|la|le|des?|les?|un|une)\s+\S+/gi,
-    to: (m) => {
-      const verb = m.replace(/^(soulignant|mettant en (?:évidence|avant)|reflétant|symbolisant|illustrant)\s+/i, "");
-      return verb.charAt(0).toUpperCase() + verb.slice(1);
-    },
+    reason: "Reconjugaison d'un gérondif en apposition (#3)",
+    regex: /\s*,\s*(soulignant|mettant en (?:évidence|avant)|reflétant|symbolisant|illustrant)\s+([^,.]*?)\s*,/gi,
+    to: (m, gerondif, complement) =>
+      `, qui ${GERONDIF_VERBES[gerondif.toLowerCase()] ?? gerondif} ${complement.trim()},`,
+    minIntensity: "light",
+  },
+  {
+    type: "gerondif",
+    reason: "Reconjugaison d'un gérondif détaché en fin de proposition (#3)",
+    regex: /\s*,\s*(soulignant|mettant en (?:évidence|avant)|reflétant|symbolisant|illustrant)\s+([^.,]+)([.]|$)/gi,
+    to: (m, gerondif, complement, ponctuation) =>
+      `, ce qui ${GERONDIF_VERBES[gerondif.toLowerCase()] ?? gerondif} ${complement.trim()}${ponctuation}`,
     minIntensity: "light",
   },
 

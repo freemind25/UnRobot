@@ -73,6 +73,25 @@ describe("humanizer FR : emphase artificielle", () => {
   });
 });
 
+/* ── FR : Gérondifs superficiels (#3) ────────────────────────── */
+
+describe("humanizer FR : gérondifs superficiels", () => {
+  it("reconjugue un gérondif en apposition", () => {
+    const r = singlePass("Le rapport, soulignant son engagement, a été publié.");
+    expect(r.humanizedText).not.toMatch(/soulignant/i);
+    expect(r.humanizedText).toContain("qui souligne son engagement");
+  });
+  it("reconjugue un gérondif détaché en fin de proposition", () => {
+    const r = singlePass("Le rapport a été publié, soulignant son engagement.");
+    expect(r.humanizedText).toContain("ce qui souligne son engagement.");
+  });
+  it("gère les gérondifs à plusieurs mots", () => {
+    const r = singlePass("Le maire a parlé, mettant en avant les résultats.");
+    expect(r.humanizedText).not.toContain("mettant");
+    expect(r.humanizedText).toContain("ce qui met en avant les résultats.");
+  });
+});
+
 /* ── FR : Vocabulaire IA (#9, #10) ───────────────────────────── */
 
 describe("humanizer FR : vocabulaire IA", () => {

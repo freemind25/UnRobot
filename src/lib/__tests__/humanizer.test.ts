@@ -47,6 +47,30 @@ describe("humanizer FR : emphase artificielle", () => {
     const r = singlePass("Une révolution façonnant le paysage technologique.");
     expect(r.humanizedText).not.toContain("façonnant le");
   });
+  it("ne laisse pas de point doublé après la suppression d'une proposition", () => {
+    const r = singlePass("Une révolution façonnant le paysage technologique.");
+    expect(r.humanizedText).not.toMatch(/\.\./);
+  });
+  it("absorbe la fin de proposition de « marquant un tournant »", () => {
+    const r = singlePass("Un événement marquant un tournant majeur dans l'évolution du secteur.");
+    expect(r.humanizedText).not.toContain("Dans l'évolution");
+    expect(r.humanizedText).not.toMatch(/\.\s+\S/);
+  });
+  it("conserve un prédicat pour l'affirmation de notoriété", () => {
+    const r = singlePass("Cette entreprise, elle maintient une présence active sur les réseaux sociaux.");
+    expect(r.humanizedText).not.toMatch(/,\s*\./);
+    expect(r.humanizedText).toContain("est présente sur les réseaux sociaux");
+  });
+  it("remplace les tirets cadratins sans doubler la virgule", () => {
+    const r = singlePass("Le projet, — enfin — avance.");
+    expect(r.humanizedText).not.toMatch(/,\s*,/);
+    expect(r.humanizedText).toBe("Le projet, enfin, avance.");
+  });
+  it("laisse intact un tiret cadratin en début de phrase", () => {
+    const r = singlePass("Il avance. — Enfin, presque.");
+    expect(r.humanizedText).not.toMatch(/\.\s*,/);
+    expect(r.humanizedText).toContain("— Enfin");
+  });
 });
 
 /* ── FR : Vocabulaire IA (#9, #10) ───────────────────────────── */

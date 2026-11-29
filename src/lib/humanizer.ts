@@ -96,14 +96,17 @@ const RULES: Rule[] = [
   {
     type: "emphase",
     reason: "Suppression « marquant un tournant » (#1)",
-    regex: /,?\s*marquant un tournant (majeur|dans l'évolution[^.]*)/gi,
+    // La fin de phrase est absorbée (point compris) : sinon le reste de la
+    // proposition réapparaissait après le point, avec une majuscule.
+    regex: /,?\s*marquant un tournant (?:majeur|dans l'évolution)[^.]*\.?/gi,
     to: ".",
     minIntensity: "light",
   },
   {
     type: "emphase",
     reason: "Suppression « façonnant le / ouvrant la voie » (#1)",
-    regex: /,?\s*(façonnant le|ouvrant la voie à|contribuant à)[^.]*/gi,
+    // `\.?` évite de laisser le point d'origine : « Une révolution.. ».
+    regex: /,?\s*(façonnant le|ouvrant la voie à|contribuant à)[^.]*\.?/gi,
     to: ".",
     minIntensity: "light",
   },
@@ -111,9 +114,12 @@ const RULES: Rule[] = [
   // #2 Notoriété
   {
     type: "notoriete",
-    reason: "Suppression d'une affirmation de notoriété sans source (#2)",
-    regex: /\b(elle|il) maintien(?:t|ent)? une présence active sur les réseaux sociaux[^.]*/gi,
-    to: "",
+    reason: "Remplacement d'une affirmation de notoriété sans source (#2)",
+    // Le verbe est conservé : supprimer la proposition laissait « Cette
+    // entreprise,. » (virgule orpheline, sujet sans prédicat).
+    regex: /\b(elle|il) maintien(?:t|ent)? une présence active sur les réseaux sociaux\b/gi,
+    to: (m, subj) =>
+      `${subj} est ${subj.toLowerCase() === "elle" ? "présente" : "présent"} sur les réseaux sociaux`,
     minIntensity: "moderate",
   },
 
@@ -586,7 +592,9 @@ const RULES: Rule[] = [
   {
     type: "tirets",
     reason: "Remplacement du deuxième tiret cadratin par une virgule (#16)",
-    regex: /—\s*/g,
+    // La virgule déjà présente avant le tiret est absorbée. Le lookbehind
+    // évite de toucher un tiret en début de phrase (« Il avance. — Enfin »).
+    regex: /(?<=[^\s.!?…])\s*,?\s*—\s*/g,
     to: ", ",
     minIntensity: "aggressive",
   },

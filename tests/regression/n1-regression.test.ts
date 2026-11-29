@@ -14,8 +14,11 @@ import { describe, it, expect } from "vitest";
 import { analyzeText } from "../../src/lib/textAnalysis";
 import { runModule, type AnalysisContext } from "../../src/lib/analysisRegistry";
 import { splitSentences } from "../../src/lib/utils";
-import { CORPUS_N1_FULL } from "../datasets/n1/index";
+import { CORPUS_N1_FULL, hasN1Corpus } from "../datasets/n1/index";
 import { knowledge } from "../../src/lib/knowledge/registry";
+
+/* Skip explicite : sans N1_CORPUS_PATH, le corpus est vide et rien n'est mesuré. */
+const describeN1 = describe.skipIf(!hasN1Corpus);
 
 /* ── Helpers ─────────────────────────────────────────────────────── */
 
@@ -43,7 +46,7 @@ const WEIGHTED_METRICS = [
   "personalization", "paraphrase", "style",
 ];
 
-describe("QAF-1-D : Régression par métrique sur corpus N1", () => {
+describeN1("QAF-1-D : Régression par métrique sur corpus N1", () => {
   // On teste sur un échantillon représentatif (10 textes AI + 10 textes human)
   const aiTexts = CORPUS_N1_FULL.filter(t => t.label === "ai" && t.text.length >= 50).slice(0, 10);
   const humanTexts = CORPUS_N1_FULL.filter(t => t.label === "human" && t.text.length >= 50).slice(0, 10);
@@ -73,7 +76,7 @@ describe("QAF-1-D : Régression par métrique sur corpus N1", () => {
   }
 });
 
-describe("QAF-1-D : Régression des métriques individuelles sur N1", () => {
+describeN1("QAF-1-D : Régression des métriques individuelles sur N1", () => {
   // Prendre 5 textes de chaque catégorie
   const sample = [
     ...CORPUS_N1_FULL.filter(t => t.label === "ai" && t.text.length >= 50).slice(0, 5),
@@ -123,24 +126,31 @@ describe("QAF-1-D : Régression des métriques individuelles sur N1", () => {
   }
 });
 
-describe("QAF-1-D : Cohérence de classification sur corpus N1", () => {
-  it("les textes AI ont majoritairement classification 'ai' ou 'possibly-ai'", () => {
+describeN1("QAF-1-D : Cohérence de classification sur corpus N1", () => {
+  it("les textes AI ont majoritairement une classification IA", () => {
     const aiTexts = CORPUS_N1_FULL.filter(t => t.label === "ai" && t.text.length >= 50);
     let aiClassified = 0;
     for (const t of aiTexts) {
       const r = analyzeText(t.text);
-      if (r.classification === "ai" || r.classification === "possibly-ai") aiClassified++;
+      // TextClassification = "human" | "ai" | "ai_humanized" | "ai_paraphrased"
+      // (les statuts "possibly-ai"/"possibly-human" n'existent plus).
+      const isAIClassification =
+        r.classification === "ai" ||
+        r.classification === "ai_humanized" ||
+        r.classification === "ai_paraphrased";
+      if (isAIClassification) aiClassified++;
     }
     const ratio = aiClassified / aiTexts.length;
     expect(ratio, `Seuls ${Math.round(ratio * 100)}% des textes AI sont classés comme AI (attendu > 50%)`).toBeGreaterThan(0.5);
   });
 
-  it("les textes human ont majoritairement classification 'human' ou 'possibly-human'", () => {
+  it("les textes human ont majoritairement une classification humaine", () => {
     const humanTexts = CORPUS_N1_FULL.filter(t => t.label === "human" && t.text.length >= 50);
     let humanClassified = 0;
     for (const t of humanTexts) {
       const r = analyzeText(t.text);
-      if (r.classification === "human" || r.classification === "possibly-human") humanClassified++;
+      // "possibly-human" n'existe plus : seul "human" est une classification humaine.
+      if (r.classification === "human") humanClassified++;
     }
     const ratio = humanClassified / humanTexts.length;
     expect(ratio, `Seuls ${Math.round(ratio * 100)}% des textes human sont classés comme human (attendu > 60%)`).toBeGreaterThan(0.6);

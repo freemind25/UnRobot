@@ -27,6 +27,8 @@ function collecterTextes(): { id: string; texte: string }[] {
   const textes: { id: string; texte: string }[] = [];
 
   for (const [cle, valeur] of Object.entries(corpus)) {
+    // LONG_TEXT est un fixture de performance, pas un texte réaliste : cf. ci-dessous.
+    if (cle === "LONG_TEXT") continue;
     if (typeof valeur === "string" && valeur.trim().length > 0) {
       textes.push({ id: `corpus:${cle}`, texte: valeur });
       continue;
@@ -50,6 +52,16 @@ function collecterTextes(): { id: string; texte: string }[] {
     }
   }
 
+  // LONG_TEXT (29 361 caractères) coûte ~2 s par appel, soit à lui seul plus
+  // que le budget de 5 s d'un test pour trois graines : c'était la cause des
+  // timeouts en run complet. Ses 200 paragraphes sont deux phrases modèles
+  // répétées, donc sans forme de ponctuation nouvelle : un extrait conserve
+  // ce qu'il teste (paragraphes multiples, modèles alternés) pour ~1 % du coût.
+  textes.push({
+    id: "corpus:LONG_TEXT[extrait]",
+    texte: corpus.LONG_TEXT.split("\n\n").slice(0, 6).join("\n\n"),
+  });
+
   return textes;
 }
 
@@ -62,11 +74,16 @@ describe("humanizer : invariant de ponctuation sur le corpus", () => {
     expect(TEXTES.length).toBeGreaterThan(10);
   });
 
+  // Un cas par texte et par intensité : le budget de 5 s de Vitest est un
+  // garde-fou contre un blocage, pas un budget de calcul. Un cas agrégé sur
+  // tout le corpus frôlait ce budget (~6 s par intensité) et le dépassait dès
+  // que la machine était chargée par les autres fichiers de la suite ; découpé,
+  // un cas ne coûte que trois appels et l'échec nomme le texte fautif.
   for (const intensite of INTENSITES) {
-    it(`ne produit aucune ponctuation malformée (${intensite})`, () => {
-      const echecs: string[] = [];
+    for (const { id, texte } of TEXTES) {
+      it(`ne produit aucune ponctuation malformée (${intensite}) — ${id}`, () => {
+        const echecs: string[] = [];
 
-      for (const { id, texte } of TEXTES) {
         for (const seed of GRAINES) {
           const sortie = performHumanize(texte, { intensity: intensite, mode: "naturel", seed }).humanizedText;
           for (const { nom, regex } of DEFAUTS) {
@@ -77,9 +94,9 @@ describe("humanizer : invariant de ponctuation sur le corpus", () => {
             echecs.push(`${id} seed=${seed} [${nom}] …${extrait}…`);
           }
         }
-      }
 
-      expect(echecs).toEqual([]);
-    });
+        expect(echecs).toEqual([]);
+      });
+    }
   }
 });

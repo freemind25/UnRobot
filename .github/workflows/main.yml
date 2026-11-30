@@ -27,6 +27,13 @@ jobs:
     - name: Install dependencies
       run: npm install --legacy-peer-deps
 
+    # ── Dependances de production : aucun avis de securite non accepte ──────
+    # `npm audit --omit=dev` ne couvre que ce qui est livre. Les avis restants
+    # sont listes avec leur justification dans scripts/check-audit.mjs ; une
+    # nouvelle vulnerabilite (ou une entree devenue inutile) fait echouer ici.
+    - name: Audit dependances production
+      run: node scripts/check-audit.mjs
+
     # ── Dette TypeScript : ratchets (scripts/typecheck-ratchet.mjs) ──────────
     # Les tests n'étaient couverts par aucun typecheck, et seuls src/lib l'étaient
     # en strict. Ces deux étapes couvrent maintenant tests/** et tout src/ en

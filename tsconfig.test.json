@@ -17,8 +17,10 @@
     "tests/**/*.tsx",
     "vitest.setup.ts"
   ],
-  // Plus aucune exclusion : les suites N1 importent désormais
+  // `exclude` doit être redéclaré : sans lui, la valeur héritée de
+  // tsconfig.app.json ("src/**/__tests__") s'applique et **aucun** test de src/
+  // n'était vérifié, malgré l'intention inverse. Les suites N1 importent
   // tests/datasets/n1/index.ts, qui charge le corpus depuis N1_CORPUS_PATH
-  // (vide → suites skip) au lieu d'un module inexistant. node_modules reste
-  // exclu par défaut dès qu'aucun "exclude" n'est déclaré.
+  // (vide → suites skip) au lieu d'un module inexistant.
+  "exclude": ["node_modules"]
 }

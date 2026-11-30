@@ -13,8 +13,13 @@ import type { ChangeLog, HumanizeMode } from "../humanizer";
 /* ── Helpers ──────────────────────────────────────────────────── */
 
 /** Exécute un seul passage de humanization (pas de boucle). */
-function singlePass(text: string, intensity: "light" | "moderate" | "aggressive" = "aggressive", mode: HumanizeMode = "naturel") {
-  return performHumanize(text, { intensity, mode });
+function singlePass(
+  text: string,
+  intensity: "light" | "moderate" | "aggressive" = "aggressive",
+  mode: HumanizeMode = "naturel",
+  seed?: number,
+) {
+  return performHumanize(text, seed === undefined ? { intensity, mode } : { intensity, mode, seed });
 }
 
 /** Retourne les changements d'un type donné. */
@@ -110,10 +115,16 @@ describe("humanizer FR : vocabulaire IA", () => {
     expect(r.humanizedText).not.toContain("Par ailleurs");
   });
   it("ne double pas la virgule déjà présente", () => {
-    const r = singlePass("Par ailleurs, les résultats sont remarquables.", "light", "naturel");
+    // Graine fixe : le connecteur de remplacement est tiré au hasard, et une
+    // passe suivante peut rechanger « De plus, » en « Et puis, » (règle de
+    // variation des transitions). Sans graine, ce cas échouait par
+    // intermittence en suite complète.
+    const r = singlePass("Par ailleurs, les résultats sont remarquables.", "light", "naturel", 1115);
     // Régression : « Par ailleurs, » devenait « En plus,, ».
     expect(r.humanizedText).not.toMatch(/,\s*,/);
-    expect(r.humanizedText).toMatch(/^(En plus|Aussi|De plus), les résultats sont remarquables\.$/);
+    expect(r.humanizedText).toMatch(
+      /^(En plus|Aussi|De plus|Et puis), les résultats sont remarquables\.$/,
+    );
   });
   it("remplace « s'avérer nécessaire » par « faut » (forme infinitive)", () => {
     const r = singlePass("Il s'avérer nécessaire de revoir cette approche.");

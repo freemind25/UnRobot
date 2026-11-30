@@ -2,6 +2,30 @@
 
 Toutes les modifications notables du projet UnRobot V2.
 
+## [2.3.1] — 2026-11-30
+
+### CI / Qualité
+- **Installation depuis le lockfile** : `npm ci` sur une version Node unique et épinglée (`.nvmrc` 24.22.1), `engines.node` `>=24.0.0 <25.0.0`, `engine-strict=true` et `legacy-peer-deps` déplacés dans `.npmrc`.
+- **Workflows** : `node-version-file: '.nvmrc'` pour `main.yml` et `tauri-release.yml` ; audit des dépendances de production en CI.
+- **Ratchet de typecheck** : `tsconfig.test.json` exclut désormais `node_modules` ; 83 fichiers de tests typés.
+- **Husky** : `commit-msg` appelle le commitlint installé localement (`npx --no-install`) au lieu de `bunx`.
+- **Hooks React** : blocage des dépendances oubliées dans les hooks et contextes ; suppression de l'étape de typecheck redondante avec le ratchet strict.
+
+### Sécurité
+- **Dépendances** : patch de DOMPurify et protobufjs ; audit de production en CI.
+
+### Performance
+- **État du nettoyeur** : mémoïsation de l'état pour permettre la mise en cache du contexte d'analyse ; dérivation des dépendances d'état à partir de ses champs.
+- **Modules morts** : suppression des modules et exports laissés par la consolidation précédente.
+
+### Tests
+- **Couverture** : suites pour le serveur REST (`src/api/server.ts`, 17 tests), le worker de traitement de texte et la CLI ; chemins 413 (Content-Length et chunked) et 500 sans fuite du message interne.
+- **Humanizer** : graine fixe (1115) pour le cas de régression du connecteur, ajout de `Et puis` aux connecteurs acceptés.
+- **Bornes** : invariant de ponctuation borné par texte de corpus ; budgets de performance mesurés sur le meilleur de plusieurs passages.
+
+### Documentation
+- **Installation** : README, `vercel.json` (`installCommand: npm ci`) et message d'erreur du ratchet alignés sur `npm ci` et Node v24.
+
 ## [2.2.0] — 2026-07-07
 
 ### Correction critique — Inversion de score composite

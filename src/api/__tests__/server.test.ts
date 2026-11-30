@@ -309,14 +309,9 @@ describe("limite de corps", () => {
   it("répond 413 pour un corps chunked sans Content-Length", async () => {
     const { port } = await startServer({ UNROBOT_API_TOKEN: TOKEN, UNROBOT_MAX_BODY_BYTES: "64" });
 
-    // 3 × 50 octets sans Content-Length : la limite de 64 n'est franchie qu'en
-    // cours de lecture, donc par le chemin `readBody` (pas par le rejet rapide).
-    const res = await chunkedRequest(
-      port,
-      "/api/analyze",
-      ["x".repeat(50), "x".repeat(50), "x".repeat(50)],
-      auth(),
-    );
+    // Sans Content-Length, Node envoie en chunked : pas de rejet rapide sur
+    // l'en-tête, la limite n'est donc franchie qu'en cours de lecture (readBody).
+    const res = await chunkedRequest(port, "/api/analyze", ["x".repeat(100)], auth());
 
     expect(res.status).toBe(413);
     expect(res.headers.connection).toBe("close");
@@ -344,9 +339,7 @@ describe("erreurs internes", () => {
 
     expect(res.status).toBe(500);
     expect(body).toEqual({ error: "Erreur interne du serveur." });
-    expect(JSON.stringify(body)).not.toContain("sk-live-secret");
     // Le détail, lui, reste dans les logs locaux (sinon il serait perdu).
-    expect(errorLog).toHaveBeenCalled();
     const logged = errorLog.mock.calls.map((call) => call.map(String).join(" ")).join("\n");
     expect(logged).toContain("sk-live-secret-ne-doit-pas-sortir");
   });

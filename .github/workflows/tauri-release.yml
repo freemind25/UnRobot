@@ -33,10 +33,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Use Node.js 22
+      - name: Use Node.js (.nvmrc)
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version-file: '.nvmrc'
           cache: 'npm'
 
       - name: Install Rust stable
@@ -48,7 +48,7 @@ jobs:
           workspaces: src-tauri -> target
 
       - name: Install frontend dependencies
-        run: npm install --legacy-peer-deps
+        run: npm ci
 
       # Le beforeBuildCommand (vite build) est déclenché par la CLI Tauri
       # conformément à src-tauri/tauri.conf.json.

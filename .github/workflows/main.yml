@@ -18,14 +18,21 @@ jobs:
     - name: Secret scan (anti credential-leak)
       run: bash scripts/check-secrets.sh --all
 
+    # Version lue depuis .nvmrc (identique au poste de dev) : la CI ne peut plus
+    # deriver vers une autre version de Node que celle sur laquelle les tests et
+    # les types sont valides.
     - name: Use Node.js
       uses: actions/setup-node@v4
       with:
-        node-version: '22'
+        node-version-file: '.nvmrc'
         cache: 'npm'
 
+    # `npm ci` installe exactement le package-lock.json et echoue si la moindre
+    # dependance declarée dans package.json n'y figure pas : une PR qui change une
+    # version sans regenerer le lockfile casse ici, au lieu d'installer une
+    # resolution implicite. `legacy-peer-deps` vient de .npmrc, plus de la commande.
     - name: Install dependencies
-      run: npm install --legacy-peer-deps
+      run: npm ci
 
     # ── Dependances de production : aucun avis de securite non accepte ──────
     # `npm audit --omit=dev` ne couvre que ce qui est livre. Les avis restants

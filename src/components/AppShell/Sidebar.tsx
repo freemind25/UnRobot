@@ -12,9 +12,11 @@ import {
   X,
   Menu,
   Globe,
+  Download,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/i18n/useTranslation";
+import { isTauri, promptAndInstallUpdate } from "@/lib/tauri";
 
 /* ── Navigation items ─────────────────────────────────────────── */
 
@@ -51,6 +53,7 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
   const location = useLocation();
   const activePath = location.pathname;
   const { t, lang, setLang } = useTranslation();
+  const [updating, setUpdating] = React.useState(false);
 
   return (
     <>
@@ -117,6 +120,26 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
 
       {/* Footer : langue + réduction */}
       <div className="py-3 px-2 border-t border-white/[0.06] shrink-0 flex flex-col gap-1">
+        {isTauri() && (
+          <button
+            type="button"
+            disabled={updating}
+            onClick={async () => {
+              setUpdating(true);
+              try {
+                await promptAndInstallUpdate();
+              } finally {
+                setUpdating(false);
+              }
+            }}
+            className="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg text-[10px] text-white/50 hover:text-white/60 hover:bg-white/[0.04] transition-colors font-machine focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-signal)] focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50"
+            aria-label="Vérifier les mises à jour"
+            title="Vérifier les mises à jour"
+          >
+            <Download className="w-3.5 h-3.5 shrink-0" />
+            {!collapsed && <span>{updating ? "Mise à jour…" : "Mises à jour"}</span>}
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setLang(lang === "fr" ? "en" : "fr")}

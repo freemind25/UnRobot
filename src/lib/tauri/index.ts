@@ -87,3 +87,5 @@ export async function pickFolder(): Promise<string | null> {
  * Check if running in Tauri desktop mode.
  */
 export { isTauri };
+
+export * from "./updater";

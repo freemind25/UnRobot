@@ -10,6 +10,7 @@
  * des erreurs internes).
  */
 import { createServer, request as httpRequest } from "node:http";
+import type { IncomingHttpHeaders } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import pkg from "../../../package.json";
@@ -113,9 +114,65 @@ function rawRequest(
   });
 }
 
+/**
+ * POST sans Content-Length : Node envoie alors Transfer-Encoding: chunked, ce qui
+ * fait passer la requête par la lecture incrémentale du corps (et non par le
+ * rejet rapide sur l'en-tête Content-Length).
+ */
+function chunkedRequest(
+  port: number,
+  path: string,
+  chunks: string[],
+  headers: Record<string, string>,
+): Promise<{ status: number; headers: IncomingHttpHeaders; body: string }> {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    let status = 0;
+    let responseHeaders: IncomingHttpHeaders = {};
+    let body = "";
+
+    const finish = (): void => {
+      if (settled) return;
+      settled = true;
+      resolve({ status, headers: responseHeaders, body });
+    };
+
+    const req = httpRequest(
+      {
+        host: "127.0.0.1",
+        port,
+        path,
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...headers },
+      },
+      (res) => {
+        status = res.statusCode ?? 0;
+        responseHeaders = res.headers;
+        res.setEncoding("utf-8");
+        res.on("data", (chunk: string) => {
+          body += chunk;
+        });
+        res.on("end", finish);
+        // Le serveur détruit la socket après le 413 : la fin peut arriver en close.
+        res.on("close", finish);
+      },
+    );
+
+    req.on("error", (err) => {
+      // Une socket coupée après réception de la réponse n'est pas un échec du test.
+      if (status !== 0) finish();
+      else reject(err);
+    });
+
+    for (const chunk of chunks) req.write(chunk);
+    req.end();
+  });
+}
+
 afterEach(async () => {
   await Promise.all(closers.splice(0).map((close) => close()));
   restoreEnv();
+  vi.doUnmock("@/lib/textAnalysis.js");
   vi.restoreAllMocks();
 });
 
@@ -247,6 +304,51 @@ describe("limite de corps", () => {
     expect(await res.json()).toEqual({
       error: "Corps de requête trop volumineux (limite : 64 octets).",
     });
+  });
+
+  it("répond 413 pour un corps chunked sans Content-Length", async () => {
+    const { port } = await startServer({ UNROBOT_API_TOKEN: TOKEN, UNROBOT_MAX_BODY_BYTES: "64" });
+
+    // 3 × 50 octets sans Content-Length : la limite de 64 n'est franchie qu'en
+    // cours de lecture, donc par le chemin `readBody` (pas par le rejet rapide).
+    const res = await chunkedRequest(
+      port,
+      "/api/analyze",
+      ["x".repeat(50), "x".repeat(50), "x".repeat(50)],
+      auth(),
+    );
+
+    expect(res.status).toBe(413);
+    expect(res.headers.connection).toBe("close");
+    expect(JSON.parse(res.body)).toEqual({
+      error: "Corps de requête trop volumineux (limite : 64 octets).",
+    });
+  });
+});
+
+describe("erreurs internes", () => {
+  it("répond 500 sans exposer le message interne au client", async () => {
+    const internal = new Error("interne : sk-live-secret-ne-doit-pas-sortir");
+    // Le module d'analyse est importé dynamiquement par le serveur : on le
+    // remplace par une version qui échoue, pour exercer le chemin 500.
+    vi.doMock("@/lib/textAnalysis.js", () => ({
+      analyzeText: () => {
+        throw internal;
+      },
+    }));
+    const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { base } = await startServer({ UNROBOT_API_TOKEN: TOKEN });
+
+    const res = await post(base, "/api/analyze", { text: TEXT }, auth());
+    const body = (await res.json()) as Record<string, unknown>;
+
+    expect(res.status).toBe(500);
+    expect(body).toEqual({ error: "Erreur interne du serveur." });
+    expect(JSON.stringify(body)).not.toContain("sk-live-secret");
+    // Le détail, lui, reste dans les logs locaux (sinon il serait perdu).
+    expect(errorLog).toHaveBeenCalled();
+    const logged = errorLog.mock.calls.map((call) => call.map(String).join(" ")).join("\n");
+    expect(logged).toContain("sk-live-secret-ne-doit-pas-sortir");
   });
 });
 

@@ -1,5 +1,6 @@
 import { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import { toast } from "sonner";
+import { useStableSnapshot } from "./useStableSnapshot";
 import type {
   HumanizeIntensity,
   HumanizeMode,
@@ -156,57 +157,34 @@ export const useTextCleaner = () => {
 
   const canUndo = history.length > 0;
 
-  // L'objet retourné est mémoïsé : sans cela, il changeait d'identité à chaque
-  // rendu et tout `useMemo`/`useEffect` qui s'appuie dessus (dont la valeur du
-  // contexte d'analyse) était invalidé alors qu'aucune valeur n'avait changé.
-  // Les dépendances sont énumérées à la main : `react-hooks/exhaustive-deps`
-  // (lint) et `AnalysisState = ReturnType<typeof useTextCleaner>` (typecheck
-  // du provider, qui consomme `...tc`) garantissent qu'un champ ajouté au hook
-  // est également pris en compte ici — sinon le lint échoue ou le typecheck
-  // du provider signale le champ manquant.
-  return useMemo(
-    () => ({
-      text,
-      setText,
-      isProcessing,
-      isHumanizing,
-      isCleaned,
-      isHumanized,
-      stats,
-      humanizeStats,
-      intensity,
-      setIntensity,
-      mode,
-      setMode,
-      untilNatural,
-      setUntilNatural,
-      profile,
-      setProfile,
-      performClean,
-      performHumanize,
-      undo,
-      canUndo,
-      clearAll,
-      wordCount,
-    }),
-    [
-      text,
-      isProcessing,
-      isHumanizing,
-      isCleaned,
-      isHumanized,
-      stats,
-      humanizeStats,
-      intensity,
-      mode,
-      untilNatural,
-      profile,
-      performClean,
-      performHumanize,
-      undo,
-      canUndo,
-      clearAll,
-      wordCount,
-    ],
-  );
+  // L'objet retourné est stabilisé par `useStableSnapshot` : la fabrique
+  // déclare les champs une seule fois et le hook en dérive les dépendances,
+  // donc un champ ajouté ici ne peut pas être oublié dans une liste écrite à la
+  // main. Sans cette stabilité, l'objet changeait d'identité à chaque rendu et
+  // tout `useMemo`/`useEffect` qui s'appuie dessus (dont la valeur du contexte
+  // d'analyse) était invalidé alors qu'aucune valeur n'avait changé.
+  return useStableSnapshot(() => ({
+    text,
+    setText,
+    isProcessing,
+    isHumanizing,
+    isCleaned,
+    isHumanized,
+    stats,
+    humanizeStats,
+    intensity,
+    setIntensity,
+    mode,
+    setMode,
+    untilNatural,
+    setUntilNatural,
+    profile,
+    setProfile,
+    performClean,
+    performHumanize,
+    undo,
+    canUndo,
+    clearAll,
+    wordCount,
+  }));
 };

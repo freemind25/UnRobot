@@ -35,8 +35,8 @@ describe("Sidebar", () => {
     const user = userEvent.setup();
     const onToggle = vi.fn();
     wrap(<Sidebar collapsed={false} onToggle={onToggle} />);
-    await user.click(screen.getByLabelText(/Réduire la barre latérale|Réduire/));
-    // button label may vary; fallback: click last button
+    await user.click(screen.getByLabelText(/Réduire/));
+    expect(onToggle).toHaveBeenCalled();
   });
 
   it("renders nav links", () => {

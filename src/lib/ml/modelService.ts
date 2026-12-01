@@ -9,6 +9,7 @@
 import type { MLPrediction, ModelInfo, ModelState, ModelSource } from "./types";
 import { extractFeatures, FEATURE_DIM } from "./featureExtractor";
 import { builtinPredict } from "./builtinModel";
+import { confidenceFromProbability } from "./confidence";
 
 // ── State ────────────────────────────────────────────────────────
 
@@ -29,6 +30,22 @@ const ONNX_CANDIDATES = [
 
 function sig(x: number): number {
   return 1 / (1 + Math.exp(-Math.max(-500, Math.min(500, x))));
+}
+
+function makePrediction(p: number, source: ModelSource, inferenceTimeMs: number): MLPrediction {
+  return {
+    aiProbability: p,
+    score: Math.round(p * 100),
+    source,
+    confidence: confidenceFromProbability(p),
+    inferenceTimeMs,
+  };
+}
+
+/** Dernière dimension d'une sortie ONNX, ou -1 si absente. */
+function lastDim(out: { dims?: number[] }): number {
+  const dims = out.dims;
+  return dims && dims.length > 0 ? dims[dims.length - 1] : -1;
 }
 
 // ── Public API ───────────────────────────────────────────────────
@@ -79,13 +96,7 @@ export async function runInference(
   if (customPredict) {
     const t = performance.now();
     const p = customPredict(features.flat);
-    return {
-      aiProbability: p,
-      score: Math.round(p * 100),
-      source: "custom" as ModelSource,
-      confidence: 2 * Math.abs(p - 0.5),
-      inferenceTimeMs: Math.round((performance.now() - t) * 100) / 100,
-    };
+    return makePrediction(p, "custom", Math.round((performance.now() - t) * 100) / 100);
   }
 
   // ONNX inference
@@ -102,29 +113,19 @@ export async function runInference(
       // public/models/ai-detector-v3.onnx : sorties ['label', 'probabilities'],
       // label int64 [1] et probabilities float32 [1, 2]. C'est donc la sortie
       // nommée `probabilities` qu'il faut lire, pas la première.
-      const probName = outNames.find((name) => name === "probabilities");
-      const probOut = probName ? (res[probName] as any) : undefined;
+      const probs = res["probabilities"] as any;
 
       let p: number;
-      if (probOut && probOut.dims[probOut.dims.length - 1] === 2) {
-        p = probOut.data[1] as number; // P(classe 1) = probabilité IA
-      } else if (out.dims[out.dims.length - 1] === 2) {
-        // Sortie unique à deux classes : logits → softmax
-        const logits = out.data as Float32Array;
-        const mx = Math.max(...logits);
-        p = Math.exp(logits[1] - mx) / logits.reduce((s, v) => s + Math.exp(v - mx), 0);
+      if (probs && lastDim(probs) === 2) {
+        p = probs.data[1]; // P(classe 1) = probabilité IA
+      } else if (lastDim(out) === 2) {
+        // Sortie unique à deux classes : softmax(logits)[1] = sigmoïde(b - a)
+        p = sig(out.data[1] - out.data[0]);
       } else {
-        // Sortie unique (RoBERTa v1 ou logit brut)
-        p = sig(out.data[0]);
+        p = sig(out.data[0]); // sortie unique (RoBERTa v1 ou logit brut)
       }
 
-      return {
-        aiProbability: p,
-        score: Math.round(p * 100),
-        source: "onnx",
-        confidence: 2 * Math.abs(p - 0.5),
-        inferenceTimeMs: 0,
-      };
+      return makePrediction(p, "onnx", 0);
     } catch {
       return builtinPredict(features, "builtin");
     }
@@ -163,19 +164,11 @@ async function tryOnnxCascade(): Promise<void> {
         onnxSession = session;
         currentState = "onnx-ready";
 
-        // Determine input shape from session
-        const inputShape: number[] = [1, FEATURE_DIM];
-        try {
-          const inp = session.inputNames[0];
-          const meta = (session as any)._session?.inputNames;
-          // Try to get actual shape
-        } catch { /* use default */ }
-
         currentInfo = {
           source: "onnx",
           name: candidate.name,
           version: candidate.version,
-          inputShape,
+          inputShape: [1, FEATURE_DIM],
         };
 
         console.log(`[modelService] Loaded ${candidate.name} from ${candidate.path}`);

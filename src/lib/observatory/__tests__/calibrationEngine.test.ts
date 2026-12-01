@@ -19,11 +19,24 @@ import {
 // ── Helpers ────────────────────────────────────────────────────────
 
 /** Generates a normal-ish distribution using Box-Muller. */
+// Deterministic PRNG (mulberry32) so results do not depend on global Math.random state/order.
+function makeRng(seed: number): () => number {
+  let t = seed >>> 0;
+  return () => {
+    t = (t + 0x6d2b79f5) >>> 0;
+    let r = t;
+    r = Math.imul(r ^ (r >>> 15), r | 1);
+    r ^= r + Math.imul(r ^ (r >>> 7), r | 61);
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 function gaussian(mean: number, stdDev: number, n: number): number[] {
+  const rng = makeRng(0x9e3779b9);
   const values: number[] = [];
   for (let i = 0; i < n; i++) {
-    const u1 = Math.random();
-    const u2 = Math.random();
+    const u1 = Math.max(rng(), 1e-12);
+    const u2 = rng();
     const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
     values.push(mean + stdDev * z);
   }

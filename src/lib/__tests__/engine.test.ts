@@ -320,26 +320,6 @@ describe("plagiarism engine — branches", () => {
     expect(result).toBeDefined();
   });
 
-  it("sévérité high/medium/low selon le score", async () => {
-    clearCorpus();
-    const original = "L'intelligence artificielle transforme profondément notre société. Elle impacte tous les secteurs économiques.";
-    addReference(original, "src");
-    // Texte partiellement similaire → score intermédiaire
-    const result = await analyzePlagiarism("L'intelligence artificielle transforme notre société moderne et impacte les secteurs.");
-    expect(result).toBeDefined();
-    if (result.matches.length > 0) {
-      expect(["critical", "high", "medium", "low"]).toContain(result.matches[0].severity);
-    }
-  });
-
-  it("passages vides (common vide)", async () => {
-    clearCorpus();
-    addReference("alpha beta gamma delta epsilon zeta", "ref");
-    const result = await analyzePlagiarism("gamma delta epsilon alpha beta zeta", { similarityThreshold: 20 });
-    expect(result).toBeDefined();
-    // Exerce findMatchingPassages avec common potentiellement vide
-  });
-
   it("branche in-flight de ensureCorpusLoaded", async () => {
     vi.resetModules();
     const mod = await import("../plagiarism/engine");

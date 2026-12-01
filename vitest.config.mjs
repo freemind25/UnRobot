@@ -32,5 +32,30 @@ export default defineConfig({
     alias: {
       "@": new URL("./src", import.meta.url).pathname,
     },
+    /**
+     * Couverture (`npm run test:coverage`, `npx vitest run --coverage`).
+     *
+     * `include` est indispensable depuis Vitest 4 (`coverage.all` a disparu) :
+     * sans lui seuls les fichiers importés par un test sont mesurés, donc les
+     * modules sans test disparaîtraient du rapport au lieu de peser à 0 %.
+     *
+     * Ratchet : les seuils sont les pourcentages mesurés (arrondis à l'entier
+     * inférieur). Toute baisse fait échouer le run ; toute amélioration est
+     * relevée automatiquement dans ce fichier par `autoUpdate`.
+     */
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/**/*.test.{ts,tsx}", "src/**/__tests__/**", "src/**/*.d.ts", "src/main.tsx"],
+      reporter: ["text", "json-summary", "html"],
+      thresholds: {
+        // Valeurs volontairement basses: `autoUpdate` les relève au run complet.
+        autoUpdate: (threshold) => Math.floor(threshold),
+        statements: 63,
+        branches: 53,
+        functions: 53,
+        lines: 64,
+      },
+    },
   },
 });

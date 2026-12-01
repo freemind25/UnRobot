@@ -17,6 +17,7 @@
     "typecheck:strict:update": "node scripts/typecheck-ratchet.mjs --project tsconfig.strict.json --update",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",

@@ -66,8 +66,11 @@ jobs:
 
     # Tests unitaires + intégration (src/** et tests/**) avec couverture.
     # NB: pas de `|| echo` — un test en échec DOIT faire échouer la CI (PR S1).
+    # Les seuils de vitest.config.mjs (coverage.thresholds) sont bloquants : une
+    # baisse de couverture échoue ici. Ne lancer la couverture que sur la suite
+    # entière, un run filtré mesure trop peu de fichiers et échoue à tort.
     - name: Run Tests (with coverage)
-      run: npx vitest run --coverage --reporter=dot
+      run: npm run test:coverage -- --reporter=dot
 
     - name: Upload coverage report
       if: always()

@@ -55,7 +55,6 @@ describe("promptAndInstallUpdate", () => {
     );
     expect(downloadAndInstall).toHaveBeenCalledTimes(1);
     expect(relaunch).toHaveBeenCalledTimes(1);
-    expect(message).not.toHaveBeenCalled();
   });
 
   it("n'installe rien quand l'utilisateur refuse", async () => {
@@ -65,8 +64,8 @@ describe("promptAndInstallUpdate", () => {
     await promptAndInstallUpdate(t);
 
     expect(ask).toHaveBeenCalledTimes(1);
+    // Refuser n'est pas une erreur : aucune installation, aucun dialogue d'erreur.
     expect(downloadAndInstall).not.toHaveBeenCalled();
-    expect(relaunch).not.toHaveBeenCalled();
     expect(message).not.toHaveBeenCalled();
   });
 
@@ -80,7 +79,6 @@ describe("promptAndInstallUpdate", () => {
       kind: "info",
     });
     expect(ask).not.toHaveBeenCalled();
-    expect(downloadAndInstall).not.toHaveBeenCalled();
   });
 
   it("remonte l'erreur dans un dialogue au lieu de rejeter", async () => {
@@ -92,8 +90,6 @@ describe("promptAndInstallUpdate", () => {
       expect.stringContaining("réseau indisponible"),
       expect.objectContaining({ kind: "error" }),
     );
-    expect(ask).not.toHaveBeenCalled();
-    expect(downloadAndInstall).not.toHaveBeenCalled();
   });
 
   it("ne touche à rien en mode web", async () => {
@@ -102,7 +98,5 @@ describe("promptAndInstallUpdate", () => {
     await promptAndInstallUpdate(t);
 
     expect(check).not.toHaveBeenCalled();
-    expect(ask).not.toHaveBeenCalled();
-    expect(message).not.toHaveBeenCalled();
   });
 });

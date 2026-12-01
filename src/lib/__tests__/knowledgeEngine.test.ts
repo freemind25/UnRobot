@@ -179,6 +179,15 @@ describe("knowledgeEngine", () => {
     expect(b.manifest.version).toBe("v2026.07");
   });
 
+  it("rollbackTo with no active version covers false branch", () => {
+    // seed history with a version but no active version
+    const v = createInitialVersion();
+    localStorage.removeItem("unrobot-knowledge-version");
+    // history still has v; active is null
+    const r = rollbackTo(v.version);
+    expect(r.success).toBe(true);
+  });
+
   it("getPackHistory catch on invalid JSON returns []", () => {
     // getPackHistory is not exported; trigger via getActiveVersion? Instead test importPack with corrupted history
     localStorage.setItem("unrobot-knowledge-packs", "{bad");

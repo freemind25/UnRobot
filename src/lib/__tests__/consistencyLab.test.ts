@@ -20,10 +20,17 @@ describe("consistencyLab", () => {
     expect(r.summary.mostDeviating).toBeNull();
   });
 
-  it("returns empty report for short text below min length", () => {
-    // analyzeText returns score 0 but splitByParagraphs may still produce sections
+  it("handles short text", () => {
     const r = analyzeConsistency(SHORT_TEXT);
     expect(r.overallFingerprint).toBeDefined();
+    expect(Array.isArray(r.sections)).toBe(true);
+  });
+
+  it("returns empty report for empty text in chunks mode", () => {
+    const r = analyzeConsistency("", "chunks");
+    expect(r.sections).toEqual([]);
+    expect(r.summary.totalSections).toBe(0);
+    expect(r.summary.authorConsistencyIndex).toBe(100);
   });
 
   it("analyzes paragraph mode", () => {

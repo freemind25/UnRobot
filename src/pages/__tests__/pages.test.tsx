@@ -2,6 +2,15 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nProvider } from "@/i18n";
+
+// jsdom lacks ResizeObserver (used by radix-ui)
+if (typeof (globalThis as any).ResizeObserver === "undefined") {
+  (globalThis as any).ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+}
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { HelmetProvider } from "react-helmet-async";
 import { BrowserRouter } from "react-router-dom";
@@ -27,6 +36,23 @@ vi.mock("react-router-dom", async () => {
 
 // Mutable analysis state controlled per test
 let mockAnalysis: any = {};
+
+let mockPlagiarism: any = {};
+vi.mock("@/hooks/usePlagiarism", () => ({
+  usePlagiarism: () => mockPlagiarism,
+}));
+
+const defaultPlagiarism = () => ({
+  references: [],
+  corpusSize: 0,
+  lastResult: null,
+  isChecking: false,
+  checkPlagiarism: vi.fn(),
+  addRef: vi.fn(),
+  removeRef: vi.fn(),
+  clearAllRefs: vi.fn(),
+  importFile: vi.fn(),
+});
 
 vi.mock("@/contexts/useAnalysis", () => ({
   useAnalysis: () => mockAnalysis,
@@ -84,6 +110,9 @@ import { analyzeText } from "@/lib/textAnalysis";
 import Index from "@/pages/Index";
 import Analyse from "@/pages/Analyse";
 import InnovationCenter from "@/pages/InnovationCenter";
+import Forensics from "@/pages/Forensics";
+import Intelligence from "@/pages/Intelligence";
+import Labs from "@/pages/Labs";
 
 const LONG_TEXT = "Ceci est un texte de test suffisamment long pour permettre une analyse complete par le moteur UnRobot. Il contient plusieurs phrases avec des structures variees, des connecteurs logiques, et un vocabulaire diversifie afin de produire un resultat d'analyse realiste avec des details et des scores.";
 const realAnalysis = () => analyzeText(LONG_TEXT);
@@ -301,5 +330,181 @@ describe("InnovationCenter page", () => {
     const toggles = screen.getAllByRole("button", { name: /Activer|Désactiver/ });
     if (toggles.length > 0) await user.click(toggles[0]);
     expect(screen.getByText("Innovation Center")).toBeInTheDocument();
+  });
+});
+
+// ── Forensics ──────────────────────────────────────────────────────────
+
+describe("Forensics page", () => {
+  beforeEach(() => {
+    mockAnalysis = defaultAnalysis();
+    mockPlagiarism = defaultPlagiarism();
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: vi.fn().mockResolvedValue(undefined) }, writable: true, configurable: true });
+  });
+
+  it("renders empty state", () => {
+    wrap(<Forensics />);
+    expect(screen.getByText("Forensics")).toBeInTheDocument();
+  });
+
+  it("renders with text", () => {
+    mockAnalysis = { ...defaultAnalysis(), text: "Some text here", wordCount: 3 };
+    wrap(<Forensics />);
+    expect(screen.getByText("Forensics")).toBeInTheDocument();
+  });
+
+  it("renders with analysis and badge", () => {
+    mockAnalysis = { ...defaultAnalysis(), text: "Some text", analysis: makeAnalysis(50, [{ id: 1, category: "x", issue: "y", severity: "low" } as any]) };
+    wrap(<Forensics />);
+    expect(screen.getByText("Forensics")).toBeInTheDocument();
+  });
+
+  it("switches tabs", async () => {
+    const user = userEvent.setup();
+    mockAnalysis = { ...defaultAnalysis(), text: "Some text", analysis: makeAnalysis(50, []) };
+    wrap(<Forensics />);
+    for (const label of ["Timeline", "Simulation", "Heatmap", "Distance de style", "Cohérence", "Dérive"]) {
+      const btn = screen.queryByText(label);
+      if (btn) await user.click(btn);
+    }
+    expect(screen.getByText("Forensics")).toBeInTheDocument();
+  });
+
+  it("triggers analyze button", async () => {
+    const user = userEvent.setup();
+    mockAnalysis = { ...defaultAnalysis(), text: "Some text" };
+    wrap(<Forensics />);
+    const btn = screen.getByText("Lancer l'analyse");
+    await user.click(btn);
+    expect(mockAnalysis.runAnalysis).toHaveBeenCalled();
+  });
+
+  it("triggers plagiarism button", async () => {
+    const user = userEvent.setup();
+    mockAnalysis = { ...defaultAnalysis(), text: "Some text" };
+    wrap(<Forensics />);
+    const btns = screen.getAllByText("Plagiat");
+    await user.click(btns[0]);
+    expect(mockPlagiarism.checkPlagiarism).toHaveBeenCalled();
+  });
+
+  it("triggers copy button", async () => {
+    const user = userEvent.setup();
+    mockAnalysis = { ...defaultAnalysis(), text: "Some text" };
+    wrap(<Forensics />);
+    await user.click(screen.getByText("Copier"));
+  });
+
+  it("shows timeline empty state when no analysis", async () => {
+    const user = userEvent.setup();
+    wrap(<Forensics />);
+    await user.click(screen.getByText("Timeline"));
+    expect(screen.getByText(/Lancez l'analyse pour afficher la timeline/)).toBeInTheDocument();
+  });
+});
+
+// ── Intelligence ───────────────────────────────────────────────────────
+
+describe("Intelligence page", () => {
+  beforeEach(() => {
+    mockAnalysis = defaultAnalysis();
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: vi.fn().mockResolvedValue(undefined) }, writable: true, configurable: true });
+  });
+
+  it("renders empty state", () => {
+    wrap(<Intelligence />);
+    expect(screen.getByText("Intelligence")).toBeInTheDocument();
+  });
+
+  it("renders with text", () => {
+    mockAnalysis = { ...defaultAnalysis(), text: "Some text here", wordCount: 3 };
+    wrap(<Intelligence />);
+    expect(screen.getByText("Intelligence")).toBeInTheDocument();
+  });
+
+  it("toggles classic modes", async () => {
+    const user = userEvent.setup();
+    wrap(<Intelligence />);
+    await user.click(screen.getByText("Modes classiques"));
+    expect(screen.getByText("Intelligence")).toBeInTheDocument();
+  });
+
+  it("triggers humanize button", async () => {
+    const user = userEvent.setup();
+    mockAnalysis = { ...defaultAnalysis(), text: "Some text" };
+    wrap(<Intelligence />);
+    await user.click(screen.getByText("Humaniser"));
+    expect(mockAnalysis.performHumanize).toHaveBeenCalled();
+  });
+
+  it("triggers copy and download", async () => {
+    const user = userEvent.setup();
+    mockAnalysis = { ...defaultAnalysis(), text: "Some text" };
+    wrap(<Intelligence />);
+    await user.click(screen.getByText("Copier"));
+  });
+
+  it("shows humanize stats summary when present", () => {
+    mockAnalysis = {
+      ...defaultAnalysis(),
+      text: "Some text",
+      humanizeStats: {
+        scoreBefore: 80,
+        scoreAfter: 30,
+        modificationsCount: 5,
+        changeLog: [],
+        passes: 1,
+        mode: "naturel",
+        intensity: "moderate",
+        humanScoreTriColor: 50,
+        semanticFidelity: 0.9,
+        zipPyEntropy: 0.5,
+        wordDelta: 2,
+        fiveGramBreakage: 0.1,
+        humanizedText: "humanized",
+      },
+      isHumanized: true,
+    };
+    wrap(<Intelligence />);
+    expect(screen.getByText("Intelligence")).toBeInTheDocument();
+  });
+});
+
+// ── Labs ───────────────────────────────────────────────────────────────
+
+describe("Labs page", () => {
+  beforeEach(() => {
+    mockAnalysis = defaultAnalysis();
+    localStorage.clear();
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: vi.fn().mockResolvedValue(undefined) }, writable: true, configurable: true });
+  });
+
+  it("renders empty state", () => {
+    wrap(<Labs />);
+    expect(screen.getByText("Labs")).toBeInTheDocument();
+  });
+
+  it("switches tabs", async () => {
+    const user = userEvent.setup();
+    wrap(<Labs />);
+    for (const label of ["Historique", "Expériences", "Profil"]) {
+      const btn = screen.queryByText(label);
+      if (btn) await user.click(btn);
+    }
+    expect(screen.getByText("Labs")).toBeInTheDocument();
+  });
+
+  it("renders history tab empty", async () => {
+    const user = userEvent.setup();
+    wrap(<Labs />);
+    await user.click(screen.getByText("Historique"));
+    expect(screen.getByText("Aucune analyse enregistrée.")).toBeInTheDocument();
+  });
+
+  it("renders experiments tab", async () => {
+    const user = userEvent.setup();
+    wrap(<Labs />);
+    await user.click(screen.getByText("Expériences"));
+    expect(screen.getByText("Bientôt disponible.")).toBeInTheDocument();
   });
 });

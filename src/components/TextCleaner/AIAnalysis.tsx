@@ -97,7 +97,7 @@ const getProgressColor = (score: number): string => {
   return "bg-destructive";
 };
 
-const getSeverityColor = (severity: "low" | "medium" | "high"): string => {
+export const getSeverityColor = (severity: "low" | "medium" | "high"): string => {
   switch (severity) {
     case "low": return "border-success/30 bg-success/10";
     case "medium": return "border-warning/30 bg-warning/10";
@@ -105,7 +105,7 @@ const getSeverityColor = (severity: "low" | "medium" | "high"): string => {
   }
 };
 
-const getSeverityIconColor = (severity: "low" | "medium" | "high"): string => {
+export const getSeverityIconColor = (severity: "low" | "medium" | "high"): string => {
   switch (severity) {
     case "low": return "text-success";
     case "medium": return "text-warning";

@@ -168,6 +168,18 @@ describe("stem", () => {
     expect(stem("pins", "fr")).toBe("pins");
   });
 
+  it("laisse intacts les mots invariables finissant par -s", () => {
+    // Sans la garde, la règle de pluriel donnerait « temp », « poid », « moi »
+    expect(stem("temps", "fr")).toBe("temps");
+    expect(stem("poids", "fr")).toBe("poids");
+    expect(stem("mois", "fr")).toBe("mois");
+    expect(stem("corps", "fr")).toBe("corps");
+    expect(stem("pays", "fr")).toBe("pays");
+    expect(stem("tapis", "fr")).toBe("tapis");
+    // Les pluriels réguliers restent racinisés
+    expect(stem("voitures", "fr")).toBe("voiture");
+  });
+
   it("laisse intact un mot d'une langue non gérée", () => {
     expect(stem("palabras", "es")).toBe("palabras");
     expect(stem("palabras", "de")).toBe("palabras");
@@ -206,6 +218,16 @@ describe("stemmedTokenize", () => {
   it("garde les mots-outils filtrés malgré le retrait du -s", () => {
     // « elles » → « elle » et « leurs » → « leur » : deux mots-outils
     expect(stemmedTokenize("elles leurs", "fr")).toEqual([]);
+  });
+
+  it("garde les invariables entiers dans les shingles racinisés", () => {
+    expect(stemmedTokenize("les mois de janvier", "fr")).toEqual([
+      "mois",
+      "janvier",
+    ]);
+    expect(stemmedShingleSet("le temps des mois", 2, "fr")).toEqual(
+      new Set(["temps\u00A0mois"]),
+    );
   });
 
   it("produit des shingles identiques au singulier et au pluriel", () => {

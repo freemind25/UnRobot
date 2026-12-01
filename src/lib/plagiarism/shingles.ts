@@ -204,7 +204,20 @@ function stemEN(w: string): string {
   return w;
 }
 
+/**
+ * Mots français invariables (ou singuliers) qui finissent par « s » : la règle
+ * de pluriel les raboterait (« temps » → « temp »). Ils ne sont jamais racinisés.
+ */
+const FR_INVARIABLE_S = new Set([
+  "temps", "printemps", "corps", "poids", "mois", "pays", "fonds", "remords",
+  "sens", "vers", "cours", "discours", "tapis", "avis", "souris", "fils",
+  "repas", "bras", "cas", "pas", "dos", "os", "hélas", "trois",
+]);
+
 function stemFR(w: string): string {
+  // Un invariable garde sa terminaison : aucune règle ne s'applique à lui.
+  if (FR_INVARIABLE_S.has(w)) return w;
+
   // French suffix rules (lite)
   // Order matters: longer / more specific suffixes first
   const rules: Array<[string, string, number]> = [

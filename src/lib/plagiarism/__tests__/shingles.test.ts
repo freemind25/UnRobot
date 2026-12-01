@@ -158,6 +158,16 @@ describe("stem", () => {
     expect(stem("tion", "fr")).toBe("tion");
   });
 
+  it("replie les pluriels français réguliers en -s", () => {
+    expect(stem("voitures", "fr")).toBe("voiture");
+    expect(stem("maisons", "fr")).toBe("maison");
+    // Les règles spécifiques restent prioritaires sur le pluriel
+    expect(stem("nationalisations", "fr")).toBe("nationaliser");
+    expect(stem("chevaux", "fr")).toBe("cheval");
+    // Racine trop courte après retrait du -s : le mot reste intact
+    expect(stem("pins", "fr")).toBe("pins");
+  });
+
   it("laisse intact un mot d'une langue non gérée", () => {
     expect(stem("palabras", "es")).toBe("palabras");
     expect(stem("palabras", "de")).toBe("palabras");
@@ -186,6 +196,22 @@ describe("stemmedTokenize", () => {
       "table",
       "broken",
     ]);
+  });
+
+  it("aligne singulier et pluriel sur la même racine", () => {
+    expect(stemmedTokenize("la voiture", "fr")).toEqual(["voiture"]);
+    expect(stemmedTokenize("les voitures", "fr")).toEqual(["voiture"]);
+  });
+
+  it("garde les mots-outils filtrés malgré le retrait du -s", () => {
+    // « elles » → « elle » et « leurs » → « leur » : deux mots-outils
+    expect(stemmedTokenize("elles leurs", "fr")).toEqual([]);
+  });
+
+  it("produit des shingles identiques au singulier et au pluriel", () => {
+    expect(stemmedShingleSet("les voitures rapides", 2, "fr")).toEqual(
+      stemmedShingleSet("la voiture rapide", 2, "fr"),
+    );
   });
 
   it("produit des shingles de tokens racinisés", () => {

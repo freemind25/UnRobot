@@ -228,6 +228,10 @@ function stemFR(w: string): string {
     ["el", "", 4],
     ["al", "", 5],
     ["oir", "", 5],
+    // Pluriel régulier : « voitures » → « voiture ». Placé en dernier pour
+    // que les règles plus spécifiques (-ations, -euses, -aux) s'appliquent
+    // d'abord ; une racine de moins de 4 lettres reste intacte (« pins »).
+    ["s", "", 4],
   ];
 
   for (const [suffix, replacement, minLenAfter] of rules) {

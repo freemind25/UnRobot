@@ -193,7 +193,7 @@ export const HumanizeLog: React.FC<HumanizeLogProps> = ({ changeLog, summary }) 
   }, {});
 
   const toggle = (type: string) => {
-    setExpandedTypes((prev) => ({ ...prev, [type]: !prev[type] }));
+    setExpandedTypes((prev) => ({ ...prev, [type]: !(prev[type] ?? true) }));
   };
 
   const exportJSON = () => {

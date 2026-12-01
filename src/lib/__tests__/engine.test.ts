@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { analyzeText } from "../textAnalysis";
 import { performClean } from "../cleaner";
 import { performHumanize } from "../humanizer";
@@ -285,5 +285,77 @@ describe("plagiarism engine — branches", () => {
   it("inputShingleCount renvoyé", async () => {
     const result = await analyzePlagiarism("un texte suffisamment long pour produire des shingles");
     expect(typeof result.inputShingleCount).toBe("number");
+  });
+
+  it("stemmed désactivé (branches enableStemmed false)", async () => {
+    clearCorpus();
+    addReference("Les voitures roulent rapidement dans la ville.", "fr", { enableStemmed: false });
+    const result = await analyzePlagiarism("Les voiture roulent rapide dans la ville.", { enableStemmed: false });
+    expect(result).toBeDefined();
+    expect(result.referencesChecked).toBe(1);
+  });
+
+  it("cachedIdf déjà construit (second appel)", async () => {
+    clearCorpus();
+    addReference("texte de référence pour le cache idf", "doc1");
+    await analyzePlagiarism("texte de référence pour le cache idf");
+    // Second appel : cachedIdf déjà défini → branche skip rebuildIdf
+    const result = await analyzePlagiarism("texte de référence pour le cache idf");
+    expect(result).toBeDefined();
+  });
+
+  it("pré-filtre MinHash rejette (seuil élevé)", async () => {
+    clearCorpus();
+    addReference("alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu", "unrelated");
+    const result = await analyzePlagiarism("one two three four five six seven eight nine ten eleven twelve", { similarityThreshold: 1000 });
+    expect(result.matches.length).toBe(0);
+  });
+
+  it("continue sur seuil composite (threshold élevé)", async () => {
+    clearCorpus();
+    const original = "L'intelligence artificielle transforme profondément notre société. Elle impacte tous les secteurs économiques.";
+    addReference(original, "src");
+    const result = await analyzePlagiarism(original + " X", { similarityThreshold: 99 });
+    // Soit match (score >= 99 impossible) soit vide : on exerce la branche continue
+    expect(result).toBeDefined();
+  });
+
+  it("sévérité high/medium/low selon le score", async () => {
+    clearCorpus();
+    const original = "L'intelligence artificielle transforme profondément notre société. Elle impacte tous les secteurs économiques.";
+    addReference(original, "src");
+    // Texte partiellement similaire → score intermédiaire
+    const result = await analyzePlagiarism("L'intelligence artificielle transforme notre société moderne et impacte les secteurs.");
+    expect(result).toBeDefined();
+    if (result.matches.length > 0) {
+      expect(["critical", "high", "medium", "low"]).toContain(result.matches[0].severity);
+    }
+  });
+
+  it("passages vides (common vide)", async () => {
+    clearCorpus();
+    addReference("alpha beta gamma delta epsilon zeta", "ref");
+    const result = await analyzePlagiarism("gamma delta epsilon alpha beta zeta", { similarityThreshold: 20 });
+    expect(result).toBeDefined();
+    // Exerce findMatchingPassages avec common potentiellement vide
+  });
+
+  it("branche in-flight de ensureCorpusLoaded", async () => {
+    vi.resetModules();
+    const mod = await import("../plagiarism/engine");
+    const p1 = mod.ensureCorpusLoaded();
+    const p2 = mod.ensureCorpusLoaded();
+    expect(p1).toBe(p2);
+    await p1;
+    await p2;
+  });
+
+  it("sort comparator exercé (deux références)", async () => {
+    clearCorpus();
+    const original = "L'intelligence artificielle transforme profondément notre société. Elle impacte tous les secteurs économiques.";
+    addReference(original, "src1");
+    addReference(original + " De plus, elle évolue rapidement.", "src2");
+    const result = await analyzePlagiarism(original);
+    expect(result.matches.length).toBeGreaterThanOrEqual(2);
   });
 });

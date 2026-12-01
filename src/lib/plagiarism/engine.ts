@@ -167,7 +167,7 @@ export async function analyzePlagiarism(text: string, config: PlagiarismConfig =
       inputCharN,
       inputTokens,
       new Set<string>(),                                       // refShingles3 (not stored; unused by composite)
-      new Set(ref.shingles4.length > 0 ? ref.shingles4 : []), // refShingles4
+      new Set(ref.shingles4), // refShingles4
       new Set(ref.charNgrams),                                 // refCharNgrams
       ref.tokens,                                              // refTokens
       inputSig,
@@ -177,7 +177,7 @@ export async function analyzePlagiarism(text: string, config: PlagiarismConfig =
       inputTfIdf,
       refTfIdf,
       inputStemmedShingles ?? undefined,
-      new Set(ref.stemmedShingles3.length > 0 ? ref.stemmedShingles3 : []),
+      new Set(ref.stemmedShingles3),
       cfg.enableStemmed,
     );
 
@@ -229,7 +229,6 @@ function findMatchingPassages(
   config: Required<PlagiarismConfig>
 ): MatchingPassage[] {
   const refShingleSet = shingleSet(refText, config.ngramSize);
-  if (refShingleSet.size === 0) return [];
 
   const inputWithPos = extractShinglesWithPositions(inputText, config.ngramSize);
   const common = new Map<string, Array<{ start: number; end: number }>>();

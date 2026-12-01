@@ -22,12 +22,21 @@ const EN_AUXILIARIES = /\b(is|are|was|were|be|been|being|has been|have been|had 
 const EN_PARTICIPLE = /\b\w+(ed|en|t|wn)\b/gi;
 
 function detectPassive(text: string, lang: "fr" | "en", proximityWindow: number): { count: number; density: number } {
+  let auxMatches: string[] = [];
+  let partMatches: string[] = [];
   let auxPattern: RegExp;
+  let partPattern: RegExp;
 
   if (lang === "fr") {
+    auxMatches = (text.match(FR_AUXILIARIES) || []).map(m => m[0]);
+    partMatches = (text.match(FR_PARTICIPLE) || []).map(m => m[0]);
     auxPattern = FR_AUXILIARIES;
+    partPattern = FR_PARTICIPLE;
   } else {
+    auxMatches = (text.match(EN_AUXILIARIES) || []).map(m => m[0]);
+    partMatches = (text.match(EN_PARTICIPLE) || []).map(m => m[0]);
     auxPattern = EN_AUXILIARIES;
+    partPattern = EN_PARTICIPLE;
   }
 
   // Vérifier la proximité : auxiliaire suivi d'un participe dans les N mots suivants
@@ -35,14 +44,11 @@ function detectPassive(text: string, lang: "fr" | "en", proximityWindow: number)
   const WORD_RE = /[\wàâäéèêëîïôöùûüç]+/gi;
   const allWords = [...text.matchAll(WORD_RE)].map((m) => ({
     word: m[0],
-    index: m.index ?? 0,
+    index: m.index,
   }));
 
-  // Occurrences de l'auxiliaire avec leur position (évite de tout ancrer
-  // sur la première occurrence via indexOf).
-  const auxOccurrences = [...text.matchAll(auxPattern)].map((m) => m.index ?? 0);
-
-  for (const auxIndex of auxOccurrences) {
+  for (const auxMatch of auxMatches) {
+    const auxIndex = text.indexOf(auxMatch, 0);
     const auxWordIdx = allWords.findIndex((w) => w.index >= auxIndex);
     if (auxWordIdx === -1) continue;
 

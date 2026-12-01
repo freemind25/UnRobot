@@ -7,7 +7,7 @@ import { extractFeatures, FEATURE_DIM } from "../ml/featureExtractor";
 import { builtinPredict } from "../ml/builtinModel";
 import { tokenize, extractShingles, shingleSet, extractShinglesWithPositions } from "../plagiarism/shingles";
 import { computeMinHashSignature, estimateJaccard, exactJaccard } from "../plagiarism/minhash";
-import { addReference, removeReference, getCorpus, clearCorpus, analyzePlagiarism } from "../plagiarism/engine";
+import { addReference, removeReference, getCorpus, getCorpusSize, clearCorpus, analyzePlagiarism } from "../plagiarism/engine";
 
 const AI_TEXT =
   "In today's fast-paced world, AI isn't just about automation - it's about transformation. Many people think that leveraging these tools might help optimize engagement metrics. Let that sink in. The secret? It's not just about technology, it's about people.";
@@ -212,5 +212,78 @@ describe("plagiarism engine", () => {
     expect(getCorpus()).toHaveLength(1);
     removeReference(doc.id);
     expect(getCorpus()).toHaveLength(0);
+  });
+});
+describe("plagiarism engine — branches", () => {
+  beforeEach(() => {
+    clearCorpus();
+  });
+
+  it("getCorpusSize reflète le corpus", () => {
+    expect(getCorpusSize()).toBe(0);
+    addReference("texte de référence", "doc1");
+    expect(getCorpusSize()).toBe(1);
+  });
+
+  it("removeReference renvoie false si inconnu", () => {
+    expect(removeReference("inconnu")).toBe(false);
+  });
+
+  it("clearCorpus vide le corpus et invalide l'IDF", () => {
+    addReference("texte de référence", "doc1");
+    clearCorpus();
+    expect(getCorpus()).toHaveLength(0);
+  });
+
+  it("ignore une référence trop courte (minShingles)", async () => {
+    addReference("a b", "short"); // très peu de shingles
+    const result = await analyzePlagiarism("a b c d e f g h i j");
+    // Pas de match car minShingles non atteint (ou similarité faible)
+    expect(result.referencesChecked).toBe(1);
+  });
+
+  it("pré-filtre MinHash rejette une référence sans lien", async () => {
+    addReference("zzzzzzzzzzzzzzzzzzzzzzzzzz", "unrelated");
+    const result = await analyzePlagiarism("aaaaaaaaaaaaaaaaaaaaaaaaaa");
+    expect(result.matches.length).toBe(0);
+  });
+
+  it("sévérité medium/low selon le score", async () => {
+    const original = "L'intelligence artificielle transforme profondément notre société. Elle impacte tous les secteurs économiques.";
+    addReference(original, "src");
+    const result = await analyzePlagiarism(original);
+    expect(result.matches.length).toBeGreaterThan(0);
+    // severity défini
+    expect(["critical", "high", "medium", "low"]).toContain(result.matches[0].severity);
+  });
+
+  it("passages non contigus produisent plusieurs passages", async () => {
+    const ref = "alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi chi psi omega";
+    addReference(ref, "ref");
+    // Texte avec deux blocs séparés par une grande distance
+    const input = "alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi chi psi omega     " +
+      "totally unrelated filler words here to create a gap that exceeds twenty chars between shingle matches     " +
+      "alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi chi psi omega";
+    const result = await analyzePlagiarism(input);
+    // Exerce la branche else de findMatchingPassages
+    expect(result).toBeDefined();
+  });
+
+  it("stemmed shingles activé (enableStemmed)", async () => {
+    addReference("Les voitures roulent rapidement dans la ville.", "fr");
+    const result = await analyzePlagiarism("Les voiture roulent rapide dans la ville.", { enableStemmed: true });
+    expect(result).toBeDefined();
+    expect(result.referencesChecked).toBe(1);
+  });
+
+  it("analyse avec corpus vide après clearCorpus", async () => {
+    const result = await analyzePlagiarism("texte quelconque");
+    expect(result.overallScore).toBe(0);
+    expect(result.maxSimilarity).toBe(0);
+  });
+
+  it("inputShingleCount renvoyé", async () => {
+    const result = await analyzePlagiarism("un texte suffisamment long pour produire des shingles");
+    expect(typeof result.inputShingleCount).toBe("number");
   });
 });

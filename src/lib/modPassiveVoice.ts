@@ -41,7 +41,7 @@ function detectPassive(text: string, lang: "fr" | "en", proximityWindow: number)
 
   // Vérifier la proximité : auxiliaire suivi d'un participe dans les N mots suivants
   let count = 0;
-  const WORD_RE = /\b[\wàâäéèêëîïôöùûüç]+\b/gi;
+  const WORD_RE = /[\wàâäéèêëîïôöùûüç]+/gi;
   const allWords = [...text.matchAll(WORD_RE)].map((m) => ({
     word: m[0],
     index: m.index,

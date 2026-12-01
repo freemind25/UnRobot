@@ -52,6 +52,9 @@ jobs:
     # État livré : 0 erreur sur les deux périmètres (plafond 0 → bloquant).
     # Toute nouvelle erreur fait échouer la CI ; après un correctif, régénérer
     # le plafond : npm run typecheck:<scope>:update
+    - name: Typecheck (app)
+      run: npm run typecheck
+
     - name: Typecheck des tests (ratchet)
       run: npm run typecheck:tests
 

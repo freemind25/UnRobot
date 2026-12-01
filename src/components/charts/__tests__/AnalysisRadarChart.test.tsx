@@ -10,9 +10,8 @@ const baseResult = analyzeText(baseText);
 
 describe("AnalysisRadarChart", () => {
   it("renders main variant with radar profile title", () => {
-    const { container } = render(<AnalysisRadarChart analysis={baseResult} />);
+    render(<AnalysisRadarChart analysis={baseResult} />);
     expect(screen.getByText("Profil radar")).toBeInTheDocument();
-    expect(container).toBeTruthy();
   });
 
   it("renders humanization variant title", () => {
@@ -20,48 +19,23 @@ describe("AnalysisRadarChart", () => {
     expect(screen.getByText("Profil humanisation")).toBeInTheDocument();
   });
 
-  it("shows average score with success severity for low scores", () => {
+  it.each([
+    [10, "text-success"],
+    [50, "text-warning"],
+    [80, "text-destructive"],
+  ])("shows %s%% average with %s severity", (score, cls) => {
     const r = { ...baseResult };
-    // force all main scores low
-    r.burstinessScore = 10;
-    r.transitionScore = 10;
-    r.voiceScore = 10;
-    r.vocabularyScore = 10;
-    r.structureScore = 10;
-    r.styleScore = 10;
-    r.sucksScore = 10;
+    for (const k of [
+      "burstinessScore",
+      "transitionScore",
+      "voiceScore",
+      "vocabularyScore",
+      "structureScore",
+      "styleScore",
+      "sucksScore",
+    ]) (r as any)[k] = score;
     render(<AnalysisRadarChart analysis={r as any} />);
-    // avg = 10 -> success class
-    const avg = screen.getByText(/10%/);
-    expect(avg).toHaveClass("text-success");
-  });
-
-  it("shows warning severity for mid average score", () => {
-    const r = { ...baseResult };
-    r.burstinessScore = 50;
-    r.transitionScore = 50;
-    r.voiceScore = 50;
-    r.vocabularyScore = 50;
-    r.structureScore = 50;
-    r.styleScore = 50;
-    r.sucksScore = 50;
-    render(<AnalysisRadarChart analysis={r as any} />);
-    const avg = screen.getByText(/50%/);
-    expect(avg).toHaveClass("text-warning");
-  });
-
-  it("shows destructive severity for high average score", () => {
-    const r = { ...baseResult };
-    r.burstinessScore = 80;
-    r.transitionScore = 80;
-    r.voiceScore = 80;
-    r.vocabularyScore = 80;
-    r.structureScore = 80;
-    r.styleScore = 80;
-    r.sucksScore = 80;
-    render(<AnalysisRadarChart analysis={r as any} />);
-    const avg = screen.getByText(/80%/);
-    expect(avg).toHaveClass("text-destructive");
+    expect(screen.getByText(new RegExp(`${score}%`))).toHaveClass(cls);
   });
 
   it("applies className to wrapper", () => {

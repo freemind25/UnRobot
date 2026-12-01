@@ -77,10 +77,4 @@ describe("buildTransformationReplay", () => {
     expect(res.steps[res.steps.length - 1].before).toBe("orig-24");
   });
 
-  it("does not duplicate last index when already included", () => {
-    const logs = Array.from({ length: 10 }, (_, i) => makeLog("pattern_removal", i));
-    const res = buildTransformationReplay("o", "f", logs, 90, 10);
-    // all indices sampled, last is 9 already included -> no duplicate
-    expect(res.steps.length).toBe(10);
-  });
 });

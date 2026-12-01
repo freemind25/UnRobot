@@ -45,8 +45,6 @@ export function ensureCorpusLoaded(): Promise<void> {
     corpus = docs;
     cachedIdf = null; // invalidate IDF — will rebuild on next analysis
     dbLoaded = true;
-  }).catch(() => {
-    dbLoaded = true; // don't retry on persistent failure
   });
 
   return dbLoadPromise;

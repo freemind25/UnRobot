@@ -108,21 +108,21 @@ describe("AIAnalysis", () => {
 
   it("renders gz with ESL detected", () => {
     const r = { ...baseResult };
-    if (r.gptZero) r.gptZero = { ...r.gptZero, esl: { isESL: true, confidence: 0.8, nativenessScore: 30 } };
+    if (r.gptZero) r.gptZero = { ...r.gptZero, esl: { isESL: true, confidence: 0.8, nativenessScore: 30, signals: [] } as any };
     wrap(<AIAnalysis result={r as any} isAnalyzing={false} />);
     expect(screen.getByText(/ESL détecté/)).toBeInTheDocument();
   });
 
   it("renders gz with paraphrase bypass detected", () => {
     const r = { ...baseResult };
-    if (r.gptZero) r.gptZero = { ...r.gptZero, paraphraseShield: { bypassDetected: true, score: 70, signals: [{ detected: true, name: "sig1" }] } };
+    if (r.gptZero) r.gptZero = { ...r.gptZero, paraphraseShield: { bypassDetected: true, score: 70, signals: [{ detected: true, name: "sig1", score: 1, description: "d", positions: [] } as any] } as any };
     wrap(<AIAnalysis result={r as any} isAnalyzing={false} />);
     expect(screen.getByText(/Suspicion/)).toBeInTheDocument();
   });
 
   it("renders gz with mixedClassification ai", () => {
     const r = { ...baseResult };
-    if (r.gptZero) r.gptZero = { ...r.gptZero, mixedClassification: { classification: "ai", label: "IA", sentenceCount: 5, aiSentenceRatio: 0.8 } };
+    if (r.gptZero) r.gptZero = { ...r.gptZero, mixedClassification: { classification: "ai", label: "IA", sentenceCount: 5, aiSentenceRatio: 0.8, avgSentenceScore: 0, stdDev: 0, humanSentenceRatio: 0, documentScore: 0, sentenceScores: [] } as any };
     wrap(<AIAnalysis result={r as any} isAnalyzing={false} />);
     expect(screen.getByRole("region", { name: /Résultats de l'analyse IA/ })).toBeInTheDocument();
   });

@@ -181,17 +181,16 @@ describe("formatCustomPrediction", () => {
     });
     expect(formatCustomPrediction(0.9)).toEqual({
       aiProbability: 0.9,
-      confidence: 0.2,
+      confidence: 0.8,
       source: "custom",
     });
   });
 
-  // Comportement actuel (partagé avec builtinPredict et modelService) : la
-  // confiance est maximale quand la probabilité est à 0.5, donc à l'incertitude
-  // maximale. Anomalie connue, non corrigée ici pour ne pas changer le produit.
-  it("décrit la formule de confiance actuelle, inversée par rapport à l'intuition", () => {
-    expect(formatCustomPrediction(0.5).confidence).toBe(1);
-    expect(formatCustomPrediction(0).confidence).toBe(0);
-    expect(formatCustomPrediction(1).confidence).toBe(0);
+  it("mesure l'éloignement de 0.5 : nulle au centre, maximale aux extrêmes", () => {
+    expect(formatCustomPrediction(0.5).confidence).toBe(0);
+    expect(formatCustomPrediction(0.4).confidence).toBe(0.2);
+    expect(formatCustomPrediction(0.6).confidence).toBe(0.2);
+    expect(formatCustomPrediction(0).confidence).toBe(1);
+    expect(formatCustomPrediction(1).confidence).toBe(1);
   });
 });

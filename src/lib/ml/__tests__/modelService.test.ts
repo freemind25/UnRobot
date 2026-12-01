@@ -144,14 +144,51 @@ describe("runInference", () => {
     expect(ort.tensor).toHaveBeenCalledWith("float32", expect.anything(), [1, FEATURE_DIM]);
     expect(prediction.source).toBe("onnx");
     expect(prediction.aiProbability).toBeCloseTo(1 / (1 + Math.exp(-2)), 10);
+    // Confiance = éloignement de 0.5, jamais l'inverse
+    expect(prediction.confidence).toBeCloseTo(2 * Math.abs(1 / (1 + Math.exp(-2)) - 0.5), 10);
     expect(prediction.inferenceTimeMs).toBe(0);
   });
 
-  // NOTE: le chemin « deux sorties » ([label, probabilities]) n'est pas couvert
-  // ici : tel quel, modelService lit `.data[1]` de la seconde sortie tout en
-  // testant la dimension de la première, donc un export XGBoost standard donne
-  // soit une sigmoïde sur le label, soit `undefined`. Défaut produit à traiter
-  // séparément, pas à figer dans un test.
+  it("lit P(IA) dans la sortie `probabilities` du contrat v3 [label, probabilities]", async () => {
+    // Contrat relevé sur public/models/ai-detector-v3.onnx (onnxruntime-web) :
+    // label int64 [1], probabilities float32 [1, 2].
+    vi.stubGlobal("fetch", vi.fn(async () => okResponse()));
+    const run = vi.fn();
+    run.mockResolvedValue({
+      label: { dims: [1], type: "int64", data: BigInt64Array.from([1n]) },
+      probabilities: { dims: [1, 2], type: "float32", data: new Float32Array([0.011, 0.989]) },
+    });
+    ort.create.mockResolvedValue({
+      inputNames: ["float_input"],
+      outputNames: ["label", "probabilities"],
+      run,
+    });
+
+    const prediction = await runInference("Un texte quelconque.", scores);
+
+    expect(prediction.source).toBe("onnx");
+    // Float32 stocke 0.989 en 0.9890000224…
+    expect(prediction.aiProbability).toBeCloseTo(0.989, 5);
+    expect(prediction.score).toBe(99);
+    expect(prediction.confidence).toBeCloseTo(
+      2 * Math.abs(prediction.aiProbability - 0.5),
+      10,
+    );
+  });
+
+  it("retombe sur le modèle embarqué si la seule sortie est un label entier", async () => {
+    // Un label int64 (BigInt en JS) n'est pas exploitable comme probabilité :
+    // l'inférence échoue et le repli embarqué prend le relais.
+    vi.stubGlobal("fetch", vi.fn(async () => okResponse()));
+    const run = vi.fn();
+    run.mockResolvedValue({ label: { dims: [1], type: "int64", data: BigInt64Array.from([1n]) } });
+    ort.create.mockResolvedValue({ inputNames: ["float_input"], outputNames: ["label"], run });
+
+    const prediction = await runInference("Un texte quelconque.", scores);
+
+    expect(prediction.source).toBe("builtin");
+  });
+
   it("déduit P(IA) par softmax quand la sortie à deux classes est seule", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => okResponse()));
     const run = vi.fn(async () => ({

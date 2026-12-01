@@ -83,7 +83,7 @@ export async function runInference(
       aiProbability: p,
       score: Math.round(p * 100),
       source: "custom" as ModelSource,
-      confidence: 1 - 2 * Math.abs(p - 0.5),
+      confidence: 2 * Math.abs(p - 0.5),
       inferenceTimeMs: Math.round((performance.now() - t) * 100) / 100,
     };
   }
@@ -95,23 +95,26 @@ export async function runInference(
       const sess = onnxSession as any;
       const tensor = new ort.Tensor("float32", features.flat, [1, FEATURE_DIM]);
       const res = await sess.run({ [sess.inputNames[0]]: tensor });
-      const out = res[sess.outputNames[0]] as any;
+      const outNames = sess.outputNames as string[];
+      const out = res[outNames[0]] as any;
+
+      // Contrat du modèle v3 (onnxmltools, zipmap=False), relevé sur
+      // public/models/ai-detector-v3.onnx : sorties ['label', 'probabilities'],
+      // label int64 [1] et probabilities float32 [1, 2]. C'est donc la sortie
+      // nommée `probabilities` qu'il faut lire, pas la première.
+      const probName = outNames.find((name) => name === "probabilities");
+      const probOut = probName ? (res[probName] as any) : undefined;
 
       let p: number;
-      if (out.dims[out.dims.length - 1] === 2) {
-        // XGBoost format: [label, probabilities] — probabilities is (1, 2)
-        const labelOut = res[sess.outputNames[0]] as any;
-        const probOut = res[sess.outputNames[1]] as any;
-        if (probOut) {
-          p = probOut.data[1] as number; // P(class=1) = AI probability
-        } else {
-          // Fallback: probabilities might be in a different output
-          const l = labelOut.data as Float32Array;
-          const mx = Math.max(...l);
-          p = Math.exp(l[1] - mx) / l.reduce((s: number, v: number) => s + Math.exp(v - mx), 0);
-        }
+      if (probOut && probOut.dims[probOut.dims.length - 1] === 2) {
+        p = probOut.data[1] as number; // P(classe 1) = probabilité IA
+      } else if (out.dims[out.dims.length - 1] === 2) {
+        // Sortie unique à deux classes : logits → softmax
+        const logits = out.data as Float32Array;
+        const mx = Math.max(...logits);
+        p = Math.exp(logits[1] - mx) / logits.reduce((s, v) => s + Math.exp(v - mx), 0);
       } else {
-        // Single-output (RoBERTa-era or raw logit)
+        // Sortie unique (RoBERTa v1 ou logit brut)
         p = sig(out.data[0]);
       }
 
@@ -119,7 +122,7 @@ export async function runInference(
         aiProbability: p,
         score: Math.round(p * 100),
         source: "onnx",
-        confidence: 1 - 2 * Math.abs(p - 0.5),
+        confidence: 2 * Math.abs(p - 0.5),
         inferenceTimeMs: 0,
       };
     } catch {

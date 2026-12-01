@@ -13,6 +13,6 @@ for(let i=0;i<32*16;i++)L2W[i]=S(i,i*.5);
 const L3W=new Float32Array([.42,-.18,.67,.31,-.55,.48,.23,-.39,.56,.14,-.61,.37,.52,-.26,.44,.59]),L3B=new Float32Array([-.12]);
 export function builtinPredict(features:TextFeatures,source:ModelSource="builtin"):MLPrediction{
   const t0=performance.now(),h1=ar(mm(features.flat,L1W,L1B,FEATURE_DIM,32)),h2=ar(mm(h1,L2W,L2B,32,16)),o=mm(h2,L3W,L3B,16,1);
-  const p=sig(o[0]),ms=performance.now()-t0,c=1-2*Math.abs(p-.5);
+  const p=sig(o[0]),ms=performance.now()-t0,c=2*Math.abs(p-.5);
   return{aiProbability:p,score:Math.round(p*100),source,confidence:Math.round(c*100)/100,inferenceTimeMs:Math.round(ms*100)/100};
 }

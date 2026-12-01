@@ -507,7 +507,7 @@ function openDB(): Promise<IDBDatabase> {
 export function formatCustomPrediction(probability: number): PredictionResult {
   return {
     aiProbability: probability,
-    confidence: Math.round((1 - 2 * Math.abs(probability - 0.5)) * 100) / 100,
+    confidence: Math.round(2 * Math.abs(probability - 0.5) * 100) / 100,
     source: "custom",
   };
 }

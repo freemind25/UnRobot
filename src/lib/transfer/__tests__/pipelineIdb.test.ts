@@ -11,8 +11,9 @@ import type { CustomModel, LabeledText } from "../types";
 
 type Row = Record<string, unknown>;
 
-function installFakeIndexedDB() {
+function installFakeIndexedDB(mode: "ok" | "failing-open" | "failing-ops" = "ok") {
   const stores = new Map<string, Map<string, Row>>();
+  const failingOps = mode === "failing-ops";
 
   const db = {
     objectStoreNames: { contains: (name: string) => stores.has(name) },
@@ -24,36 +25,53 @@ function installFakeIndexedDB() {
     transaction: (storeName: string) => {
       const store = stores.get(storeName) ?? new Map<string, Row>();
       stores.set(storeName, store);
-      const tx: Record<string, unknown> = {};
+      const tx: Record<string, unknown> = { error: new Error("IDB transaction failed") };
       const commit = () =>
         queueMicrotask(() => (tx.oncomplete as (() => void) | undefined)?.());
+      const fail = () =>
+        queueMicrotask(() => (tx.onerror as (() => void) | undefined)?.());
 
       tx.objectStore = () => ({
         put: (row: Row) => {
-          store.set(row.id as string, row);
-          commit();
+          if (!failingOps) store.set(row.id as string, row);
+          if (failingOps) fail(); else commit();
         },
         delete: (id: string) => {
-          store.delete(id);
-          commit();
+          if (!failingOps) store.delete(id);
+          if (failingOps) fail(); else commit();
         },
         clear: () => {
-          store.clear();
-          commit();
+          if (!failingOps) store.clear();
+          if (failingOps) fail(); else commit();
         },
         getAll: () => {
-          const req: Record<string, unknown> = { result: [...store.values()] };
-          queueMicrotask(() => (req.onsuccess as (() => void) | undefined)?.call(req));
+          const req: Record<string, unknown> = failingOps
+            ? { result: undefined, error: new Error("IDB request failed") }
+            : { result: [...store.values()] };
+          queueMicrotask(() => {
+            if (failingOps) (req.onerror as (() => void) | undefined)?.call(req);
+            else (req.onsuccess as (() => void) | undefined)?.call(req);
+          });
           return req;
         },
         get: (id: string) => {
-          const req: Record<string, unknown> = { result: store.get(id) };
-          queueMicrotask(() => (req.onsuccess as (() => void) | undefined)?.call(req));
+          const req: Record<string, unknown> = failingOps
+            ? { result: undefined, error: new Error("IDB request failed") }
+            : { result: store.get(id) };
+          queueMicrotask(() => {
+            if (failingOps) (req.onerror as (() => void) | undefined)?.call(req);
+            else (req.onsuccess as (() => void) | undefined)?.call(req);
+          });
           return req;
         },
         count: () => {
-          const req: Record<string, unknown> = { result: store.size };
-          queueMicrotask(() => (req.onsuccess as (() => void) | undefined)?.call(req));
+          const req: Record<string, unknown> = failingOps
+            ? { result: undefined, error: new Error("IDB request failed") }
+            : { result: store.size };
+          queueMicrotask(() => {
+            if (failingOps) (req.onerror as (() => void) | undefined)?.call(req);
+            else (req.onsuccess as (() => void) | undefined)?.call(req);
+          });
           return req;
         },
       });
@@ -62,6 +80,11 @@ function installFakeIndexedDB() {
   };
 
   const open = () => {
+    if (mode === "failing-open") {
+      const req: Record<string, unknown> = { result: undefined, error: new Error("IDB open failed") };
+      queueMicrotask(() => (req.onerror as (() => void) | undefined)?.call(req));
+      return req;
+    }
     const req: Record<string, unknown> = { result: db };
     queueMicrotask(() => {
       (req.onupgradeneeded as (() => void) | undefined)?.call(req);
@@ -184,6 +207,32 @@ describe("pipeline IDB — datasets", () => {
 
   it("rejette quand IndexedDB est absent (datasets)", async () => {
     delete (globalThis as { indexedDB?: unknown }).indexedDB;
+    await expect(saveDatasetToIDB(dataset())).rejects.toBeTruthy();
+    await expect(loadDatasetFromIDB("d-1")).rejects.toBeTruthy();
+    await expect(listDatasetsFromIDB()).rejects.toBeTruthy();
+  });
+});
+
+describe("pipeline IDB — onerror (IndexedDB défaillant)", () => {
+  it("rejette à l'ouverture quand open échoue", async () => {
+    installFakeIndexedDB("failing-open");
+    await expect(saveModelToIDB(model())).rejects.toBeTruthy();
+    await expect(loadModelsFromIDB()).rejects.toBeTruthy();
+    await expect(deleteModelFromIDB("m-1")).rejects.toBeTruthy();
+    await expect(saveDatasetToIDB(dataset())).rejects.toBeTruthy();
+    await expect(loadDatasetFromIDB("d-1")).rejects.toBeTruthy();
+    await expect(listDatasetsFromIDB()).rejects.toBeTruthy();
+  });
+
+  it("rejette sur erreur de transaction (modèles)", async () => {
+    installFakeIndexedDB("failing-ops");
+    await expect(saveModelToIDB(model())).rejects.toBeTruthy();
+    await expect(loadModelsFromIDB()).rejects.toBeTruthy();
+    await expect(deleteModelFromIDB("m-1")).rejects.toBeTruthy();
+  });
+
+  it("rejette sur erreur de transaction (datasets)", async () => {
+    installFakeIndexedDB("failing-ops");
     await expect(saveDatasetToIDB(dataset())).rejects.toBeTruthy();
     await expect(loadDatasetFromIDB("d-1")).rejects.toBeTruthy();
     await expect(listDatasetsFromIDB()).rejects.toBeTruthy();

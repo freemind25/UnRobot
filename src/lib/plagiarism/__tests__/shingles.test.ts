@@ -243,3 +243,11 @@ describe("stemmedTokenize", () => {
     expect(stemmedShingleSet("les chevaux", 3, "fr").size).toBe(0);
   });
 });
+
+describe("stemmedTokenize — détection réelle", () => {
+  it("repli sur la langue détectée quand elle n'est pas auto", () => {
+    expect(
+      stemmedTokenize("the tables are broken and the chairs are gone from the room")
+    ).toContain("table");
+  });
+});

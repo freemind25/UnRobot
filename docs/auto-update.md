@@ -1,8 +1,7 @@
 # Mise à jour automatique (tauri-plugin-updater)
 
 L'application desktop (Tauri) peut se mettre à jour depuis l'application
-elle-même : bouton « Mises à jour » dans la barre latérale (desktop uniquement)
-ou vérification au démarrage.
+elle-même : bouton « Mises à jour » dans la barre latérale (desktop uniquement).
 
 ## Côté application (déjà en place)
 
@@ -11,10 +10,11 @@ ou vérification au démarrage.
   `setup`, cfg desktop).
 - `src-tauri/tauri.conf.json` : `bundle.createUpdaterArtifacts = true` et
   `plugins.updater` (pubkey + endpoints + installMode passive).
-- `src-tauri/capabilities/default.json` : permissions `updater:*` et
-  `process:allow-restart`.
-- `src/lib/tauri/updater.ts` : `checkForUpdate`, `downloadAndInstallUpdate`,
-  `promptAndInstallUpdate` (dynamiques, no-op en mode web).
+- `src-tauri/capabilities/default.json` : `updater:default` et `process:default`
+  (couvrent check, download-and-install et restart).
+- `src/lib/tauri/updater.ts` : `promptAndInstallUpdate(t)` — vérifie, demande
+  confirmation, télécharge, vérifie la signature minisign, installe et relance.
+  No-op en mode web.
 - `src/components/AppShell/Sidebar.tsx` : bouton de mise à jour (Tauri uniquement).
 
 ## Mise en service (une fois)
@@ -47,9 +47,11 @@ ou vérification au démarrage.
 
 - L'app interroge l'endpoint ; si une version plus récente existe, elle propose
   la mise à jour, télécharge, vérifie la signature minisign, installe et
-  relance l'application.
+  relance l'application ; sinon elle affiche « dernière version ».
+- La release du tag doit être **publiée** (ni brouillon ni prerelease) : sinon
+  `/releases/latest/download/latest.json` ne résout rien.
 - Sans clé privée configurée en CI, aucun `.sig` n'est produit et l'auto-update
-  est inopérant (l'app reste fonctionnelle, le bouton affichera une erreur).
+  est inopérant (l'app reste fonctionnelle, le bouton affiche une erreur).
 
 ## Notes
 

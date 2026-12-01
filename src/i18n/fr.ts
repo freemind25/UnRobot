@@ -26,6 +26,16 @@ export const fr = {
     toggle: "Changer de langue (Français → English)",
     current: "FR",
   },
+  updater: {
+    check: "Mises à jour",
+    updating: "Mise à jour…",
+    title: "Mise à jour",
+    available: "Une mise à jour ({version}) est disponible.\n\nVoulez-vous la télécharger et l'installer maintenant ?",
+    upToDate: "Vous utilisez déjà la dernière version.",
+    failed: "Échec de la mise à jour : {error}",
+    install: "Installer",
+    later: "Plus tard",
+  },
 
   /* ── Classification ───────────────────────────────────────── */
   classification: {

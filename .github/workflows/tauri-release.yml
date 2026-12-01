@@ -60,9 +60,9 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
-          tagName: ${{ github.ref_name }}
+          # Sur workflow_dispatch (branche) : tagName vide → build sans release.
+          tagName: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '' }}
           releaseName: 'UnRobot ${{ github.ref_name }}'
-          releaseDraft: true
           prerelease: false
           args: --bundles nsis,msi
           updaterJsonPreferNsis: true

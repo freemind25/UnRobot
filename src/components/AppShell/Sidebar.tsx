@@ -127,17 +127,17 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
             onClick={async () => {
               setUpdating(true);
               try {
-                await promptAndInstallUpdate();
+                await promptAndInstallUpdate(t);
               } finally {
                 setUpdating(false);
               }
             }}
             className="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg text-[10px] text-white/50 hover:text-white/60 hover:bg-white/[0.04] transition-colors font-machine focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-signal)] focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50"
-            aria-label="Vérifier les mises à jour"
-            title="Vérifier les mises à jour"
+            aria-label={t("updater.check")}
+            title={t("updater.check")}
           >
             <Download className="w-3.5 h-3.5 shrink-0" />
-            {!collapsed && <span>{updating ? "Mise à jour…" : "Mises à jour"}</span>}
+            {!collapsed && <span>{updating ? t("updater.updating") : t("updater.check")}</span>}
           </button>
         )}
         <button

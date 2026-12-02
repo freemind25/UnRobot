@@ -37,6 +37,18 @@ describe("dynamicRegistry", () => {
     expect(lastEntry()).toMatchObject({ op: "set", path: "metrics.burstiness.weight", value: 0.5 });
   });
 
+  it("overrides nested metric parameters", () => {
+    setMetricField("burstiness", "params.minWordsPerSentence", 7);
+
+    const metrics = getOverriddenMetrics() as Record<string, { params?: Record<string, number> }>;
+    expect(metrics.burstiness.params?.minWordsPerSentence).toBe(7);
+  });
+
+  it("ignores an override for an unknown metric", () => {
+    setMetricField("inconnue", "weight", 0.5);
+    expect(getOverriddenMetrics()).not.toHaveProperty("inconnue");
+  });
+
   it("removes a metric", () => {
     removeMetric("burstiness");
     const metrics = getOverriddenMetrics() as Record<string, Record<string, number>>;
@@ -55,6 +67,22 @@ describe("dynamicRegistry", () => {
     removeDetailRule(0);
     expect(lastEntry()).toMatchObject({ op: "remove", path: "detailRules.0" });
     expect(getOverlayCount()).toBe(3);
+  });
+
+  it("applies detail rule removals in range only", () => {
+    removeDetailRule(0);
+    removeDetailRule(999);
+    addDetailRule({ id: "after-removal" });
+
+    expect(getOverlay().entries.map(e => e.path)).toContain("detailRules.0");
+  });
+
+  it("applies checklist rule removals in range only", () => {
+    removeChecklistRule(0);
+    removeChecklistRule(999);
+    addChecklistRule({ id: "after-removal" });
+
+    expect(getOverlay().entries.map(e => e.path)).toContain("checklistRules.0");
   });
 
   it("records checklist rule add and remove", () => {

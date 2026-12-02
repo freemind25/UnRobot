@@ -347,4 +347,36 @@ Je recommande vivement si vous passez dans la région, le patron est hyper sympa
     const ids = analysisModules.map((m: { id: string }) => m.id);
     expect(ids).toContain("structuralUniformity");
   });
+
+  /* ═══════════════════════════════════════════════════════════════════
+     9. Branches complémentaires : espacement des titres, éléments
+     ═══════════════════════════════════════════════════════════════════ */
+
+  it("bonus intermédiaire pour des titres légèrement irréguliers (0 < CV < 0.4)", () => {
+    const blocks = [4, 5, 4, 5].map(n => "## Section\n\n" + Array(n).fill(UNIFORM_PARA).join(" "));
+    const text = blocks.join("\n\n");
+    const r = structuralUniformityModule.execute(text, buildCtx(text));
+
+    expect(r.data?.headingCount).toBe(4);
+    expect(r.data?.headingGapCV as number).toBeGreaterThan(0);
+    expect(r.data?.headingGapCV as number).toBeLessThan(0.4);
+  });
+
+  it("détecte la diversité des éléments structurels", () => {
+    const text = [
+      "# Titre",
+      "## Sous-titre",
+      "- point un",
+      "- point deux",
+      "1. premier",
+      "2. second",
+      "| a | b |",
+      "| - | - |",
+      "| 1 | 2 |",
+      ...Array(6).fill(UNIFORM_PARA),
+    ].join("\n\n");
+    const r = structuralUniformityModule.execute(text, buildCtx(text));
+
+    expect(r.data?.elementTypes).toBeGreaterThanOrEqual(3);
+  });
 });

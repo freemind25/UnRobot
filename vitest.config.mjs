@@ -51,10 +51,10 @@ export default defineConfig({
       thresholds: {
         // Valeurs volontairement basses: `autoUpdate` les relève au run complet.
         autoUpdate: (threshold) => Math.floor(threshold),
-        statements: 76,
+        statements: 77,
         branches: 68,
         functions: 70,
-        lines: 77,
+        lines: 78,
       },
     },
   },

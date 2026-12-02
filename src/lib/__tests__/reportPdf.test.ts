@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { AIAnalysisResult } from "../textAnalysis";
 import type { HumanizeStats } from "../humanizer";
 import { analyzeText } from "../textAnalysis";
@@ -6,59 +6,63 @@ import { downloadReportPDFNative, saveOwnerInfo, type ModuleContribution } from 
 
 // ── Mocks ───────────────────────────────────────────────────────────────────
 // jsPDF est importé dynamiquement par le module : on remplace la classe par un
-// double qui enregistre les appels de dessin, ce qui permet de vérifier le
-// contenu du document sans générer de vrai PDF.
+// double qui n'enregistre que le texte dessiné, la pagination et la sortie —
+// tout le reste de l'API de dessin n'a pas besoin d'être observé.
 
-const pdfMock = vi.hoisted(() => {
+const mock = vi.hoisted(() => {
   class MockJsPDF {
     internal = { pageSize: { getWidth: () => 210, getHeight: () => 297 } };
-    calls: string[] = [];
-    pages: number[] = [1];
-    fontSize = 10;
+    texts: string[] = [];
+    pageCount = 1;
+    setPageCalls = 0;
+    outputKind = "";
 
     constructor(public options?: unknown) {
-      pdfMock.instances.push(this);
+      mock.docs.push(this);
     }
 
-    setFont(family?: string, style?: string) { this.calls.push(`setFont:${family}:${style}`); return this; }
-    setFontSize(size: number) { this.fontSize = size; this.calls.push(`setFontSize:${size}`); return this; }
-    setTextColor(...args: unknown[]) { this.calls.push(`setTextColor:${args.join(",")}`); return this; }
-    setFillColor(...args: unknown[]) { this.calls.push(`setFillColor:${args.join(",")}`); return this; }
-    setDrawColor(...args: unknown[]) { this.calls.push(`setDrawColor:${args.join(",")}`); return this; }
-    setLineWidth(w: number) { this.calls.push(`setLineWidth:${w}`); return this; }
-    line() { this.calls.push("line"); return this; }
-    rect() { this.calls.push("rect"); return this; }
-    roundedRect() { this.calls.push("roundedRect"); return this; }
-    circle() { this.calls.push("circle"); return this; }
-    text(t: string) { this.calls.push(`text:${t}`); return this; }
-    getTextWidth(t: string) { return t.length * this.fontSize * 0.5; }
-    addPage() { this.pages.push(this.pages.length + 1); this.calls.push("addPage"); return this; }
-    getNumberOfPages() { return this.pages.length; }
-    setPage(p: number) { this.calls.push(`setPage:${p}`); return this; }
+    // API de dessin : volontairement inerte.
+    setFont() {}
+    setFontSize() {}
+    setTextColor() {}
+    setFillColor() {}
+    setDrawColor() {}
+    setLineWidth() {}
+    line() {}
+    rect() {}
+    roundedRect() {}
+    circle() {}
+
+    text(t: string) { this.texts.push(t); }
+    /** Largeur indépendante de la police : suffit pour le retour à la ligne. */
+    getTextWidth(t: string) { return t.length * 4; }
+    addPage() { this.pageCount += 1; }
+    getNumberOfPages() { return this.pageCount; }
+    setPage() { this.setPageCalls += 1; }
     output(kind: string) {
-      this.calls.push(`output:${kind}`);
+      this.outputKind = kind;
       return new Blob(["%PDF-1.4"], { type: "application/pdf" });
     }
   }
-  return { instances: [] as InstanceType<typeof MockJsPDF>[], MockJsPDF };
+
+  return {
+    docs: [] as InstanceType<typeof MockJsPDF>[],
+    MockJsPDF,
+    downloadBlob: vi.fn(),
+    toast: { success: vi.fn() },
+    model: { state: "ready" as string, info: null as unknown },
+  };
 });
 
-const downloadBlobMock = vi.hoisted(() => vi.fn());
-const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
-const modelMock = vi.hoisted(() => ({
-  state: "ready" as string,
-  info: null as unknown,
-}));
-
-vi.mock("jspdf", () => ({ jsPDF: pdfMock.MockJsPDF }));
-vi.mock("sonner", () => ({ toast: toastMock }));
+vi.mock("jspdf", () => ({ jsPDF: mock.MockJsPDF }));
+vi.mock("sonner", () => ({ toast: mock.toast }));
 vi.mock("../ml/modelService", () => ({
-  getModelState: () => modelMock.state,
-  getModelInfo: () => modelMock.info,
+  getModelState: () => mock.model.state,
+  getModelInfo: () => mock.model.info,
 }));
 vi.mock("../utils", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../utils")>();
-  return { ...actual, downloadBlob: downloadBlobMock };
+  return { ...actual, downloadBlob: mock.downloadBlob };
 });
 
 // ── Fixtures ────────────────────────────────────────────────────────────────
@@ -108,31 +112,23 @@ const HUMANIZE: HumanizeStats = {
   zipPyEntropy: 63,
   humanScoreTriColor: "humain",
   semanticFidelity: 91,
-  wordDelta: -7,
+  wordDelta: 9,
   fiveGramBreakage: 4,
 };
 
 function lastDoc() {
-  return pdfMock.instances[pdfMock.instances.length - 1];
-}
-
-function texts(doc: { calls: string[] }): string[] {
-  return doc.calls.filter((c) => c.startsWith("text:")).map((c) => c.slice(5));
+  return mock.docs[mock.docs.length - 1];
 }
 
 // ── Tests ───────────────────────────────────────────────────────────────────
 
 beforeEach(() => {
-  pdfMock.instances.length = 0;
-  downloadBlobMock.mockClear();
-  toastMock.success.mockClear();
+  mock.docs.length = 0;
+  mock.downloadBlob.mockClear();
+  mock.toast.success.mockClear();
   localStorage.clear();
-  modelMock.state = "ready";
-  modelMock.info = { name: "Modele de secours", version: "2", source: "builtin" };
-});
-
-afterEach(() => {
-  localStorage.clear();
+  mock.model.state = "ready";
+  mock.model.info = { name: "Modele de secours", version: "2", source: "builtin" };
 });
 
 describe("downloadReportPDFNative", () => {
@@ -170,48 +166,47 @@ describe("downloadReportPDFNative", () => {
     await downloadReportPDFNative({
       generatedAt: "2026-03-04T10:30:00.000Z",
       text: LONG_TEXT,
-      analysis: analysis ?? null,
-      humanize: { ...HUMANIZE, wordDelta: 9 },
+      analysis,
+      humanize: HUMANIZE,
       moduleContributions: buildContributions(30),
     });
 
     const doc = lastDoc();
-    const content = texts(doc);
+    const text = doc.texts;
 
     expect(doc.options).toMatchObject({ orientation: "portrait", unit: "mm", format: "a4" });
-    expect(content).toContain("Rapport d'Analyse IA");
-    expect(content.some((t) => t.includes("Proprietaire : Unite Qualite | qa@example.org"))).toBe(true);
-    expect(content.some((t) => t.includes("Reference : RAP-2026-001"))).toBe(true);
-    expect(content.some((t) => t.includes("AVERTISSEMENT — Mode de secours actif"))).toBe(true);
-    expect(content.some((t) => t.includes("ALERTTE CONTOURNEMENT"))).toBe(true);
-    expect(content.some((t) => t.includes("Signaux actifs : Homoglyphes"))).toBe(true);
-    expect(content).toContain("Decomposition du Score");
-    expect(content).toContain("Total composite");
-    expect(content).toContain("Detail des Scores LIC");
-    expect(content).toContain("Humanisation");
-    expect(content.some((t) => t.includes("Variation de mots : +9"))).toBe(true);
-    expect(content).toContain("Empreinte de Style");
-    expect(content).toContain("Classification");
-    expect(content).toContain("Texte genere par IA");
-    expect(content).toContain("Problemes detectes (20)");
-    expect(content).toContain("Texte analyse");
-    expect(content).toContain("Forte suspicion IA");
+    expect(text).toContain("Rapport d'Analyse IA");
+    expect(text.some((t) => t.includes("Proprietaire : Unite Qualite | qa@example.org"))).toBe(true);
+    expect(text.some((t) => t.includes("Reference : RAP-2026-001"))).toBe(true);
+    expect(text.some((t) => t.includes("AVERTISSEMENT — Mode de secours actif"))).toBe(true);
+    expect(text.some((t) => t.includes("ALERTTE CONTOURNEMENT"))).toBe(true);
+    expect(text.some((t) => t.includes("Signaux actifs : Homoglyphes"))).toBe(true);
+    expect(text).toContain("Decomposition du Score");
+    expect(text).toContain("Total composite");
+    expect(text).toContain("Detail des Scores LIC");
+    expect(text).toContain("Humanisation");
+    expect(text.some((t) => t.includes("Variation de mots : +9"))).toBe(true);
+    expect(text).toContain("Empreinte de Style");
+    expect(text).toContain("Classification");
+    expect(text).toContain("Texte genere par IA");
+    expect(text).toContain("Problemes detectes (20)");
+    expect(text).toContain("Texte analyse");
+    expect(text).toContain("Forte suspicion IA");
 
     // Pagination : plusieurs pages, chacune avec son en-tete/pied de page.
-    expect(doc.pages.length).toBeGreaterThan(1);
-    const totalPages = doc.pages.length;
-    expect(content.filter((t) => t === `Page ${totalPages}/${totalPages}`)).toHaveLength(totalPages);
-    expect(doc.calls.filter((c) => c.startsWith("setPage:"))).toHaveLength(totalPages);
+    expect(doc.pageCount).toBeGreaterThan(1);
+    expect(text.filter((t) => t === `Page ${doc.pageCount}/${doc.pageCount}`)).toHaveLength(doc.pageCount);
+    expect(doc.setPageCalls).toBe(doc.pageCount);
 
     // Les libelles trop longs sont tronques.
-    expect(content.some((t) => t.includes(".."))).toBe(true);
+    expect(text.some((t) => t.includes(".."))).toBe(true);
 
-    expect(downloadBlobMock).toHaveBeenCalledOnce();
-    const [blob, filename] = downloadBlobMock.mock.calls[0];
+    expect(mock.downloadBlob).toHaveBeenCalledOnce();
+    const [blob, filename] = mock.downloadBlob.mock.calls[0];
     expect(blob).toBeInstanceOf(Blob);
     expect(filename).toBe("rapport-unrobot-RAP-2026-001.pdf");
-    expect(toastMock.success).toHaveBeenCalledWith("Rapport PDF telecharge");
-    expect(doc.calls).toContain("output:blob");
+    expect(doc.outputKind).toBe("blob");
+    expect(mock.toast.success).toHaveBeenCalledWith("Rapport PDF telecharge");
   });
 
   it("truncates an excerpt longer than 1500 characters", async () => {
@@ -224,8 +219,7 @@ describe("downloadReportPDFNative", () => {
       humanize: null,
     });
 
-    const content = texts(lastDoc());
-    expect(content.some((t) => t.endsWith("..."))).toBe(true);
+    expect(lastDoc().texts.some((t) => t.endsWith("..."))).toBe(true);
   });
 
   it("uses the built-in defaults when no analysis and no owner are stored", async () => {
@@ -236,22 +230,22 @@ describe("downloadReportPDFNative", () => {
       humanize: null,
     });
 
-    const content = texts(lastDoc());
+    const text = lastDoc().texts;
 
-    expect(content.some((t) => t.includes("Aucune analyse disponible"))).toBe(true);
-    expect(content.some((t) => t.includes("Proprietaire : Utilisateur UnRobot"))).toBe(true);
-    expect(content.some((t) => t.startsWith("Reference : UR-"))).toBe(true);
+    expect(text.some((t) => t.includes("Aucune analyse disponible"))).toBe(true);
+    expect(text.some((t) => t.includes("Proprietaire : Utilisateur UnRobot"))).toBe(true);
+    expect(text.some((t) => t.startsWith("Reference : UR-"))).toBe(true);
     // Le bandeau de mode de secours depend du modele, pas de l'analyse.
-    expect(content.some((t) => t.includes("AVERTISSEMENT"))).toBe(true);
-    expect(content).not.toContain("Humanisation");
+    expect(text.some((t) => t.includes("AVERTISSEMENT"))).toBe(true);
+    expect(text).not.toContain("Humanisation");
     // Texte court : pas de troncature de l'extrait.
-    expect(content.some((t) => t.endsWith("..."))).toBe(false);
-    expect(downloadBlobMock).toHaveBeenCalledOnce();
+    expect(text.some((t) => t.endsWith("..."))).toBe(false);
+    expect(mock.downloadBlob).toHaveBeenCalledOnce();
   });
 
   it("prints the active model version when the ONNX model is loaded", async () => {
-    modelMock.state = "loading";
-    modelMock.info = { name: "XGBoost", version: "3", source: "onnx" };
+    mock.model.state = "loading";
+    mock.model.info = { name: "XGBoost", version: "3", source: "onnx" };
 
     await downloadReportPDFNative({
       generatedAt: "2026-03-04T10:30:00.000Z",
@@ -261,15 +255,15 @@ describe("downloadReportPDFNative", () => {
       moduleContributions: [],
     });
 
-    const content = texts(lastDoc());
-    expect(content.some((t) => t.includes("Modele : XGBoost (v3)"))).toBe(true);
-    expect(content.some((t) => t.includes("Suspicion moderee"))).toBe(true);
-    expect(content).not.toContain("Decomposition du Score");
+    const text = lastDoc().texts;
+    expect(text.some((t) => t.includes("Modele : XGBoost (v3)"))).toBe(true);
+    expect(text.some((t) => t.includes("Suspicion moderee"))).toBe(true);
+    expect(text).not.toContain("Decomposition du Score");
   });
 
   it("omits the model banner when no model info is available", async () => {
-    modelMock.state = "idle";
-    modelMock.info = null;
+    mock.model.state = "idle";
+    mock.model.info = null;
 
     await downloadReportPDFNative({
       generatedAt: "2026-03-04T10:30:00.000Z",
@@ -278,11 +272,11 @@ describe("downloadReportPDFNative", () => {
       humanize: { ...HUMANIZE, wordDelta: -3 },
     });
 
-    const content = texts(lastDoc());
-    expect(content.some((t) => t.includes("Modele :"))).toBe(false);
-    expect(content.some((t) => t.includes("AVERTISSEMENT"))).toBe(false);
-    expect(content.some((t) => t.includes("Ecriture humaine probable"))).toBe(true);
-    expect(content.some((t) => t.includes("Variation de mots : -3"))).toBe(true);
+    const text = lastDoc().texts;
+    expect(text.some((t) => t.includes("Modele :"))).toBe(false);
+    expect(text.some((t) => t.includes("AVERTISSEMENT"))).toBe(false);
+    expect(text.some((t) => t.includes("Ecriture humaine probable"))).toBe(true);
+    expect(text.some((t) => t.includes("Variation de mots : -3"))).toBe(true);
   });
 
   it("falls back to the default owner when the stored JSON is invalid", async () => {
@@ -295,10 +289,10 @@ describe("downloadReportPDFNative", () => {
       humanize: null,
     });
 
-    const content = texts(lastDoc());
-    expect(content.some((t) => t.includes("Proprietaire : Utilisateur UnRobot"))).toBe(true);
+    const text = lastDoc().texts;
+    expect(text.some((t) => t.includes("Proprietaire : Utilisateur UnRobot"))).toBe(true);
     // Le pied de page n'affiche pas le nom par defaut.
-    expect(content.filter((t) => t === "Utilisateur UnRobot")).toHaveLength(0);
+    expect(text.filter((t) => t === "Utilisateur UnRobot")).toHaveLength(0);
   });
 });
 

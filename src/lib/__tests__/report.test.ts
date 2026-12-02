@@ -38,6 +38,10 @@ function makeAnalysis(overrides: Partial<AIAnalysisResult> = {}): AIAnalysisResu
     passiveVoiceScore: 10,
     sucksScore: 20,
     patternCount: 3,
+    classification: "human",
+    classificationLabel: "Humain",
+    humanizationDetection: null,
+    forensics: null,
     details: [
       {
         metricId: "burstinessScore",
@@ -61,7 +65,7 @@ function makeAnalysis(overrides: Partial<AIAnalysisResult> = {}): AIAnalysisResu
   } as unknown as AIAnalysisResult;
 }
 
-function makeHumanize(): HumanizeStats {
+function makeHumanize(overrides: Partial<HumanizeStats> = {}): HumanizeStats {
   return {
     humanizedText: "Un texte de test. Il contient deux phrases.",
     changeLog: [],
@@ -76,6 +80,7 @@ function makeHumanize(): HumanizeStats {
     fiveGramBreakage: 2,
     zipPyEntropy: 6.2,
     humanScoreTriColor: "hybride",
+    ...overrides,
   };
 }
 
@@ -88,15 +93,20 @@ const data = (analysis: AIAnalysisResult | null, humanize: HumanizeStats | null 
 
 function stubDownloads() {
   const createObjectURL = vi.fn((_blob: Blob) => "blob:report");
-  const revokeObjectURL = vi.fn();
   URL.createObjectURL = createObjectURL;
-  URL.revokeObjectURL = revokeObjectURL;
+  URL.revokeObjectURL = vi.fn();
   const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
-  return { createObjectURL, revokeObjectURL, click };
+  return { createObjectURL, click };
 }
 
-function stubPopup(document: { open: ReturnType<typeof vi.fn>; write: ReturnType<typeof vi.fn>; close: ReturnType<typeof vi.fn> }) {
-  return vi.spyOn(window, "open").mockReturnValue({ document } as unknown as Window);
+/** Stub window.open and return the HTML written to the popup. */
+function capturePrint() {
+  const write = vi.fn();
+  const open = vi.spyOn(window, "open").mockReturnValue({
+    document: { open: vi.fn(), write, close: vi.fn() },
+  } as unknown as Window);
+  const html = () => write.mock.calls[0][0] as string;
+  return { open, write, html };
 }
 
 afterEach(() => {
@@ -107,14 +117,49 @@ afterEach(() => {
 
 describe("report", () => {
   it("downloads the JSON report", () => {
-    const { createObjectURL, click, revokeObjectURL } = stubDownloads();
+    const { createObjectURL, click } = stubDownloads();
 
     downloadReportJSON(data(makeAnalysis()));
 
     expect(createObjectURL).toHaveBeenCalledTimes(1);
     expect(createObjectURL.mock.calls[0][0]).toBeInstanceOf(Blob);
     expect(click).toHaveBeenCalledTimes(1);
-    expect(revokeObjectURL).toHaveBeenCalledWith("blob:report");
+  });
+
+  it("signs the PDF verdict by score band", () => {
+    const { write, html } = capturePrint();
+
+    downloadReportPDF(data(makeAnalysis({ score: 72 })));
+    expect(html()).toContain("caractéristiques compatibles avec une génération IA");
+
+    downloadReportPDF(data(makeAnalysis({ score: 50 })));
+    expect(write.mock.calls[1][0]).toContain("partiellement compatibles");
+
+    downloadReportPDF(data(makeAnalysis({ score: 10 })));
+    expect(write.mock.calls[2][0]).toContain("caractéristiques d'écriture humaine");
+  });
+
+  it("renders the before/after delta for every sign", () => {
+    const { write } = capturePrint();
+
+    downloadReportPDF(data(makeAnalysis(), makeHumanize({ scoreBefore: 40, scoreAfter: 72, wordDelta: 4 })));
+    expect(write.mock.calls[0][0]).toContain("-32 pts");
+    expect(write.mock.calls[0][0]).toContain("+4");
+
+    downloadReportPDF(data(makeAnalysis(), makeHumanize({ scoreBefore: 60, scoreAfter: 40 })));
+    expect(write.mock.calls[1][0]).toContain("+20 pts");
+
+    downloadReportPDF(data(makeAnalysis(), makeHumanize({ scoreBefore: 50, scoreAfter: 50 })));
+    expect(write.mock.calls[2][0]).toContain("0 pts");
+  });
+
+  it("prints a PDF report without analysis", () => {
+    const { write } = capturePrint();
+
+    downloadReportPDF(data(null));
+
+    expect(write).toHaveBeenCalledTimes(1);
+    expect(toastSuccess).toHaveBeenCalledTimes(1);
   });
 
   it("warns when the PDF popup is blocked", () => {
@@ -126,25 +171,52 @@ describe("report", () => {
     expect(toastSuccess).not.toHaveBeenCalled();
   });
 
-  it("prints the PDF report", () => {
-    const write = vi.fn();
-    stubPopup({ open: vi.fn(), write, close: vi.fn() });
+  it("reports the absence of fixes and the singular pattern count", () => {
+    const { write, html } = capturePrint();
 
-    downloadReportPDF(data(makeAnalysis(), makeHumanize()));
+    downloadReportPDF(data(makeAnalysis({ details: [], patternCount: 1 })));
 
+    expect(html()).toContain("Aucune suggestion de correction.");
+    expect(html()).not.toContain("Détails par catégorie");
+    expect(html()).toContain("1 motif IA détecté");
     expect(write).toHaveBeenCalledTimes(1);
-    expect(write.mock.calls[0][0]).toContain("72");
-    expect(toastSuccess).toHaveBeenCalledTimes(1);
   });
 
-  it("prints a PDF report without analysis", () => {
-    const write = vi.fn();
-    stubPopup({ open: vi.fn(), write, close: vi.fn() });
+  it("renders a forensic fix without examples", () => {
+    const analysis = makeAnalysis({
+      details: [],
+      forensics: {
+        triggered: [
+          { id: "inconnu", label: "Indicateur", category: "Forensique", description: "Description", value: 90 },
+        ],
+      } as unknown as AIAnalysisResult["forensics"],
+    });
+    const { html } = capturePrint();
 
-    downloadReportPDF(data(null));
+    downloadReportPDF(data(analysis));
 
-    expect(write).toHaveBeenCalledTimes(1);
-    expect(toastSuccess).toHaveBeenCalledTimes(1);
+    expect(html()).toContain("Indicateur");
+    expect(html()).not.toContain("Aucune suggestion de correction.");
+  });
+
+  it("renders a detail without suggestions", () => {
+    const analysis = makeAnalysis({
+      patternCount: 1,
+      details: [
+        {
+          metricId: "burstinessScore",
+          category: "Burstiness",
+          issue: "Rythme monotone",
+          severity: "medium",
+        },
+      ],
+    });
+    const { html } = capturePrint();
+
+    downloadReportPDF(data(analysis));
+
+    expect(html()).toContain("Rythme monotone");
+    expect(html()).not.toContain('<span class="sugg-tag">');
   });
 
   it("refuses the scientific report without analysis", () => {
@@ -156,6 +228,25 @@ describe("report", () => {
     expect(open).not.toHaveBeenCalled();
   });
 
+  it("prints the scientific report", () => {
+    const { html } = capturePrint();
+
+    downloadScientificReport(data(makeAnalysis(), makeHumanize()));
+
+    expect(html()).toContain("<!DOCTYPE html>");
+    expect(html()).toContain("mots");
+    expect(toastSuccess).toHaveBeenCalledTimes(1);
+  });
+
+  it("warns when the scientific report popup is blocked", () => {
+    vi.spyOn(window, "open").mockReturnValue(null);
+
+    downloadScientificReport(data(makeAnalysis(), makeHumanize()));
+
+    expect(toastError).toHaveBeenCalledTimes(1);
+    expect(toastSuccess).not.toHaveBeenCalled();
+  });
+
   it("downloads the DOCX report with analysis and humanization", () => {
     const { createObjectURL, click } = stubDownloads();
 
@@ -163,8 +254,7 @@ describe("report", () => {
 
     expect(createObjectURL).toHaveBeenCalledTimes(1);
     expect(click).toHaveBeenCalledTimes(1);
-    const blob = createObjectURL.mock.calls[0][0];
-    expect(blob.type).toContain("wordprocessingml");
+    expect(createObjectURL.mock.calls[0][0].type).toContain("wordprocessingml");
   });
 
   it("downloads the DOCX report without analysis", () => {

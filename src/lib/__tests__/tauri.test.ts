@@ -31,13 +31,8 @@ afterEach(() => {
 
 describe("tauri bridge", () => {
   describe("web mode", () => {
-    beforeEach(() => setTauriMode(false));
-
-    it("reports that it is not running in Tauri", () => {
-      expect(isTauri()).toBe(false);
-    });
-
     it("rejects command invocations", async () => {
+      expect(isTauri()).toBe(false);
       await expect(readDocument("a.txt")).rejects.toThrow('Tauri command "read_document" called in web mode');
       await expect(saveDocument("a.txt", "x")).rejects.toThrow("called in web mode");
       expect(invoke).not.toHaveBeenCalled();

@@ -55,6 +55,20 @@ describe("analyzeRetrievalComposition", () => {
       expect(result.ratio).toBeLessThanOrEqual(1);
     }
   });
+
+  it("clamps retrieval score at 100 for marker-saturated text", () => {
+    // Dix repetitions du meme paragraphe factuel : les comptes bruts de marqueurs
+    // depassent largement 100 une fois ponderes, le score doit rester borne.
+    const saturated = Array(40).fill(FACTUAL_TEXT).join(" ");
+    const result = analyzeRetrievalComposition(saturated);
+
+    expect(result.signals[0].value).toBeGreaterThan(100);
+    expect(result.retrievalScore).toBe(100);
+    expect(result.retrievalScore).toBeLessThanOrEqual(100);
+    expect(result.compositionScore).toBeLessThanOrEqual(100);
+    expect(result.ratio).toBeGreaterThanOrEqual(0);
+    expect(result.ratio).toBeLessThanOrEqual(1);
+  });
 });
 
 describe("modRetrievalComposition", () => {

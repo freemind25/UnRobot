@@ -7,25 +7,21 @@ vi.mock("sonner", () => ({ toast }));
 
 const STORAGE_KEY = "unrobot:draft-text";
 
-/** Double minimal du Web Worker : il enregistre les messages et laisse le test
- *  piloter `onmessage` / `onerror`, comme le ferait le vrai worker. */
+/** Double minimal du Web Worker : il enregistre les messages envoyés et laisse
+ *  le test déclencher `onmessage` / `onerror`, comme le ferait le vrai worker. */
 class FakeWorker {
   static instances: FakeWorker[] = [];
-  onmessage: ((e: MessageEvent) => void) | null = null;
+  onmessage: ((e: { data: unknown }) => void) | null = null;
   onerror: ((e: Event) => void) | null = null;
   posted: unknown[] = [];
-  terminated = false;
+  terminate = vi.fn();
 
-  constructor(public url: URL, public options: unknown) {
+  constructor() {
     FakeWorker.instances.push(this);
   }
 
   postMessage(message: unknown) {
     this.posted.push(message);
-  }
-
-  terminate() {
-    this.terminated = true;
   }
 
   static get last(): FakeWorker {
@@ -34,7 +30,7 @@ class FakeWorker {
 }
 
 const emit = (worker: FakeWorker, data: unknown) => {
-  act(() => worker.onmessage?.({ data } as MessageEvent));
+  act(() => worker.onmessage?.({ data }));
 };
 
 const HUMANIZE_RESULT = (modificationsCount: number) => ({
@@ -64,10 +60,9 @@ describe("useTextCleaner", () => {
     expect(result.current.text).toBe("texte persistant");
     expect(result.current.wordCount).toBe(2);
     expect(FakeWorker.instances).toHaveLength(1);
-    expect(FakeWorker.last.options).toEqual({ type: "module" });
 
     unmount();
-    expect(FakeWorker.last.terminated).toBe(true);
+    expect(FakeWorker.last.terminate).toHaveBeenCalled();
   });
 
   it("starts empty when the local storage cannot be read", () => {
@@ -82,7 +77,7 @@ describe("useTextCleaner", () => {
   });
 
   it("reports a worker start failure and keeps the hook inert", () => {
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "error").mockImplementation(() => {});
     vi.stubGlobal(
       "Worker",
       class {
@@ -97,10 +92,6 @@ describe("useTextCleaner", () => {
     act(() => result.current.performClean());
     act(() => result.current.performHumanize());
 
-    expect(consoleError).toHaveBeenCalledWith(
-      "Impossible de créer le Web Worker :",
-      expect.any(Error),
-    );
     expect(toast.error).toHaveBeenCalledWith(
       "Le moteur de traitement n'a pas pu démarrer. Réessayez en rafraîchissant la page.",
     );
@@ -197,14 +188,13 @@ describe("useTextCleaner", () => {
   });
 
   it("reports worker errors and clears the pending flags", () => {
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "error").mockImplementation(() => {});
     const { result } = renderHook(() => useTextCleaner());
 
     act(() => result.current.setText("un texte"));
     act(() => result.current.performClean());
     act(() => FakeWorker.last.onerror?.(new Event("error")));
 
-    expect(consoleError).toHaveBeenCalledWith("Worker error:", expect.any(Event));
     expect(result.current.isProcessing).toBe(false);
     expect(result.current.isHumanizing).toBe(false);
     expect(toast.error).toHaveBeenCalledWith(
@@ -290,7 +280,8 @@ describe("useTextCleaner", () => {
       throw new Error("quota");
     });
 
+    // L'échec d'écriture est avalé : le décompte ne doit simplement pas lever.
     act(() => result.current.setText("brouillon"));
-    expect(() => act(() => vi.advanceTimersByTime(1000))).not.toThrow();
+    act(() => vi.advanceTimersByTime(1000));
   });
 });

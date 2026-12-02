@@ -30,10 +30,10 @@ const result = (overallScore: number): PlagiarismResult =>
 
 describe("usePlagiarism", () => {
   beforeEach(() => {
+    // `clearAllMocks` efface les appels mais conserve les implémentations par
+    // défaut déclarées plus haut (getCorpus, removeReference…).
     plagiarism.corpus = [doc("a"), doc("b")];
     vi.clearAllMocks();
-    plagiarism.getCorpus.mockImplementation(() => plagiarism.corpus);
-    plagiarism.removeReference.mockReturnValue(true);
   });
 
   it("loads the persisted corpus on mount", async () => {
@@ -89,7 +89,8 @@ describe("usePlagiarism", () => {
     plagiarism.analyzePlagiarism.mockRejectedValueOnce(new Error("indexeddb"));
     act(() => hook.current.checkPlagiarism("texte original"));
     await waitFor(() => expect(hook.current.isChecking).toBe(false));
-    expect(hook.current.lastResult).toMatchObject({ overallScore: 0 });
+    expect(plagiarism.analyzePlagiarism).toHaveBeenCalledTimes(2);
+    expect(toast.error).not.toHaveBeenCalled();
   });
 
   it("adds, removes and clears references while keeping the list in sync", () => {

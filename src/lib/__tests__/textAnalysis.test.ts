@@ -16,21 +16,32 @@ describe("textAnalysis", () => {
 
     const contributions = computeModuleContributions(result);
 
+    const expectedScores: Record<string, number> = {
+      burstiness: result.burstinessScore,
+      transition: result.transitionScore,
+      perfection: result.perfectionScore,
+      voice: result.voiceScore,
+      perplexity: result.perplexityScore,
+      vocabulary: result.vocabularyScore,
+      depth: result.depthScore,
+      structure: result.structureScore,
+      semanticRepetition: result.semanticRepetitionScore,
+      personalization: result.personalizationScore,
+      paraphrase: result.paraphraseScore,
+      style: result.styleScore,
+      questionAvoidance: result.questionAvoidanceScore,
+      orthographicPerfection: result.orthographicPerfectionScore,
+    };
+
     expect(contributions).toHaveLength(14);
-    expect(contributions.map(c => c.id)).toEqual([
-      "burstiness", "transition", "perfection", "voice", "perplexity", "vocabulary",
-      "depth", "structure", "semanticRepetition", "personalization", "paraphrase",
-      "style", "questionAvoidance", "orthographicPerfection",
-    ]);
+    expect(contributions.map(c => c.id)).toEqual(Object.keys(expectedScores));
     for (const contribution of contributions) {
-      expect(contribution.score).toBe(Math.round(contribution.score));
-      expect(typeof contribution.weight).toBe("number");
+      expect(contribution.score).toBe(Math.round(expectedScores[contribution.id]));
       expect(contribution.contribution).toBeCloseTo(
         Math.round(contribution.score * contribution.weight * 10) / 10,
         5,
       );
     }
-    expect(contributions[0].score).toBe(Math.round(result.burstinessScore));
     expect(contributions[0].label).toBe("Burstiness");
   });
 
@@ -56,12 +67,19 @@ describe("textAnalysis", () => {
     expect(rrf.humanizationScore).toBe(100 - rrf.score);
     expect(weighted.score).toBeGreaterThanOrEqual(0);
     expect(weighted.score).toBeLessThanOrEqual(100);
+    // The flag must select a different fusion of the same module scores.
     expect(rrf.score).not.toBe(weighted.score);
   });
 
   it("ignores corrupted feature flags", () => {
-    localStorage.setItem(FLAGS_KEY, "{bad");
+    localStorage.setItem(FLAGS_KEY, JSON.stringify([{ id: "rrf-fusion", enabled: false }]));
+    const expected = analyzeText(TEXT).score;
 
-    expect(analyzeText(TEXT).score).toBeGreaterThanOrEqual(0);
+    localStorage.setItem(FLAGS_KEY, "{bad");
+    const actual = analyzeText(TEXT).score;
+
+    expect(actual).toBe(expected);
+    expect(actual).toBeGreaterThanOrEqual(0);
+    expect(actual).toBeLessThanOrEqual(100);
   });
 });

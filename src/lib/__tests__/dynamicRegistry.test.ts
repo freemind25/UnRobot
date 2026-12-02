@@ -11,101 +11,137 @@ import {
   exportOverlay, importOverlay, applyPackData,
 } from "../knowledge/dynamicRegistry";
 
-describe("dynamicRegistry", () => {
-  beforeEach(() => localStorage.clear());
+const lastEntry = () => {
+  const entries = getOverlay().entries;
+  return entries[entries.length - 1];
+};
 
-  it("getOverriddenMetrics returns base metrics", () => {
-    const m = getOverriddenMetrics();
-    expect(m).toBeDefined();
-    expect(Object.keys(m).length).toBeGreaterThan(0);
+describe("dynamicRegistry", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    resetOverlay();
   });
 
-  it("setMetricField records overlay", () => {
+  it("returns the static metrics when no overlay exists", () => {
+    const metrics = getOverriddenMetrics() as Record<string, Record<string, number>>;
+    expect(hasOverlay()).toBe(false);
+    expect(metrics.burstiness.weight).toBe(0.13);
+  });
+
+  it("overrides a metric field", () => {
     setMetricField("burstiness", "weight", 0.5);
+
     expect(hasOverlay()).toBe(true);
     expect(getOverlayCount()).toBe(1);
-    const m = getOverriddenMetrics() as any;
-    expect(m.burstiness.weight).toBe(0.5);
+    expect((getOverriddenMetrics() as Record<string, Record<string, number>>).burstiness.weight).toBe(0.5);
+    expect(lastEntry()).toMatchObject({ op: "set", path: "metrics.burstiness.weight", value: 0.5 });
   });
 
-  it("removeMetric deletes", () => {
+  it("removes a metric", () => {
     removeMetric("burstiness");
-    const m = getOverriddenMetrics() as any;
-    expect(m.burstiness).toBeUndefined();
+    const metrics = getOverriddenMetrics() as Record<string, Record<string, number>>;
+    expect(metrics.burstiness).toBeUndefined();
+    expect(lastEntry()).toMatchObject({ op: "remove", path: "metrics.burstiness" });
   });
 
-  it("detail rules add/remove/update", () => {
+  it("records detail rule add, update and remove", () => {
     addDetailRule({ id: "r1" });
-    const rules1 = (getOverriddenMetrics && true) ? null : null;
-    // check overlay count increased
-    expect(getOverlayCount()).toBeGreaterThan(0);
+    expect(lastEntry().path).toMatch(/^detailRules\.\d+$/);
+    expect(lastEntry().value).toEqual({ id: "r1" });
+
     updateDetailRule(0, { id: "r2" });
+    expect(lastEntry()).toMatchObject({ op: "set", path: "detailRules.0", value: { id: "r2" } });
+
     removeDetailRule(0);
-    expect(true).toBe(true);
+    expect(lastEntry()).toMatchObject({ op: "remove", path: "detailRules.0" });
+    expect(getOverlayCount()).toBe(3);
   });
 
-  it("checklist rules add/remove", () => {
+  it("records checklist rule add and remove", () => {
     addChecklistRule({ id: "c1" });
+    expect(lastEntry().path).toMatch(/^checklistRules\.\d+$/);
+
     removeChecklistRule(0);
-    expect(true).toBe(true);
+    expect(lastEntry()).toMatchObject({ op: "remove", path: "checklistRules.0" });
   });
 
-  it("patterns add/remove", () => {
+  it("records pattern add and remove", () => {
     addPattern({ id: "p1" });
+    expect(lastEntry().path).toBe("patterns.added.0");
+
     removeAddedPattern(0);
-    expect(true).toBe(true);
+    expect(lastEntry()).toMatchObject({ op: "remove", path: "patterns.added.0" });
   });
 
-  it("ai phrases add/remove", () => {
+  it("records AI phrase add and remove", () => {
     addAiPhrase({ phrase: "foo", weight: 1 });
+    expect(lastEntry().path).toBe("phrases.added.0");
+
     removeAddedPhrase(0);
-    expect(true).toBe(true);
+    expect(lastEntry()).toMatchObject({ op: "remove", path: "phrases.added.0" });
   });
 
-  it("connectors add/remove", () => {
+  it("records connector add and remove", () => {
     addConnector({ connector: "x", weight: 1 });
+    expect(lastEntry().path).toBe("connectors.added.0");
+
     removeAddedConnector(0);
-    expect(true).toBe(true);
+    expect(lastEntry()).toMatchObject({ op: "remove", path: "connectors.added.0" });
   });
 
-  it("resetOverlay clears", () => {
+  it("resets the overlay", () => {
     setMetricField("burstiness", "weight", 0.5);
     expect(hasOverlay()).toBe(true);
+
     resetOverlay();
     expect(hasOverlay()).toBe(false);
     expect(getOverlayCount()).toBe(0);
   });
 
-  it("export/import overlay", () => {
+  it("round-trips the overlay through export and import", () => {
     setMetricField("burstiness", "weight", 0.7);
     const json = exportOverlay();
     resetOverlay();
-    const res = importOverlay(json);
-    expect(res.success).toBe(true);
+
+    expect(importOverlay(json)).toEqual({ success: true });
     expect(hasOverlay()).toBe(true);
+    expect(lastEntry()).toMatchObject({ path: "metrics.burstiness.weight", value: 0.7 });
   });
 
-  it("importOverlay invalid", () => {
-    expect(importOverlay("{bad").success).toBe(false);
-    expect(importOverlay(JSON.stringify({ version: "1", entries: "nope" })).success).toBe(false);
+  it("rejects invalid overlays", () => {
+    expect(importOverlay("{bad")).toEqual({ success: false, error: "JSON invalide" });
+    expect(importOverlay(JSON.stringify({ version: "1", entries: "nope" })))
+      .toEqual({ success: false, error: "Format d'overlay invalide" });
+    expect(importOverlay(JSON.stringify({ entries: [] }))).toMatchObject({ success: false });
+    expect(hasOverlay()).toBe(false);
   });
 
-  it("applyPackData applies metrics/rules/patterns/phrases/connectors", () => {
-    const data = {
+  it("applies every section of a knowledge pack", () => {
+    const applied = applyPackData({
       metrics: { burstiness: { weight: 0.9, thresholds: { a: 1 } } },
       detailRules: [{ id: "r" }],
       checklistRules: [{ id: "c" }],
       patterns: [{ id: "p" }],
       aiPhrases: [{ phrase: "hi", weight: 1 }],
       connectors: [{ connector: "and", weight: 1 }],
-    };
-    const n = applyPackData(data);
-    expect(n).toBeGreaterThan(0);
+    });
+
+    expect(applied).toBe(7);
+    expect(getOverlayCount()).toBe(7);
+    expect((getOverriddenMetrics() as Record<string, Record<string, number>>).burstiness.weight).toBe(0.9);
   });
 
-  it("getOverlay returns object", () => {
-    const o = getOverlay();
-    expect(o).toHaveProperty("entries");
-    expect(Array.isArray(o.entries)).toBe(true);
+  it("ignores non-numeric metric values in a pack", () => {
+    const applied = applyPackData({
+      metrics: { burstiness: { weight: "x", params: { a: "y" }, ignored: null } },
+    });
+    expect(applied).toBe(0);
+    expect(hasOverlay()).toBe(false);
+  });
+
+  it("returns an empty overlay shape", () => {
+    const overlay = getOverlay();
+    expect(overlay).toHaveProperty("entries");
+    expect(overlay.entries).toEqual([]);
   });
 });

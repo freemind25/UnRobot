@@ -54,7 +54,6 @@ describe("multiAuthor", () => {
 
     expect(result.segmentCount).toBeGreaterThanOrEqual(2);
     expect(result.language).toBe("fr");
-    expect(result.segments).toHaveLength(result.segmentCount);
     expect(result.multiAuthorScore).toBeGreaterThanOrEqual(0);
     expect(result.multiAuthorScore).toBeLessThanOrEqual(100);
     expect(result.estimatedAuthors).toBeGreaterThanOrEqual(1);

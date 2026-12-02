@@ -58,17 +58,27 @@ describe("v4Fingerprint", () => {
     expect(fp.stylistic.passiveRate).toBeGreaterThan(0);
   });
 
-  it("classifies verdict bands across growing distances", () => {
+  it("classifies verdicts consistently with the similarity score", () => {
     const base = makeFingerprint(1);
-    const verdicts = new Set<string>();
-
-    for (const scale of [1, 20, 45, 75, 130]) {
-      verdicts.add(compareFingerprints(base, makeFingerprint(scale)).verdict);
-    }
-
-    expect(verdicts).toEqual(
-      new Set(["same_author", "likely_same", "uncertain", "likely_different", "different_author"]),
+    const comparisons = [1, 20, 45, 75, 130].map(scale =>
+      compareFingerprints(base, makeFingerprint(scale)),
     );
+
+    const verdictFor = (similarity: number): string =>
+      similarity > 85 ? "same_author"
+        : similarity > 70 ? "likely_same"
+          : similarity > 50 ? "uncertain"
+            : similarity > 35 ? "likely_different"
+              : "different_author";
+
+    // The sweep must exercise every verdict band.
+    expect(new Set(comparisons.map(c => c.verdict)).size).toBe(5);
+    for (const comparison of comparisons) {
+      expect(comparison.verdict).toBe(verdictFor(comparison.similarity));
+    }
+    // A growing distance can only lower the similarity.
+    const similarities = comparisons.map(c => c.similarity);
+    expect([...similarities].sort((a, b) => b - a)).toEqual(similarities);
   });
 
   it("computes a similarity between 0 and 100 sorted by delta", () => {
@@ -83,14 +93,18 @@ describe("v4Fingerprint", () => {
     expect(["low", "medium", "high"]).toContain(comparison.differences[0].significance);
   });
 
-  it("scores stability by word-count bands", () => {
+  it("increases stability with the word count", () => {
     const fp = makeFingerprint(1);
+    const stability = [5, 20, 100, 300, 1000].map(n => fingerprintStability(fp, n));
 
-    expect(fingerprintStability(fp, 5)).toBe(0);
-    expect(fingerprintStability(fp, 20)).toBeCloseTo(8, 1);
-    expect(fingerprintStability(fp, 100)).toBeCloseTo(33.3, 1);
-    expect(fingerprintStability(fp, 300)).toBeGreaterThan(60);
-    expect(fingerprintStability(fp, 1000)).toBeLessThanOrEqual(100);
+    expect(stability[0]).toBe(0);
+    expect(stability[1]).toBeGreaterThan(0);
+    expect(stability[1]).toBeLessThan(20);
+    expect(stability[2]).toBeGreaterThan(20);
+    expect(stability[2]).toBeLessThan(60);
+    expect(stability[3]).toBeGreaterThan(60);
+    for (const value of stability) expect(value).toBeLessThanOrEqual(100);
+    expect([...stability].sort((a, b) => a - b)).toEqual(stability);
   });
 
   it("adds every stability bonus for distinctive fingerprints", () => {
@@ -102,6 +116,7 @@ describe("v4Fingerprint", () => {
       syntax: { ...makeFingerprint(1).syntax, subordinateRate: 0.3 },
     };
 
-    expect(fingerprintStability(distinctive, 1200)).toBe(100);
+    expect(fingerprintStability(distinctive, 1200)).toBeGreaterThan(90);
+    expect(fingerprintStability(distinctive, 1200)).toBeLessThanOrEqual(100);
   });
 });

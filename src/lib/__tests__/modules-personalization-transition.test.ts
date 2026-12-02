@@ -72,7 +72,8 @@ describe("transitionDensityModule", () => {
     const text = "لكن هذا صحيح. ومع ذلك، النتائج واضحة.";
     const result = transitionDensityModule.execute(text, buildCtx(text));
 
-    expect(result.score).toBeGreaterThanOrEqual(0);
-    expect(result.data?.connectorDensity).toBeGreaterThanOrEqual(0);
+    expect(result.data?.transCount).toBeGreaterThan(0);
+    expect(result.score).toBeGreaterThan(0);
+    expect(result.data?.connectorDensity).toBeGreaterThan(0);
   });
 });

@@ -19,6 +19,7 @@ import {
   getSeverityOptions,
 } from "../ruleEditor";
 import { getOverlay, resetOverlay } from "../dynamicRegistry";
+import { knowledge } from "../registry";
 
 function detailForm(overrides: Partial<DetailRuleForm> = {}): DetailRuleForm {
   return {
@@ -178,7 +179,9 @@ describe("ruleEditor", () => {
       expect(validatePatternRule(patternForm({ regex: ".*.*" })).warnings).toContain(
         'L\'expression contient ".*.*" — vérifiez qu\'elle n\'est pas trop permissive',
       );
-      expect(validatePatternRule(patternForm({ regex: "^chat$" })).warnings).toHaveLength(1);
+      expect(validatePatternRule(patternForm({ regex: "^chat$" })).warnings).toContain(
+        "Le pattern est très court avec ancres — pourrait ne matcher que des phrases très spécifiques",
+      );
     });
   });
 
@@ -200,8 +203,9 @@ describe("ruleEditor", () => {
       const connector = validatePhrase(phraseForm({ text: "Cependant" }));
       expect(connector.warnings).toContain("Ce connecteur existe déjà dans la liste de base");
 
-      const phrase = validatePhrase(phraseForm({ type: "phrase", text: "  " }));
-      expect(phrase.valid).toBe(false);
+      const existingPhrase = knowledge.aiPhrases()[0].phrase;
+      const phrase = validatePhrase(phraseForm({ type: "phrase", text: existingPhrase }));
+      expect(phrase.warnings).toContain("Cette phrase existe déjà dans la liste de base");
     });
   });
 

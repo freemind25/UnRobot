@@ -32,4 +32,13 @@ export default tseslint.config(
       "no-useless-escape": "off",
     },
   },
+  {
+    // Les hooks et les contextes exposent des valeurs memoisees dont la liste de
+    // dependances est ecrite a la main : un champ oublie y fige une valeur perimee
+    // sans erreur de compilation, donc l'avertissement devient bloquant ici.
+    files: ["src/hooks/**/*.{ts,tsx}", "src/contexts/**/*.{ts,tsx}"],
+    rules: {
+      "react-hooks/exhaustive-deps": "error",
+    },
+  },
 );

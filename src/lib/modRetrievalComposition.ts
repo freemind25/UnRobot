@@ -260,8 +260,14 @@ export function analyzeRetrievalComposition(text: string): RetrievalCompositionR
     }
   }
 
-  const retrievalScore = retrievalWeight > 0 ? Math.round(retrievalSum / retrievalWeight) : 50;
-  const compositionScore = compositionWeight > 0 ? Math.round(compositionSum / compositionWeight) : 50;
+  // Les comptes factuels bruts peuvent peser bien plus que 100 dans la moyenne
+  // pondérée : on plafonne donc le score final sur l'échelle 0-100.
+  const retrievalScore = retrievalWeight > 0
+    ? Math.max(0, Math.min(100, Math.round(retrievalSum / retrievalWeight)))
+    : 50;
+  const compositionScore = compositionWeight > 0
+    ? Math.max(0, Math.min(100, Math.round(compositionSum / compositionWeight)))
+    : 50;
   const total = retrievalScore + compositionScore;
   const ratio = total > 0 ? retrievalScore / total : 0.5;
 

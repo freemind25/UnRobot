@@ -8,7 +8,7 @@
  * - AI phrases and connectors (weighted lists)
  */
 
-import React, { useState, useCallback, useMemo } from "react";
+import React, { useState, useCallback, useMemo, useReducer } from "react";
 import { toast } from "sonner";
 import {
   Plus,
@@ -417,16 +417,16 @@ const ChecklistRuleFormComp: React.FC<{ onCreated: () => void }> = ({ onCreated 
 const RuleEditorTab: React.FC = () => {
   const [activeSub, setActiveSub] = useState<RuleSubTab>('detail');
   const [expandedIdx, setExpandedIdx] = useState<number | null>(null);
-  const [refresh, setRefresh] = useState(0);
 
-  const forceRefresh = useCallback(() => setRefresh(n => n + 1), []);
-
-  // Get current rules from static LIC
-  const detailRules = useMemo(() => knowledge.allDetails(), [refresh]);
-  const checklistRules = useMemo(() => knowledge.checklist(), [refresh]);
-  const patterns = useMemo(() => knowledge.patterns(), [refresh]);
-  const phrases = useMemo(() => knowledge.aiPhrases(), [refresh]);
-  const connectors = useMemo(() => knowledge.connectors(), [refresh]);
+  // Le registre de règles est mutable (éditeur + overlay dynamique) : il est
+  // relu à chaque rendu, et ce compteur ne sert qu'à déclencher un rendu après
+  // une création de règle.
+  const [, forceRefresh] = useReducer((n: number) => n + 1, 0);
+  const detailRules = knowledge.allDetails();
+  const checklistRules = knowledge.checklist();
+  const patterns = knowledge.patterns();
+  const phrases = knowledge.aiPhrases();
+  const connectors = knowledge.connectors();
 
   const subTabs: { id: RuleSubTab; label: string; count: number }[] = [
     { id: 'detail', label: 'Règles de Détail', count: detailRules.length },

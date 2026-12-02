@@ -1,4 +1,4 @@
-import type { Translations } from "./index";
+import type { Translations } from "./context";
 
 export const en: Translations = {
   /* ── Navigation & Layout ──────────────────────────────────── */
@@ -27,6 +27,16 @@ export const en: Translations = {
   lang: {
     toggle: "Switch language (English → Français)",
     current: "EN",
+  },
+  updater: {
+    check: "Updates",
+    updating: "Updating…",
+    title: "Update",
+    available: "An update ({version}) is available.\n\nDo you want to download and install it now?",
+    upToDate: "You are already running the latest version.",
+    failed: "Update failed: {error}",
+    install: "Install",
+    later: "Later",
   },
 
   /* ── Classification ───────────────────────────────────────── */

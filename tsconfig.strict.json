@@ -1,23 +1,17 @@
 {
-  // Cible de la migration TypeScript strict de src/lib.
+  // Cible de la migration TypeScript strict : tout src/ (hors __tests__).
+  // Historiquement limité à src/lib ; étendu aux composants, hooks et pages
+  // après correction des 8 erreurs restantes (0 dette stricte à ce jour).
   // Le nombre d'erreurs est plafonné par fichier via scripts/typecheck-ratchet.mjs
-  // (baseline : tsconfig.strict-baseline.json). Les options sont listées
-  // explicitement, plutôt que via "strict": true seul, pour documenter le périmètre
-  // et permettre d'activer noUncheckedIndexedAccess / exactOptionalPropertyTypes
-  // dans un second temps.
+  // (baseline : tsconfig.strict-baseline.json).
+  // `strict` couvre noImplicitAny, strictNullChecks, strictFunctionTypes, etc. ;
+  // seuls noImplicitOverride et noFallthroughCasesInSwitch s'ajoutent à la liste.
   "extends": "./tsconfig.app.json",
   "compilerOptions": {
     "strict": true,
-    "noImplicitAny": true,
-    "noImplicitThis": true,
-    "alwaysStrict": true,
-    "strictNullChecks": true,
-    "strictFunctionTypes": true,
-    "strictBindCallApply": true,
-    "strictPropertyInitialization": true,
     "noImplicitOverride": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src/lib/**/*.ts"],
+  "include": ["src"],
   "exclude": ["src/**/__tests__"]
 }

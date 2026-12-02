@@ -3,6 +3,9 @@
   "private": true,
   "version": "2.3.1",
   "type": "module",
+  "engines": {
+    "node": ">=24.0.0 <25.0.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -14,6 +17,7 @@
     "typecheck:strict:update": "node scripts/typecheck-ratchet.mjs --project tsconfig.strict.json --update",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
@@ -30,6 +34,8 @@
     "@radix-ui/react-tooltip": "^1.2.7",
     "@tauri-apps/api": "^2.11.1",
     "@tauri-apps/plugin-dialog": "^2.7.1",
+    "@tauri-apps/plugin-process": "^2.4.0",
+    "@tauri-apps/plugin-updater": "^2.14.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "jspdf": "^4.2.1",
@@ -41,7 +47,7 @@
     "react-dom": "^19.2.7",
     "react-helmet-async": "^2.0.5",
     "react-is": "^19.2.7",
-    "react-router-dom": "^6.30.4",
+    "react-router-dom": "^6.30.6",
     "recharts": "^3.9.0",
     "sonner": "^2.0.7",
     "tailwind-merge": "^2.6.0",
@@ -78,6 +84,10 @@
     "typescript-eslint": "^8.38.0",
     "vite": "^8.1.0",
     "vitest": "^4.1.9"
+  },
+  "overrides": {
+    "dompurify": "^3.4.18",
+    "protobufjs": "^7.6.6"
   },
   "allowScripts": {
     "esbuild@0.25.0": true

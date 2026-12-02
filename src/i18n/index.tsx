@@ -1,26 +1,7 @@
-import React, { createContext, useContext, useState, useCallback, useMemo, useEffect } from "react";
+import React, { useState, useCallback, useMemo, useEffect } from "react";
 import { fr } from "./fr";
 import { en } from "./en";
-
-/* ── Types ──────────────────────────────────────────────────── */
-
-export type Lang = "fr" | "en";
-
-/**
- * `fr` est déclaré `as const` (types littéraux) : dériver `Translations` de
- * `typeof fr` directement figerait les valeurs FR en types littéraux et rendrait
- * toute traduction EN différente invalide (603 erreurs TS2322).
- * `DeepString` préserve la STRUCTURE (parité des clés FR/EN vérifiée par le
- * compilateur) tout en relâchant les feuilles littéraires vers `string`.
- */
-type DeepString<T> = { [K in keyof T]: T[K] extends string ? string : DeepString<T[K]> };
-export type Translations = DeepString<typeof fr>;
-
-export interface I18nContextValue {
-  lang: Lang;
-  setLang: (lang: Lang) => void;
-  t: (key: string, params?: Record<string, string | number>) => string;
-}
+import { I18nContext, type I18nContextValue, type Lang, type Translations } from "./context";
 
 /* ── Translations map ───────────────────────────────────────── */
 
@@ -37,10 +18,6 @@ function loadSavedLang(): Lang {
   }
   return "fr";
 }
-
-/* ── Context ────────────────────────────────────────────────── */
-
-const I18nContext = createContext<I18nContextValue | null>(null);
 
 /* ── resolve helper ─────────────────────────────────────────── */
 
@@ -107,13 +84,3 @@ export const I18nProvider: React.FC<I18nProviderProps> = ({
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 };
-
-/* ── Hook ──────────────────────────────────────────────────── */
-
-export function useTranslation(): I18nContextValue {
-  const ctx = useContext(I18nContext);
-  if (!ctx) {
-    throw new Error("useTranslation must be used within an <I18nProvider>");
-  }
-  return ctx;
-}

@@ -42,7 +42,7 @@ const update = flag("--update");
 
 const tscBin = path.join(ROOT, "node_modules", "typescript", "bin", "tsc");
 if (!existsSync(tscBin)) {
-  console.error("✖ TypeScript introuvable : lancer `npm install --legacy-peer-deps` d'abord.");
+  console.error("✖ TypeScript introuvable : lancer `npm ci` d'abord.");
   process.exit(2);
 }
 

@@ -33,6 +33,8 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { readFileSync } from "node:fs";
 import * as http from "node:http";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 /** Version exposée par /api/health : lue depuis package.json (plus de constante figée). */
 function readPackageVersion(): string {
@@ -249,18 +251,23 @@ async function handleHumanize(_body: unknown): Promise<ApiResponse> {
   if (typeof body.maxPasses === "number") options.maxPasses = body.maxPasses;
 
   const performHumanize = await getPerformHumanize();
-  const stats = performHumanize(text, options);
+  const stats = performHumanize(text, options) as Record<string, unknown>;
 
   return {
     status: 200,
     body: {
-      humanizedText: (stats as Record<string, unknown>).humanizedText,
-      scoreBefore: (stats as Record<string, unknown>).scoreBefore,
-      scoreAfter: (stats as Record<string, unknown>).scoreAfter,
-      modificationsCount: (stats as Record<string, unknown>).modificationsCount,
-      passes: (stats as Record<string, unknown>).passes,
-      mode: (stats as Record<string, unknown>).mode,
-      intensity: (stats as Record<string, unknown>).intensity,
+      humanizedText: stats.humanizedText,
+      scoreBefore: stats.scoreBefore,
+      scoreAfter: stats.scoreAfter,
+      modificationsCount: stats.modificationsCount,
+      passes: stats.passes,
+      mode: stats.mode,
+      intensity: stats.intensity,
+      humanScoreTriColor: stats.humanScoreTriColor,
+      semanticFidelity: stats.semanticFidelity,
+      zipPyEntropy: stats.zipPyEntropy,
+      wordDelta: stats.wordDelta,
+      fiveGramBreakage: stats.fiveGramBreakage,
     },
   };
 }
@@ -405,7 +412,13 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(port, HOST, () => {
+/**
+ * Ouvre l'écoute HTTP. Séparé de l'import pour qu'un test puisse instancier
+ * plusieurs configurations (auth, CORS, limites) sur des ports éphémères sans
+ * qu'importer le module ouvre un port de lui-même.
+ */
+export function start(): void {
+  server.listen(port, HOST, () => {
   const authMode = EPHEMERAL_TOKEN
     ? "token éphémère généré au démarrage"
     : API_TOKEN !== ""
@@ -437,4 +450,20 @@ ${routes.map((r) => `    ${r.method.padEnd(4)} ${r.path.padEnd(26)} — ${r.summ
       -H "Content-Type: application/json" \\
       -d '{"text":"Votre texte ici"}'
 `);
-});
+  });
+}
+
+export { server };
+
+/** Vrai seulement si ce fichier est le script lancé (pas importé par un test). */
+function isEntryPoint(): boolean {
+  const entry = process.argv[1];
+  if (entry === undefined) return false;
+  try {
+    return fileURLToPath(import.meta.url) === resolve(entry);
+  } catch {
+    return false;
+  }
+}
+
+if (isEntryPoint()) start();

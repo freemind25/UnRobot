@@ -17,14 +17,10 @@
     "tests/**/*.tsx",
     "vitest.setup.ts"
   ],
-  "exclude": [
-    "node_modules",
-    // Suites N1 non exécutables : le corpus tests/datasets/n1 n'a jamais été
-    // commité (mêmes exclusions que vitest.config.mjs).
-    "tests/regression/n1-regression.test.ts",
-    "tests/regression/reproducibility.test.ts",
-    "tests/scientific/metric-validation.test.ts",
-    "tests/scientific/reference-values.test.ts",
-    "tests/unit/explainability.test.ts"
-  ]
+  // `exclude` doit être redéclaré : sans lui, la valeur héritée de
+  // tsconfig.app.json ("src/**/__tests__") s'applique et **aucun** test de src/
+  // n'était vérifié, malgré l'intention inverse. Les suites N1 importent
+  // tests/datasets/n1/index.ts, qui charge le corpus depuis N1_CORPUS_PATH
+  // (vide → suites skip) au lieu d'un module inexistant.
+  "exclude": ["node_modules"]
 }

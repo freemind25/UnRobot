@@ -208,6 +208,11 @@ export function exportReportMarkdown(analysis: AIAnalysisResult, text: string, h
       ["Intensité", humanize.intensity],
       ["Passes", String(humanize.passes)],
       ["Modifications", String(humanize.modificationsCount)],
+      ["Gauge tricolore", humanize.humanScoreTriColor],
+      ["Fidélité sémantique", humanize.semanticFidelity + "%"],
+      ["Entropie LZW", humanize.zipPyEntropy + "/100"],
+      ["Variation de mots", (humanize.wordDelta > 0 ? "+" : "") + humanize.wordDelta],
+      ["5-grammes cassés", String(humanize.fiveGramBreakage)],
     ]);
     md += "\n";
   }

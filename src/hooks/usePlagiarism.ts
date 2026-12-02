@@ -6,7 +6,6 @@ export const usePlagiarism = () => {
   const [references, setReferences] = useState<ReferenceDocument[]>([]);
   const [lastResult, setLastResult] = useState<PlagiarismResult | null>(null);
   const [isChecking, setIsChecking] = useState(false);
-  const [isLoaded, setIsLoaded] = useState(false);
   const sizeRef = useRef(0);
 
   // Load corpus from IndexedDB on mount (replaces localStorage bootstrap)
@@ -15,7 +14,6 @@ export const usePlagiarism = () => {
       const docs = getCorpus();
       setReferences([...docs]);
       sizeRef.current = docs.length;
-      setIsLoaded(true);
     });
   }, []);
 
@@ -26,22 +24,19 @@ export const usePlagiarism = () => {
     // No more manual localStorage save — engine persists to IndexedDB
   }, []);
 
-  const checkPlagiarism = useCallback((text: string, config?: PlagiarismConfig): PlagiarismResult | null => {
+  const checkPlagiarism = useCallback((text: string, config?: PlagiarismConfig): void => {
     if (sizeRef.current === 0) {
       toast.error("Ajoutez au moins un document de référence.");
-      return null;
+      return;
     }
     setIsChecking(true);
     // analyzePlagiarism is now async (IndexedDB load), but we fire-and-forget
     // for UI responsiveness. The result is set when ready.
-    let result: PlagiarismResult = { overallScore: 0, maxSimilarity: 0, referencesChecked: 0, matches: [], analysisTimeMs: 0, inputShingleCount: 0 };
     analyzePlagiarism(text, config).then((r) => {
-      result = r;
       setLastResult(r);
       setIsChecking(false);
       if (r.overallScore > 0) { toast.warning(`Similarité : ${r.overallScore}%`); } else { toast.success("Aucune similarité détectée."); }
     }).catch(() => { setIsChecking(false); });
-    return null;
   }, []);
 
   const addRef = useCallback((text: string, name: string) => {
@@ -70,5 +65,5 @@ export const usePlagiarism = () => {
     } catch { toast.error("Lecture impossible."); }
   }, [addRef]);
 
-  return { checkPlagiarism, addRef, removeRef, clearAllRefs, references, corpusSize: sizeRef.current, lastResult, isChecking, importFile, isCorpusLoaded: isLoaded };
+  return { checkPlagiarism, addRef, removeRef, clearAllRefs, references, corpusSize: sizeRef.current, lastResult, isChecking, importFile };
 };

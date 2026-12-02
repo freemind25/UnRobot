@@ -120,7 +120,7 @@ describe("EvidenceGraph", () => {
 //  2. ExportToolbar
 // ═══════════════════════════════════════════════════════════════════════
 
-vi.mock("@/contexts/AnalysisContext", () => ({
+vi.mock("@/contexts/useAnalysis", () => ({
   useAnalysis: () => ({
     text: "Sample text for export",
     analysis: null,

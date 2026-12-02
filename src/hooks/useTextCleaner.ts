@@ -1,5 +1,6 @@
 import { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import { toast } from "sonner";
+import { useStableSnapshot } from "./useStableSnapshot";
 import type {
   HumanizeIntensity,
   HumanizeMode,
@@ -154,7 +155,15 @@ export const useTextCleaner = () => {
     return text.trim() ? text.trim().split(/\s+/).length : 0;
   }, [text]);
 
-  return {
+  const canUndo = history.length > 0;
+
+  // L'objet retourné est stabilisé par `useStableSnapshot` : la fabrique
+  // déclare les champs une seule fois et le hook en dérive les dépendances,
+  // donc un champ ajouté ici ne peut pas être oublié dans une liste écrite à la
+  // main. Sans cette stabilité, l'objet changeait d'identité à chaque rendu et
+  // tout `useMemo`/`useEffect` qui s'appuie dessus (dont la valeur du contexte
+  // d'analyse) était invalidé alors qu'aucune valeur n'avait changé.
+  return useStableSnapshot(() => ({
     text,
     setText,
     isProcessing,
@@ -174,8 +183,8 @@ export const useTextCleaner = () => {
     performClean,
     performHumanize,
     undo,
-    canUndo: history.length > 0,
+    canUndo,
     clearAll,
     wordCount,
-  };
+  }));
 };

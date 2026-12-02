@@ -4,11 +4,11 @@
  * Couvre src/** ET tests/** (les fichiers de tests/ étaient historiquement
  * exclus par erreur de configuration — cf. PR S1).
  *
- * Exclusions documentées :
- * - tests/** nécessitant `tests/datasets/n1/index` : ce module de corpus N1
- *   n'a JAMAIS été commité dans le dépôt (présent uniquement en local chez
- *   l'auteur) — ces suites sont donc non exécutables en l'état. À réintégrer
- *   dès que le dataset est commité (décision remontée au porteur du projet).
+ * Corpus N1 : `tests/datasets/n1/index.ts` lit le corpus depuis la variable
+ * d'environnement `N1_CORPUS_PATH` (le corpus n'a jamais été commité). Les 5
+ * suites N1 sont incluses et se déclarent `skip` d'elles-mêmes quand la
+ * variable est absente — pas de faux vert, pas de données inventées. Pour les
+ * exécuter : `N1_CORPUS_PATH=/chemin/vers/corpus npm test`.
  *   [D5] tests/unit/corpus-n1-validation.test.ts : supprimé — sa couverture
  *   générique (schéma Zod, unicité des IDs, distribution) est déjà assurée
  *   par src/lib/__tests__/corpus-schema.test.ts sur les corpus commités.
@@ -25,18 +25,37 @@ export default defineConfig({
     exclude: [
       "**/node_modules/**",
       "**/.git/**",
-      // Corpus N1 non commité → 5 suites non exécutables (cf. en-tête)
-      "tests/regression/n1-regression.test.ts",
-      "tests/regression/reproducibility.test.ts",
-      "tests/scientific/metric-validation.test.ts",
-      "tests/scientific/reference-values.test.ts",
-      "tests/unit/explainability.test.ts",
       // Générateur de baseline perf, non déterministe en CI (cf. en-tête)
       "src/lib/__tests__/perf-baseline.test.ts",
     ],
     setupFiles: ["./vitest.setup.ts"],
     alias: {
       "@": new URL("./src", import.meta.url).pathname,
+    },
+    /**
+     * Couverture (`npm run test:coverage`, `npx vitest run --coverage`).
+     *
+     * `include` est indispensable depuis Vitest 4 (`coverage.all` a disparu) :
+     * sans lui seuls les fichiers importés par un test sont mesurés, donc les
+     * modules sans test disparaîtraient du rapport au lieu de peser à 0 %.
+     *
+     * Ratchet : les seuils sont les pourcentages mesurés (arrondis à l'entier
+     * inférieur). Toute baisse fait échouer le run ; toute amélioration est
+     * relevée automatiquement dans ce fichier par `autoUpdate`.
+     */
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/**/*.test.{ts,tsx}", "src/**/__tests__/**", "src/**/*.d.ts", "src/main.tsx"],
+      reporter: ["text", "json-summary", "html"],
+      thresholds: {
+        // Valeurs volontairement basses: `autoUpdate` les relève au run complet.
+        autoUpdate: (threshold) => Math.floor(threshold),
+        statements: 84,
+        branches: 74,
+        functions: 74,
+        lines: 85,
+      },
     },
   },
 });

@@ -18,28 +18,47 @@ jobs:
     - name: Secret scan (anti credential-leak)
       run: bash scripts/check-secrets.sh --all
 
+    # Version lue depuis .nvmrc (identique au poste de dev) : la CI ne peut plus
+    # deriver vers une autre version de Node que celle sur laquelle les tests et
+    # les types sont valides.
     - name: Use Node.js
       uses: actions/setup-node@v4
       with:
-        node-version: '22'
+        node-version-file: '.nvmrc'
         cache: 'npm'
 
+    # `npm ci` installe exactement le package-lock.json et echoue si la moindre
+    # dependance declarée dans package.json n'y figure pas : une PR qui change une
+    # version sans regenerer le lockfile casse ici, au lieu d'installer une
+    # resolution implicite. `legacy-peer-deps` vient de .npmrc, plus de la commande.
     - name: Install dependencies
-      run: npm install --legacy-peer-deps
+      run: npm ci
 
-    - name: Typecheck (tsc --noEmit, scope production)
-      run: npm run typecheck
+    # ── Dependances de production : aucun avis de securite non accepte ──────
+    # `npm audit --omit=dev` ne couvre que ce qui est livre. Les avis restants
+    # sont listes avec leur justification dans scripts/check-audit.mjs ; une
+    # nouvelle vulnerabilite (ou une entree devenue inutile) fait echouer ici.
+    - name: Audit dependances production
+      run: node scripts/check-audit.mjs
 
     # ── Dette TypeScript : ratchets (scripts/typecheck-ratchet.mjs) ──────────
-    # Les tests n'étaient couverts par aucun typecheck, et src/lib n'était vérifié
-    # qu'avec strict:false. Ces deux étapes plafonnent la dette par fichier.
-    # État livré : src/lib est à 0 erreur stricte (plafond 0 → bloquant),
-    # les tests restent à 49 erreurs plafonnées, à résorber fichier par fichier.
-    # Après correction, régénérer le plafond : npm run typecheck:<scope>:update
+    # Les tests n'étaient couverts par aucun typecheck, et seuls src/lib l'étaient
+    # en strict. Ces deux étapes couvrent maintenant tests/** et tout src/ en
+    # strict, avec un plafond par fichier.
+    # `tsconfig.strict.json` étend `tsconfig.app.json` avec les mêmes include et
+    # exclude et n'ajoute que des options plus strictes : `npm run typecheck`
+    # (ancienne étape CI, conservée comme script local) ne peut donc rien
+    # signaler que le ratchet strict ne signale pas déjà.
+    # État livré : 0 erreur sur les deux périmètres (plafond 0 → bloquant).
+    # Toute nouvelle erreur fait échouer la CI ; après un correctif, régénérer
+    # le plafond : npm run typecheck:<scope>:update
+    - name: Typecheck (app)
+      run: npm run typecheck
+
     - name: Typecheck des tests (ratchet)
       run: npm run typecheck:tests
 
-    - name: Typecheck strict src/lib (ratchet)
+    - name: Typecheck strict src (ratchet)
       run: npm run typecheck:strict
 
     - name: Lint
@@ -50,8 +69,11 @@ jobs:
 
     # Tests unitaires + intégration (src/** et tests/**) avec couverture.
     # NB: pas de `|| echo` — un test en échec DOIT faire échouer la CI (PR S1).
+    # Les seuils de vitest.config.mjs (coverage.thresholds) sont bloquants : une
+    # baisse de couverture échoue ici. Ne lancer la couverture que sur la suite
+    # entière, un run filtré mesure trop peu de fichiers et échoue à tort.
     - name: Run Tests (with coverage)
-      run: npx vitest run --coverage --reporter=dot
+      run: npm run test:coverage -- --reporter=dot
 
     - name: Upload coverage report
       if: always()

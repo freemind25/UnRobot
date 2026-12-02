@@ -8,7 +8,7 @@
 import { describe, it, expect } from "vitest";
 import { analyzeText } from "../../src/lib/textAnalysis";
 import { CORPUS_N1_FULL } from "../datasets/n1/index";
-import { filterByCategory, filterByLabel } from "../datasets/n1/index";
+import { filterByLabel, hasN1Corpus } from "../datasets/n1/index";
 import { knowledge } from "../../src/lib/knowledge/registry";
 
 const RUNS = 10;
@@ -19,7 +19,10 @@ const humanSamples = filterByLabel(CORPUS_N1_FULL, "human").slice(0, 10);
 const aiSamples = filterByLabel(CORPUS_N1_FULL, "ai").slice(0, 10);
 const samples = [...humanSamples, ...aiSamples];
 
-describe("QAF-0-D : Reproductibilité", () => {
+/* Skip explicite : sans N1_CORPUS_PATH, le corpus est vide et rien n'est mesuré. */
+const describeN1 = describe.skipIf(!hasN1Corpus);
+
+describeN1("QAF-0-D : Reproductibilité", () => {
   it(`taille de l'échantillon = ${SAMPLE_SIZE}`, () => {
     expect(samples).toHaveLength(SAMPLE_SIZE);
   });

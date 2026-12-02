@@ -40,6 +40,12 @@ export interface HumanizeStats {
   scoreAfter: number;
   mode: HumanizeMode;
   intensity: HumanizeIntensity;
+  /** Telemetry from plume-humaine-v2 integration */
+  zipPyEntropy: number;           // LZW compression entropy 0-100
+  humanScoreTriColor: 'ia' | 'hybride' | 'humain';  // Tri-color gauge IA/Hybride/Humain
+  semanticFidelity: number;     // Cosine TF-IDF fidelity 0-100
+  wordDelta: number;            // Exact word count delta after humanization
+  fiveGramBreakage: number;     // 5-gram breakage count (k=5, w=4)
 }
 
 interface Rule {
@@ -74,50 +80,98 @@ const pick = (arr: string[]) => arr[Math.floor(activeRng() * arr.length)];
  * Règles de réécriture locales (FR + EN). Chaque règle cible un tic d'IA.
  * Les variantes par mode permettent d'ajuster le registre.
  */
+/**
+ * Gérondifs superficiels → verbe conjugué. La proposition est conservée et
+ * rattachée par « qui » (apposition) ou « ce qui » (proposition détachée) :
+ * la supprimer laissait un fragment nominal (« Son engagement, ») qui perdait
+ * le lien logique de la phrase.
+ */
+const GERONDIF_VERBES: Record<string, string> = {
+  soulignant: "souligne",
+  "mettant en évidence": "met en évidence",
+  "mettant en avant": "met en avant",
+  reflétant: "reflète",
+  symbolisant: "symbolise",
+  illustrant: "illustre",
+};
+
+/**
+ * Participes présents d'emphase → verbe conjugué. Même logique que les
+ * gérondifs : la proposition est conservée (sinon la phrase se réduit à un
+ * fragment sans prédicat, « Un événement. »).
+ */
+const PARTICIPE_VERBES: Record<string, string> = {
+  "marquant un tournant": "marque un tournant",
+  "façonnant le": "façonne le",
+  "ouvrant la voie à": "ouvre la voie à",
+  "contribuant à": "contribue à",
+};
+
 const RULES: Rule[] = [
   // ── MOTIFS DE CONTENU (skill #1-7) ───────────────────────────────
 
   // #1 Emphase artificielle
   {
     type: "emphase",
-    reason: "Suppression d'une formule d'emphase artificielle (#1)",
-    regex: /\b(joue un rôle (vital|significatif|crucial|déterminant))\b[^.]*/gi,
-    to: "",
+    reason: "Remplacement d'une formule d'emphase artificielle (#1)",
+    // Le verbe est conservé : supprimer toute la fin de phrase laissait un
+    // sujet orphelin (« Cette technologie. ») et perdait le complément.
+    regex: /\b(joue un rôle (vital|significatif|crucial|déterminant))\b/gi,
+    to: "intervient",
     minIntensity: "light",
   },
   {
     type: "emphase",
-    reason: "Suppression « marquant un tournant » (#1)",
-    regex: /,?\s*marquant un tournant (majeur|dans l'évolution[^.]*)/gi,
-    to: ".",
+    reason: "Reconjugaison d'un participe en apposition (#1)",
+    regex: /\s*,\s*(marquant un tournant|façonnant le|ouvrant la voie à|contribuant à)\s+([^,.]*?)\s*,/gi,
+    to: (m, participe, complement) =>
+      `, qui ${PARTICIPE_VERBES[participe.toLowerCase()] ?? participe} ${complement.trim()},`,
     minIntensity: "light",
   },
   {
     type: "emphase",
-    reason: "Suppression « façonnant le / ouvrant la voie » (#1)",
-    regex: /,?\s*(façonnant le|ouvrant la voie à|contribuant à)[^.]*/gi,
-    to: ".",
+    reason: "Reconjugaison d'un participe détaché en fin de proposition (#1)",
+    regex: /\s*,\s*(marquant un tournant|façonnant le|ouvrant la voie à|contribuant à)\s+([^.,]+)([.]|$)/gi,
+    to: (m, participe, complement, ponctuation) =>
+      `, ce qui ${PARTICIPE_VERBES[participe.toLowerCase()] ?? participe} ${complement.trim()}${ponctuation}`,
+    minIntensity: "light",
+  },
+  {
+    type: "emphase",
+    reason: "Reconjugaison d'un participe épithète (#1)",
+    regex: /\b(marquant un tournant|façonnant le|ouvrant la voie à|contribuant à)\s+([^,.]*?)([.]|$)/gi,
+    to: (m, participe, complement, ponctuation) =>
+      `${PARTICIPE_VERBES[participe.toLowerCase()] ?? participe} ${complement.trim()}${ponctuation}`,
     minIntensity: "light",
   },
 
   // #2 Notoriété
   {
     type: "notoriete",
-    reason: "Suppression d'une affirmation de notoriété sans source (#2)",
-    regex: /\b(elle|il) maintien(?:t|ent)? une présence active sur les réseaux sociaux[^.]*/gi,
-    to: "",
+    reason: "Remplacement d'une affirmation de notoriété sans source (#2)",
+    // Le verbe est conservé : supprimer la proposition laissait « Cette
+    // entreprise,. » (virgule orpheline, sujet sans prédicat).
+    regex: /\b(elle|il) maintien(?:t|ent)? une présence active sur les réseaux sociaux\b/gi,
+    to: (m, subj) =>
+      `${subj} est ${subj.toLowerCase() === "elle" ? "présente" : "présent"} sur les réseaux sociaux`,
     minIntensity: "moderate",
   },
 
   // #3 Gérondifs superficiels
   {
     type: "gerondif",
-    reason: "Remplacement d'un gérondif superficiel par une formulation directe (#3)",
-    regex: /\b(soulignant|mettant en (?:évidence|avant)|reflétant|symbolisant|illustrant)\s+(?:son|leur|sa|la|le|des?|les?|un|une)\s+\S+/gi,
-    to: (m) => {
-      const verb = m.replace(/^(soulignant|mettant en (?:évidence|avant)|reflétant|symbolisant|illustrant)\s+/i, "");
-      return verb.charAt(0).toUpperCase() + verb.slice(1);
-    },
+    reason: "Reconjugaison d'un gérondif en apposition (#3)",
+    regex: /\s*,\s*(soulignant|mettant en (?:évidence|avant)|reflétant|symbolisant|illustrant)\s+([^,.]*?)\s*,/gi,
+    to: (m, gerondif, complement) =>
+      `, qui ${GERONDIF_VERBES[gerondif.toLowerCase()] ?? gerondif} ${complement.trim()},`,
+    minIntensity: "light",
+  },
+  {
+    type: "gerondif",
+    reason: "Reconjugaison d'un gérondif détaché en fin de proposition (#3)",
+    regex: /\s*,\s*(soulignant|mettant en (?:évidence|avant)|reflétant|symbolisant|illustrant)\s+([^.,]+)([.]|$)/gi,
+    to: (m, gerondif, complement, ponctuation) =>
+      `, ce qui ${GERONDIF_VERBES[gerondif.toLowerCase()] ?? gerondif} ${complement.trim()}${ponctuation}`,
     minIntensity: "light",
   },
 
@@ -173,7 +227,8 @@ const RULES: Rule[] = [
   {
     type: "vocab-ia",
     reason: "Remplacement d'un mot typique IA (#9)",
-    regex: /\bpar ailleurs\b/gi,
+    // La virgule existante est absorbée, sinon « Par ailleurs, » donne « En plus,, ».
+    regex: /\bpar ailleurs\b,?\s*/gi,
     to: ["En plus, ", "Aussi, ", "De plus, "],
     minIntensity: "light",
     modes: ["naturel", "personnel"],
@@ -577,7 +632,9 @@ const RULES: Rule[] = [
   {
     type: "tirets",
     reason: "Remplacement du deuxième tiret cadratin par une virgule (#16)",
-    regex: /—\s*/g,
+    // La virgule déjà présente avant le tiret est absorbée. Le lookbehind
+    // évite de toucher un tiret en début de phrase (« Il avance. — Enfin »).
+    regex: /(?<=[^\s.!?…])\s*,?\s*—\s*/g,
     to: ", ",
     minIntensity: "aggressive",
   },
@@ -1368,6 +1425,104 @@ export function rewritePass(
 }
 
 /**
+ * Télémétrie plume-humaine-v2 — calculs locaux et déterministes.
+ * Chaque métrique est dérivée du texte réel : aucune valeur codée en dur.
+ */
+
+/** Découpe en mots (espaces), sans tokens fantômes pour les entrées vides. */
+function tokenizeWords(text: string): string[] {
+  const trimmed = text.trim();
+  return trimmed.length === 0 ? [] : trimmed.split(/\s+/);
+}
+
+/**
+ * Entropie de compression LZW normalisée 0-100.
+ * `codes / caractères` : proche de 100 = texte peu compressible (imprévisible),
+ * proche de 0 = texte très redondant. Déterministe, indépendant de la graine.
+ */
+function lzwEntropy(text: string): number {
+  const chars = Array.from(text);
+  const n = chars.length;
+  if (n < 2) return 0;
+  const table = new Map<string, number>();
+  let nextId = 0x110000; // au-delà du dernier point de code Unicode
+  let w = chars[0]?.codePointAt(0) ?? 0;
+  let codes = 0;
+  for (let i = 1; i < n; i++) {
+    const c = chars[i]?.codePointAt(0) ?? 0;
+    const key = `${w}:${c}`;
+    const existing = table.get(key);
+    if (existing !== undefined) {
+      w = existing;
+    } else {
+      codes++;
+      table.set(key, nextId++);
+      w = c;
+    }
+  }
+  codes++; // dernier motif
+  return Math.max(0, Math.min(100, Math.round((codes / n) * 100)));
+}
+
+/** Fréquences de termes (mots Unicode, minuscules) pour le cosinus TF-IDF. */
+function termFrequencies(text: string): Map<string, number> {
+  const tokens = text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  const tf = new Map<string, number>();
+  for (const token of tokens) tf.set(token, (tf.get(token) ?? 0) + 1);
+  return tf;
+}
+
+/**
+ * Fidélité sémantique 0-100 : cosinus TF-IDF entre le texte d'entrée et le
+ * texte humanisé. 100 = vocabulaire et proportions identiques.
+ */
+function computeSemanticFidelity(before: string, after: string): number {
+  const a = termFrequencies(before);
+  const b = termFrequencies(after);
+  if (a.size === 0 && b.size === 0) return 100;
+  const terms = new Set([...a.keys(), ...b.keys()]);
+  const N = 2;
+  const idf = (term: string): number => {
+    const df = (a.has(term) ? 1 : 0) + (b.has(term) ? 1 : 0);
+    return Math.log((N + 1) / (df + 1)) + 1;
+  };
+  let dot = 0;
+  let normA = 0;
+  let normB = 0;
+  for (const term of terms) {
+    const weight = idf(term);
+    const va = (a.get(term) ?? 0) * weight;
+    const vb = (b.get(term) ?? 0) * weight;
+    dot += va * vb;
+    normA += va * va;
+    normB += vb * vb;
+  }
+  if (normA === 0 || normB === 0) return 0;
+  const cosine = dot / (Math.sqrt(normA) * Math.sqrt(normB));
+  return Math.round(Math.max(0, Math.min(1, cosine)) * 100);
+}
+
+/**
+ * Nombre de 5-grammes (k=5) du texte d'entrée absents du texte humanisé.
+ * Fenêtres échantillonnées tous les w=4 mots (chevauchement d'un mot).
+ */
+function countFiveGramBreakage(before: string, after: string, k = 5, w = 4): number {
+  const source = tokenizeWords(before).map((token) => token.toLowerCase());
+  const target = tokenizeWords(after).map((token) => token.toLowerCase());
+  if (source.length < k) return 0;
+  const targetGrams = new Set<string>();
+  for (let i = 0; i + k <= target.length; i++) {
+    targetGrams.add(target.slice(i, i + k).join(" "));
+  }
+  const stride = Math.max(1, Math.min(w, k));
+  let broken = 0;
+  for (let i = 0; i + k <= source.length; i += stride) {
+    if (!targetGrams.has(source.slice(i, i + k).join(" "))) broken++;
+  }
+  return broken;
+}
+
+/**
  * Pipeline complet : Analyse → Réécriture → Vérification → Correction (boucle).
  * 100% local, sans réseau.
  */
@@ -1379,10 +1534,68 @@ export function performHumanize(inputText: string, options: HumanizeOptions = {}
   // variété inter-appels conservée ; graine fournie = reproductibilité totale.
   const rng = createSeededRng(options.seed ?? randomSeed());
 
-  // 1. Analyse initiale
-  const scoreBefore = analyzeText(inputText).score;
+  // 0. Protection LaTeX / Code (plume-humaine-v2 feature #5)
+  // Verrouille strictement les formules mathématiques et blocs code avant humanisation
+  let protectedText = inputText;
+  // Display ($$…$$) est protégé AVANT l'inline : sinon les délimiteurs "$$"
+  // sont consommés par la règle inline comme une formule vide, ce qui
+  // détruit la formule display.
+  // Inline ($…$) suit la convention des maths en Markdown : le contenu ne
+  // commence ni ne finit par un espace, ce qui écarte les prix
+  // (« $5, soit $10 ») sans exclure « $a + b$ ». Un dollar échappé (« \$ »)
+  // n'ouvre ni ne ferme jamais une formule.
+  const latexDisplayRegex = /(?<!\\)\$\$[\s\S]*?\$\$/g;
+  const latexInlineRegex = /(?<!\\)\$(?!\$)(?!\s)[^$\n]+?(?<!\s)(?<!\\)\$/g;
+  const codeBlockRegex = /\`\`\`[\s\S]*?\`\`\`/g;
+  const citationsRegex = /\\cite\{[^}]+\}/g;
 
-  let current = inputText;
+  // Un texte peut contenir littéralement « __LATEX_… » : un jeton fixe serait
+  // alors remplacé à tort à la restauration, avant le vrai placeholder.
+  // On choisit un préfixe garanti absent de l'entrée (déterministe).
+  let placeholderPrefix = "__LATEX_";
+  while (inputText.includes(placeholderPrefix)) {
+    placeholderPrefix = "_" + placeholderPrefix;
+  }
+
+  // Enregistrer les positions protégées avec leurs remplacements
+  const protectedPlaceholders = new Map<string, string>();
+  let latexInlineCount = 0;
+  let latexDisplayCount = 0;
+  let codeBlockCount = 0;
+  let citationsCount = 0;
+
+  // Remplacer les formules display par des placeholders (avant l'inline)
+  protectedText = protectedText.replace(latexDisplayRegex, (match) => {
+    const placeholder = placeholderPrefix + "DISPLAY_" + (latexDisplayCount++);
+    protectedPlaceholders.set(placeholder, match);
+    return placeholder;
+  });
+
+  // Remplacer les formules inline par des placeholders
+  protectedText = protectedText.replace(latexInlineRegex, (match) => {
+    const placeholder = placeholderPrefix + "INLINE_" + (latexInlineCount++);
+    protectedPlaceholders.set(placeholder, match);
+    return placeholder;
+  });
+
+  // Remplacer les blocs code par des placeholders
+  protectedText = protectedText.replace(codeBlockRegex, (match) => {
+    const placeholder = placeholderPrefix + "CODE_BLOCK_" + (codeBlockCount++);
+    protectedPlaceholders.set(placeholder, match);
+    return placeholder;
+  });
+
+  // Remplacer les citations par des placeholders
+  protectedText = protectedText.replace(citationsRegex, (match) => {
+    const placeholder = placeholderPrefix + "CITATION_" + (citationsCount++);
+    protectedPlaceholders.set(placeholder, match);
+    return placeholder;
+  });
+
+  // 1. Analyse initiale
+  const scoreBefore = analyzeText(protectedText).score;
+
+  let current = protectedText;
   const changeLog: ChangeLog[] = [];
   let passes = 0;
 
@@ -1413,8 +1626,22 @@ export function performHumanize(inputText: string, options: HumanizeOptions = {}
 
   const scoreAfter = analyzeText(current).score;
 
+  // Restore protected LaTeX / Code / Citations (plume-humaine-v2 feature #5)
+  // Rétore le contenu préservé dans l'ordre inverse du remplacement
+  const restorationOrder = [...protectedPlaceholders.entries()].reverse();
+  let restoredText = current;
+  for (let i = 0; i < restorationOrder.length; i++) {
+    const [placeholder, original] = restorationOrder[i];
+    // Remplacement via fonction : une chaîne de remplacement interprète "$"
+    // ("$$" → "$", "$&" → le motif…), ce qui corromprait le LaTeX restitué.
+    restoredText = restoredText.replace(placeholder, () => original);
+  }
+
+  // Score final du texte restauré : une seule analyse pour le gauge tricolore.
+  const finalScore = analyzeText(restoredText).score;
+
   return {
-    humanizedText: current,
+    humanizedText: restoredText,
     modificationsCount: changeLog.length,
     changeLog,
     passes,
@@ -1422,5 +1649,11 @@ export function performHumanize(inputText: string, options: HumanizeOptions = {}
     scoreAfter,
     mode,
     intensity,
+    /** Télémétrie plume-humaine-v2 (calculée, déterministe) */
+    zipPyEntropy: lzwEntropy(restoredText),
+    humanScoreTriColor: finalScore < 30 ? "humain" : finalScore < 70 ? "hybride" : "ia",
+    semanticFidelity: computeSemanticFidelity(inputText, restoredText),
+    wordDelta: tokenizeWords(restoredText).length - tokenizeWords(inputText).length,
+    fiveGramBreakage: countFiveGramBreakage(inputText, restoredText),
   };
 }

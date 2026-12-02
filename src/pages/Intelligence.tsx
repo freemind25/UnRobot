@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useCallback, useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { toast } from "sonner";
-import { useAnalysis } from "@/contexts/AnalysisContext";
+import { useAnalysis } from "@/contexts/useAnalysis";
 import { buildTransformationReplay } from "@/lib/transformationReplayEngine";
 import { Header, ZoneLabel } from "@/components/TextCleaner/Header";
 import { TextEditor } from "@/components/TextCleaner/TextEditor";
@@ -259,6 +259,11 @@ const Intelligence: React.FC = () => {
                   scoreAfter: a.humanizeStats.scoreAfter,
                   mode: a.humanizeStats.mode,
                   intensity: a.humanizeStats.intensity,
+                  humanScoreTriColor: a.humanizeStats.humanScoreTriColor,
+                  semanticFidelity: a.humanizeStats.semanticFidelity,
+                  zipPyEntropy: a.humanizeStats.zipPyEntropy,
+                  wordDelta: a.humanizeStats.wordDelta,
+                  fiveGramBreakage: a.humanizeStats.fiveGramBreakage,
                 }}
               />
             </Suspense>

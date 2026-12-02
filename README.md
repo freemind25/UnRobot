@@ -177,7 +177,7 @@ UnRobot/
 
 ### Prérequis
 
-- [Node.js](https://nodejs.org/) v18+
+- [Node.js](https://nodejs.org/) v24 (version exacte dans `.nvmrc`)
 - npm
 
 ### Installation
@@ -185,7 +185,7 @@ UnRobot/
 ```bash
 git clone https://github.com/freemind25/UnRobot.git
 cd UnRobot
-npm install --legacy-peer-deps
+npm ci
 npm run dev
 ```
 
@@ -238,7 +238,7 @@ SPA statique déployable sur Vercel, Netlify, Cloudflare Pages ou GitHub Pages.
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "installCommand": "npm install --legacy-peer-deps",
+  "installCommand": "npm ci",
   "rewrites": [{ "source": "/(.*)", "destination": "/" }]
 }
 ```

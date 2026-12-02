@@ -12,7 +12,10 @@
  */
 import { describe, it, expect } from "vitest";
 import { analyzeText } from "../../src/lib/textAnalysis";
-import { CORPUS_N1_FULL } from "../datasets/n1/index";
+import { CORPUS_N1_FULL, hasN1Corpus } from "../datasets/n1/index";
+
+/* Skip explicite : sans N1_CORPUS_PATH, le corpus est vide et rien n'est mesuré. */
+const describeN1 = describe.skipIf(!hasN1Corpus);
 
 /* ── Échantillon de 50 textes ────────────────────────────────────── */
 
@@ -25,7 +28,7 @@ const sample = CORPUS_N1_FULL
    EXPLICABILITÉ : règles générales
    ══════════════════════════════════════════════════════════════════ */
 
-describe("QAF-1-E : Explicabilité — règles générales sur 50 textes", () => {
+describeN1("QAF-1-E : Explicabilité — règles générales sur 50 textes", () => {
   it("50 textes sont disponibles pour le test", () => {
     expect(sample.length).toBeGreaterThanOrEqual(SAMPLE_SIZE);
   });
@@ -122,7 +125,7 @@ describe("QAF-1-E : Explicabilité — règles générales sur 50 textes", () =>
   }
 });
 
-describe("QAF-1-E : Synthèse explicabilité", () => {
+describeN1("QAF-1-E : Synthèse explicabilité", () => {
   it("0 score orphelin sur l'échantillon complet", () => {
     let orphaned = 0;
     for (const corpusText of sample) {

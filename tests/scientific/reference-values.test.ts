@@ -6,8 +6,12 @@
  */
 import { describe, it, expect } from "vitest";
 import { REFERENCE_VALUES, REGISTRY_METRICS, computeReferenceValues } from "../scientific/reference-values";
+import { hasN1Corpus } from "../datasets/n1/index";
 
-describe("QAF-0-F : Valeurs de référence (6 métriques du registre)", () => {
+/* Skip explicite : sans N1_CORPUS_PATH, les valeurs de référence ne sont pas calculables. */
+const describeN1 = describe.skipIf(!hasN1Corpus);
+
+describeN1("QAF-0-F : Valeurs de référence (6 métriques du registre)", () => {
   it("les 6 métriques ont des valeurs de référence", () => {
     expect(REFERENCE_VALUES).toHaveLength(6);
     for (const ref of REFERENCE_VALUES) {

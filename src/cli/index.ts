@@ -11,6 +11,7 @@
 
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { fileURLToPath } from "node:url";
 import * as readline from "node:readline";
 
 // ── Types locaux (miroir pour éviter les imports circulaires) ──────
@@ -185,6 +186,12 @@ function formatTextResult(analysis: Record<string, unknown>, humanized?: Record<
     lines.push(`Passes effectuées     : ${humanized.passes}`);
     lines.push(`Mode                  : ${humanized.mode}`);
     lines.push(`Intensité             : ${humanized.intensity}`);
+    const wordDelta = Number(humanized.wordDelta);
+    lines.push(`Gauge tricolore       : ${humanized.humanScoreTriColor}`);
+    lines.push(`Fidélité sémantique   : ${humanized.semanticFidelity}/100`);
+    lines.push(`Entropie LZW          : ${humanized.zipPyEntropy}/100`);
+    lines.push(`Variation de mots     : ${wordDelta > 0 ? `+${wordDelta}` : wordDelta}`);
+    lines.push(`5-grammes cassés      : ${humanized.fiveGramBreakage}`);
     lines.push("\n── Texte humanisé ──");
     lines.push(String(humanized.humanizedText));
   }
@@ -256,7 +263,22 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error(`❌ Erreur fatale : ${err instanceof Error ? err.message : err}`);
-  process.exit(1);
-});
+export { formatTextResult, main, parseArgs };
+
+/** Vrai seulement si ce fichier est le script lancé (pas importé par un test). */
+function isEntryPoint(): boolean {
+  const entry = process.argv[1];
+  if (entry === undefined) return false;
+  try {
+    return fileURLToPath(import.meta.url) === path.resolve(entry);
+  } catch {
+    return false;
+  }
+}
+
+if (isEntryPoint()) {
+  main().catch((err) => {
+    console.error(`❌ Erreur fatale : ${err instanceof Error ? err.message : err}`);
+    process.exit(1);
+  });
+}

@@ -11,6 +11,7 @@
 import type { TrainingConfig, TrainingProgress, CustomModel, LabeledText, PredictionResult } from "./types";
 import { DEFAULT_TRAINING_CONFIG } from "./types";
 import { extractFeatures, FEATURE_DIM } from "../ml/featureExtractor";
+import { roundedConfidenceFromProbability } from "../ml/confidence";
 import { analyzeText } from "../textAnalysis";
 
 // Architecture du modèle personnalisé
@@ -507,7 +508,7 @@ function openDB(): Promise<IDBDatabase> {
 export function formatCustomPrediction(probability: number): PredictionResult {
   return {
     aiProbability: probability,
-    confidence: Math.round((1 - 2 * Math.abs(probability - 0.5)) * 100) / 100,
+    confidence: roundedConfidenceFromProbability(probability),
     source: "custom",
   };
 }

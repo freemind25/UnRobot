@@ -88,7 +88,6 @@ function discretize(score: number): number {
  */
 function viterbi(obs: number[]): { states: HMMState[]; posteriors: number[] } {
   const T = obs.length;
-  if (T === 0) return { states: [], posteriors: [] };
 
   const states: HMMState[] = ["H", "A"];
 

@@ -174,7 +174,7 @@ function computeContentCycles(text: string): { score: number; details: string } 
     // Jaccard similarity
     const intersection = [...current].filter(w => earlier.has(w)).length;
     const union = new Set([...current, ...earlier]).size;
-    const jaccard = union > 0 ? intersection / union : 0;
+    const jaccard = intersection / union;
 
     if (jaccard > 0.6) cycleCount++;
   }

@@ -73,7 +73,7 @@ export const structuralUniformityModule: AnalysisModule = {
       const m = sub.match(headingReNoGlobal);
       if (!m) break;
       // match() sans /g renseigne toujours index pour un match reussi.
-      const matchIndex = m.index ?? 0;
+      const matchIndex = m.index as number;
       headingPositions.push(searchFrom + matchIndex);
       searchFrom += matchIndex + m[0].length;
     }

@@ -4,7 +4,7 @@
  * Mesure à quel point la distribution des mots suit la loi de Zipf.
  * R² élevé = distribution trop "parfaite" = signal IA.
  *
- * Sprint 5 : minUniqueWords + maxRank + minSorted → LIC
+ * Sprint 5 : minUniqueWords + maxRank → LIC
  */
 
 import type { AnalysisModule, AnalysisContext, AnalysisModuleResult } from "./AnalysisModule";
@@ -26,19 +26,16 @@ export const zipfModule: AnalysisModule = {
 
     const p = cfg.params!;
     const maxRank = p.maxRank;
-    const minSorted = p.minSorted;
 
     // Trier les mots par fréquence décroissante
     const sorted = [...wordFreq.entries()]
       .sort((a, b) => b[1] - a[1])
       .slice(0, Math.min(V, maxRank));
 
-    if (sorted.length < minSorted) return { score: 0, data: { rSquared: 0 } };
-
     const N = sorted.length;
-    const C = sorted[0][1];
 
-    // Calculer R² entre log(fréquence réelle) et log(C/k)
+    // Calculer R² entre log(fréquence réelle) et log(rang théorique).
+    // `V >= minUniqueWords` (10) garantit `sorted.length > 0`.
     let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0, sumY2 = 0;
     for (let k = 1; k <= N; k++) {
       const xTheory = Math.log(k);

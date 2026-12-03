@@ -33,7 +33,7 @@ export const paragraphBalanceModule: AnalysisModule = {
     const avg = paraLengths.reduce((a, b) => a + b, 0) / paraLengths.length;
     const variance = paraLengths.reduce((a, b) => a + Math.pow(b - avg, 2), 0) / paraLengths.length;
     const stdDev = Math.sqrt(variance);
-    const cv = avg > 0 ? stdDev / avg : 0;
+    const cv = stdDev / avg;
 
     // Courbe de scoring via LIC
     let score: number;

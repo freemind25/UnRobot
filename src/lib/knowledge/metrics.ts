@@ -192,7 +192,6 @@ export const METRIC_CONFIGS: Record<string, MetricConfig> = {
     minUniqueWords: 10,
     params: {
       maxRank: 100,
-      minSorted: 5,
     },
   },
 

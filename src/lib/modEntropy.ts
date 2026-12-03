@@ -30,7 +30,7 @@ export const entropyModule: AnalysisModule = {
     let H = 0;
     for (const [, count] of wordFreq) {
       const p = count / wc;
-      if (p > 0) H -= p * Math.log2(p);
+      H -= p * Math.log2(p);
     }
 
     // Normaliser par l'entropie maximale (distribution uniforme)

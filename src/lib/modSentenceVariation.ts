@@ -46,7 +46,7 @@ export const sentenceVariationModule: AnalysisModule = {
       if (wordLengths.length < p.minWordsPerSentence) continue;
 
       const wAvg = wordLengths.reduce((a, b) => a + b, 0) / wordLengths.length;
-      if (wAvg === 0) continue;
+
       const wVar = wordLengths.reduce((a, b) => a + Math.pow(b - wAvg, 2), 0) / wordLengths.length;
       const wStdDev = Math.sqrt(wVar);
       totalWithinCV += wStdDev / wAvg;

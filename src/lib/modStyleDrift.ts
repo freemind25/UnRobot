@@ -73,7 +73,6 @@ const DIMS = [
 
 function normalize(value: number, dim: string): number {
   const [min, max] = BOUNDS[dim];
-  if (max === min) return 0.5;
   return Math.max(0, Math.min(1, (value - min) / (max - min)));
 }
 

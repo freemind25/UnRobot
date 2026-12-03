@@ -96,7 +96,7 @@ export function extractFeatures(text: string, hs: number[]) {
     const pl = paras.map(p => p.trim().split(/\s+/).length);
     const pavg = pl.reduce((a,b)=>a+b,0)/pl.length;
     const pvar = pl.reduce((a,b)=>a+Math.pow(b-pavg,2),0)/pl.length;
-    paraCV = pavg > 0 ? Math.sqrt(pvar)/pavg : 0;
+    paraCV = Math.sqrt(pvar)/pavg;
   }
 
   // Connector-start ratio: FR+EN + AR

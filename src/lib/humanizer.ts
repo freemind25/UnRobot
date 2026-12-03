@@ -1446,10 +1446,10 @@ function lzwEntropy(text: string): number {
   if (n < 2) return 0;
   const table = new Map<string, number>();
   let nextId = 0x110000; // au-delà du dernier point de code Unicode
-  let w = chars[0]?.codePointAt(0) ?? 0;
+  let w = chars[0].codePointAt(0) as number;
   let codes = 0;
   for (let i = 1; i < n; i++) {
-    const c = chars[i]?.codePointAt(0) ?? 0;
+    const c = chars[i].codePointAt(0) as number;
     const key = `${w}:${c}`;
     const existing = table.get(key);
     if (existing !== undefined) {

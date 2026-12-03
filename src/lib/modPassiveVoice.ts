@@ -29,7 +29,7 @@ function detectPassive(text: string, lang: "fr" | "en", proximityWindow: number)
   const WORD_RE = /[\wàâäéèêëîïôöùûüç]+/gi;
   const allWords = [...text.matchAll(WORD_RE)].map((m) => ({
     word: m[0],
-    index: m.index ?? 0,
+    index: m.index as number,
   }));
 
   // Occurrences de l'auxiliaire avec leur position (évite d'ancrer toutes

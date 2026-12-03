@@ -40,12 +40,12 @@ function detectSemanticRepetition(sentences: string[]): { ratio: number; pairs: 
 
     const intersection = [...bigramsA].filter((bg) => bigramsB.has(bg)).length;
     const union = new Set([...bigramsA, ...bigramsB]).size;
-    const similarity = union > 0 ? intersection / union : 0;
+    const similarity = intersection / union;
 
     if (similarity > similarityThreshold) suspiciousPairs++;
   }
 
-  return { ratio: sentences.length > 1 ? suspiciousPairs / (sentences.length - 1) : 0, pairs: suspiciousPairs };
+  return { ratio: suspiciousPairs / (sentences.length - 1), pairs: suspiciousPairs };
 }
 
 export const repetitionModule: AnalysisModule = {

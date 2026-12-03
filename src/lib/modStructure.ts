@@ -57,7 +57,7 @@ export const structureModule: AnalysisModule = {
       const paraLengths = paragraphs.map((pp) => pp.trim().split(/\s+/).length);
       const avgPara = paraLengths.reduce((a, b) => a + b, 0) / paraLengths.length;
       const paraVariance = paraLengths.reduce((a, b) => a + Math.pow(b - avgPara, 2), 0) / paraLengths.length;
-      paraCV = avgPara > 0 ? Math.sqrt(paraVariance) / avgPara : 0;
+      paraCV = Math.sqrt(paraVariance) / avgPara;
       if (paraCV < t.paraCVLow) structPoints += p.symmetryHighPoints;
       else if (paraCV < t.paraCVMid) structPoints += p.symmetryMidPoints;
     }
@@ -79,7 +79,7 @@ export const structureModule: AnalysisModule = {
     const sentencesWithConnector = isArabic
       ? sentences.filter((s) => AR_CONNECTOR_START.some((c) => s.trim().startsWith(c))).length
       : sentences.filter((s) => CONNECTOR_START_RE.test(s.trim())).length;
-    const connectorStartRatio = sentences.length > 0 ? sentencesWithConnector / sentences.length : 0;
+    const connectorStartRatio = sentencesWithConnector / sentences.length;
     if (connectorStartRatio > t.connectorHigh) structPoints += p.connectorHighPoints;
     else if (connectorStartRatio > t.connectorMid) structPoints += p.connectorMidPoints;
 

@@ -57,7 +57,7 @@ export const personalizationModule: AnalysisModule = {
       }
     }
 
-    const density = sentences.length > 0 ? totalHits / sentences.length : 0;
+    const density = totalHits / sentences.length;
     // Score inversé : peu de personnalisation = score IA élevé
     const score = clamp(100 - density * multiplier);
 

@@ -60,7 +60,7 @@ function computeSentenceStartDiversity(sentences: string[]): ForensicIndicator {
   if (sentences.length < cfg.params.minSentences) {
     return { id: "sentenceStartDiversity", category: "structure", label: "Diversité des débuts de phrase", value: 0, threshold: cfg.threshold, description: "Mesure la diversité des premiers mots de chaque phrase." };
   }
-  const openings = sentences.map((s) => s.trim().split(/\s+/)[0]?.toLowerCase() ?? "");
+  const openings = sentences.map((s) => s.trim().split(/\s+/)[0].toLowerCase());
   const freq = new Map<string, number>();
   for (const o of openings) if (o) freq.set(o, (freq.get(o) || 0) + 1);
   const maxFreq = Math.max(...freq.values());

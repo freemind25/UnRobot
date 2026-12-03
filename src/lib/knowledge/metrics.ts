@@ -313,4 +313,10 @@ export const METRIC_CONFIGS: Record<string, MetricConfig> = {
     weight: 0,
     minWords: 10,
   },
+
+  clauseRotation: {
+    id: "clauseRotation",
+    label: "Rotation des clauses",
+    weight: 0.02,
+  },
 } as const;

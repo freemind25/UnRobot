@@ -12,6 +12,7 @@ import type { AnalysisModule, AnalysisContext, AnalysisModuleResult } from "./An
 
 export type { AnalysisModule, AnalysisContext, AnalysisModuleResult } from "./AnalysisModule";
 
+import { clauseRotationModule } from "./modClauseRotation";
 import { sentenceVariationModule } from "./modSentenceVariation";
 import { lexicalRichnessModule } from "./modLexicalRichness";
 import { repetitionModule } from "./modRepetition";
@@ -48,6 +49,7 @@ import { clauseStructureModule } from "./modClauseStructure";
  * mais il détermine l'ordre d'exécution.
  */
 export const analysisModules: AnalysisModule[] = [
+  clauseRotationModule,
   sentenceVariationModule,
   lexicalRichnessModule,
   repetitionModule,

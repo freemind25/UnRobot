@@ -227,9 +227,9 @@ describe("runAllModules : cohérence", () => {
     "En effet, il convient de souligner l'importance de cette démarche. " +
     "Par ailleurs, les résultats sont remarquables.";
 
-  it("retourne 29 scores", () => {
+  it("retourne 30 scores", () => {
     const { scores } = runAllModules(text, buildCtx(text));
-    expect(scores.size).toBe(29);
+    expect(scores.size).toBe(30);
   });
 
   it("chaque score est dans [0, 100] ou -1 (modules sans profil)", () => {

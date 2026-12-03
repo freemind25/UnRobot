@@ -364,7 +364,7 @@ L'éducation n'est pas en reste face à cette révolution numérique. Les platef
 })
 
 // ════════════════════════════════════════════════════════════════════════
-// PART 2: All 17 modules registered in the analysisModules array
+// PART 2: All 18 modules registered in the analysisModules array
 // ════════════════════════════════════════════════════════════════════════
 
 describe('Module registry completeness', () => {
@@ -373,10 +373,11 @@ describe('Module registry completeness', () => {
     'transition', 'entropy', 'compressionRatio', 'zipf', 'passiveVoice',
     'perfection', 'voice', 'perplexity', 'depth', 'structure',
     'personalization', 'paraphrase', 'style',
+    'clauseRotation',
   ]
 
-  it('has 29 modules registered', () => {
-    expect(analysisModules).toHaveLength(29)
+  it('has 30 modules registered', () => {
+    expect(analysisModules).toHaveLength(30)
   })
 
   it.each(EXPECTED_IDS)('has module "%s" registered', (id) => {
@@ -403,9 +404,9 @@ describe('Module registry completeness', () => {
       executedIds.push(mod.id)
     }
 
-    expect(executedIds).toHaveLength(29)
+    expect(executedIds).toHaveLength(30)
     // Ensure no duplicates
-    expect(new Set(executedIds).size).toBe(29)
+    expect(new Set(executedIds).size).toBe(30)
   })
 })
 

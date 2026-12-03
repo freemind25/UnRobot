@@ -5,13 +5,14 @@
  * 1. Métadonnées du module et intégration au registre
  * 2. Scoring (base neutre, rotations, pénalité patterns IA)
  * 3. Détection et rotation des connecteurs (ponctuation préservée)
- * 4. Utilitaire rotateConnectors (rotation optionnelle, casse, wrap-around)
+ * 4. Utilitaire rotateConnectors (rotation optionnelle, casse, alternative naturelle)
  * 5. Déterminisme et forme des données
  */
 import { describe, it, expect } from "vitest";
 import { clauseRotationModule, rotateConnectors } from "../modClauseRotation";
 import type { AnalysisContext } from "../AnalysisModule";
 import { splitSentences } from "../utils";
+import { AI_PHRASE_PATTERNS } from "../textDiversification";
 
 function buildCtx(text: string): AnalysisContext {
   const sentences = splitSentences(text);
@@ -22,11 +23,12 @@ function buildCtx(text: string): AnalysisContext {
   return { sentences, words, sentenceLengths, wordFreq, uniqueWords: new Set(words), textLength: text.length };
 }
 
-// 14 mots, > 8 : la rotation s'applique. "en outre" (index 0) → "cependant" (index 1).
+// 14 mots, > 8 : la rotation s'applique. « en outre » → « de plus », première
+// alternative naturelle qui n'est pas elle-même comptée comme pattern IA.
 const LONG_WITH_OUTRE =
   "En outre cette méthode est vraiment très efficace pour analyser de longs textes complexes";
 const LONG_ROTATED =
-  "cependant cette méthode est vraiment très efficace pour analyser de longs textes complexes";
+  "de plus cette méthode est vraiment très efficace pour analyser de longs textes complexes";
 
 describe("modClauseRotation", () => {
   /* ═══════════════════════════════════════════════════════════════════
@@ -80,14 +82,14 @@ describe("modClauseRotation", () => {
     expect(r.score).toBe(51);
   });
 
-  it("wrap-around : le dernier connecteur pivote vers le premier", () => {
+  it("pivote vers l'alternative naturelle du connecteur", () => {
     const text =
       "En effet cette méthode est vraiment très efficace pour analyser de longs textes complexes";
     const r = clauseRotationModule.execute(text, buildCtx(text));
     expect(r.data?.rotationCount).toBe(1);
     expect(r.data?.aiPatternHits).toBe(0);
     expect(r.data?.transformedText).toBe(
-      "en outre cette méthode est vraiment très efficace pour analyser de longs textes complexes",
+      "effectivement cette méthode est vraiment très efficace pour analyser de longs textes complexes",
     );
     expect(r.score).toBe(53);
   });
@@ -132,7 +134,7 @@ describe("modClauseRotation", () => {
     expect(r.data?.originalSentenceCount).toBe(2);
     expect(r.data?.transformedSentenceCount).toBe(2);
     expect(r.data?.transformedText).toBe(
-      "cependant cette méthode est vraiment très efficace pour analyser de longs textes complexes. " +
+      "de plus cette méthode est vraiment très efficace pour analyser de longs textes complexes. " +
         "Ce second passage ne contient aucun connecteur rotatif particulier mais reste assez long pour être analysé sans problème",
     );
   });
@@ -142,7 +144,7 @@ describe("modClauseRotation", () => {
       "En outre cette méthode est vraiment très efficace pour analyser de longs textes complexes. Il continue!";
     const r = clauseRotationModule.execute(text, buildCtx(text));
     expect(r.data?.transformedText).toBe(
-      "cependant cette méthode est vraiment très efficace pour analyser de longs textes complexes. Il continue!",
+      "de plus cette méthode est vraiment très efficace pour analyser de longs textes complexes. Il continue!",
     );
   });
 
@@ -204,8 +206,8 @@ describe("modClauseRotation", () => {
     expect(r.rotationsApplied).toBe(2);
     expect(r.connectorsFound).toEqual(["en outre", "par conséquent"]);
     expect(r.transformedText).toBe(
-      "cependant cette méthode est vraiment très efficace pour analyser de longs textes complexes. " +
-        "de plus ce second passage propose une conclusion assez longue pour être conservée",
+      "de plus cette méthode est vraiment très efficace pour analyser de longs textes complexes. " +
+        "donc ce second passage propose une conclusion assez longue pour être conservée",
     );
   });
 
@@ -221,7 +223,7 @@ describe("modClauseRotation", () => {
     const r = rotateConnectors(text, { rotateAll: true });
     expect(r.connectorsFound).toEqual(["en outre"]);
     expect(r.rotationsApplied).toBe(1);
-    expect(r.transformedText.startsWith("cependant ")).toBe(true);
+    expect(r.transformedText.startsWith("de plus ")).toBe(true);
   });
 
   it("détecte un connecteur composé", () => {
@@ -230,5 +232,23 @@ describe("modClauseRotation", () => {
     const r = rotateConnectors(text);
     expect(r.connectorsFound).toEqual(["il convient de noter que"]);
     expect(r.rotationsApplied).toBe(0);
+  });
+
+  it("écarte une alternative elle-même comptée comme pattern IA", () => {
+    // « de plus » a pour premières alternatives « en outre », qui reste un
+    // pattern IA : la rotation doit passer à « par ailleurs ».
+    const text =
+      "De plus cette méthode est vraiment très efficace pour analyser de longs textes complexes";
+    const r = rotateConnectors(text, { rotateAll: true });
+    expect(r.connectorsFound).toEqual(["de plus"]);
+    expect(r.transformedText.startsWith("par ailleurs ")).toBe(true);
+  });
+
+  it("ne réintroduit pas le pattern IA qu'elle pénalise", () => {
+    const r = rotateConnectors(LONG_WITH_OUTRE, { rotateAll: true });
+    expect(r.transformedText).not.toBe(LONG_WITH_OUTRE);
+    for (const pattern of AI_PHRASE_PATTERNS) {
+      expect(r.transformedText).not.toMatch(new RegExp(pattern.source, "i"));
+    }
   });
 });

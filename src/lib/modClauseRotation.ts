@@ -11,12 +11,17 @@
  * Les transformations conservent la ponctuation et les espaces de chaque
  * phrase : concaténer les segments produits restitue exactement le texte
  * d'origine lorsqu'aucune rotation n'est appliquée.
+ *
+ * La rotation puise dans les alternatives naturelles de
+ * `FR_AI_PHRASE_ALTERNATIVES` et écarte celles que `AI_PHRASE_PATTERNS`
+ * compte : le texte produit ne réintroduit pas le signal pénalisé.
  */
 
 import type { AnalysisModule, AnalysisContext, AnalysisModuleResult } from "./AnalysisModule";
 import { clampScore as clamp } from "./utils";
 import {
   AI_PHRASE_PATTERNS,
+  FR_AI_PHRASE_ALTERNATIVES,
   ROTATABLE_CONNECTORS,
   type RotatableConnector,
 } from "./textDiversification";
@@ -28,10 +33,36 @@ const MODULE_MIN_WORDS = 9;
 interface ConnectorRotation {
   /** Connecteur trouvé dans la phrase. */
   connector: RotatableConnector;
-  /** Connecteur suivant dans l'ordre de rotation. */
-  replacement: RotatableConnector;
+  /** Alternative naturelle retenue pour ce connecteur. */
+  replacement: string;
   /** Corps de phrase avec le connecteur remplacé. */
   rotatedBody: string;
+}
+
+/**
+ * Patterns IA compilés sans le drapeau `g` : `test()` sur une regex globale
+ * dépend de `lastIndex` et donnerait des résultats alternés.
+ */
+const AI_PHRASE_TESTS = AI_PHRASE_PATTERNS.map(
+  (pattern) => new RegExp(pattern.source, pattern.flags.replace("g", "")),
+);
+
+/** Indique si un fragment est lui-même compté comme pattern IA. */
+function isAITypical(fragment: string): boolean {
+  return AI_PHRASE_TESTS.some((pattern) => pattern.test(fragment));
+}
+
+/**
+ * Alternative naturelle d'un connecteur : la première proposition de
+ * `FR_AI_PHRASE_ALTERNATIVES` qui n'est pas elle-même un pattern IA.
+ *
+ * Pivoter vers le connecteur suivant de `ROTATABLE_CONNECTORS` ne ferait que
+ * déplacer le signal compté par `aiPatternHits` : les douze connecteurs
+ * rotatifs sont précisément ceux que le module pénalise.
+ */
+function naturalAlternative(connector: RotatableConnector): string {
+  const alternatives = FR_AI_PHRASE_ALTERNATIVES[connector];
+  return alternatives.find((alternative) => !isAITypical(alternative)) ?? alternatives[0];
 }
 
 /**
@@ -59,7 +90,7 @@ function findConnectorRotation(body: string): ConnectorRotation | null {
     const connector = ROTATABLE_CONNECTORS[i];
     const match = new RegExp(`(${connector})\\s`, "i").exec(body);
     if (!match) continue;
-    const replacement = ROTATABLE_CONNECTORS[(i + 1) % ROTATABLE_CONNECTORS.length];
+    const replacement = naturalAlternative(connector);
     const rotatedBody =
       body.slice(0, match.index) + replacement + " " + body.slice(match.index + match[0].length);
     return { connector, replacement, rotatedBody };

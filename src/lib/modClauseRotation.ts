@@ -7,6 +7,10 @@
  *
  * Utilisation : peut être appliqué en amont de l'analyse ou comme suggestion
  * de réécriture dans les rapports.
+ *
+ * Les transformations conservent la ponctuation et les espaces de chaque
+ * phrase : concaténer les segments produits restitue exactement le texte
+ * d'origine lorsqu'aucune rotation n'est appliquée.
  */
 
 import type { AnalysisModule, AnalysisContext, AnalysisModuleResult } from "./AnalysisModule";
@@ -17,13 +21,82 @@ import {
   type RotatableConnector,
 } from "./textDiversification";
 
+/** Nombre de mots à partir duquel le module pivote un connecteur. */
+const MODULE_MIN_WORDS = 9;
+
+/** Rotation à appliquer à une phrase. */
+interface ConnectorRotation {
+  /** Connecteur trouvé dans la phrase. */
+  connector: RotatableConnector;
+  /** Connecteur suivant dans l'ordre de rotation. */
+  replacement: RotatableConnector;
+  /** Corps de phrase avec le connecteur remplacé. */
+  rotatedBody: string;
+}
+
+/**
+ * Découpe le texte en segments dont la concaténation reproduit exactement
+ * l'entrée : chaque segment garde sa ponctuation finale et les espaces qui la
+ * suivent.
+ */
+function splitSentenceSegments(text: string): string[] {
+  return text.match(/[^.!?]*[.!?]+[\s]*|[^.!?]+$/g) ?? [];
+}
+
+/** Sépare le corps d'un segment de sa ponctuation/espaces de fin. */
+function splitBodyAndSuffix(segment: string): { body: string; suffix: string } {
+  const trailing = /[.!?]+[\s]*$/.exec(segment);
+  if (!trailing) return { body: segment, suffix: "" };
+  return { body: segment.slice(0, trailing.index), suffix: trailing[0] };
+}
+
+/**
+ * Cherche le premier connecteur rotatif du corps de phrase (dans l'ordre de
+ * `ROTATABLE_CONNECTORS`) et calcule sa rotation.
+ */
+function findConnectorRotation(body: string): ConnectorRotation | null {
+  for (let i = 0; i < ROTATABLE_CONNECTORS.length; i++) {
+    const connector = ROTATABLE_CONNECTORS[i];
+    const match = new RegExp(`(${connector})\\s`, "i").exec(body);
+    if (!match) continue;
+    const replacement = ROTATABLE_CONNECTORS[(i + 1) % ROTATABLE_CONNECTORS.length];
+    const rotatedBody =
+      body.slice(0, match.index) + replacement + " " + body.slice(match.index + match[0].length);
+    return { connector, replacement, rotatedBody };
+  }
+  return null;
+}
+
+/**
+ * Transforme un segment : pivote au plus un connecteur si la phrase atteint
+ * `minWords`, en conservant la ponctuation finale du segment.
+ */
+function transformSegment(
+  segment: string,
+  minWords: number,
+): { text: string; rotation: ConnectorRotation | null } {
+  const { body, suffix } = splitBodyAndSuffix(segment);
+  if (body.trim().length === 0 || body.split(" ").length < minWords) {
+    return { text: segment, rotation: null };
+  }
+  const rotation = findConnectorRotation(body);
+  if (!rotation) return { text: segment, rotation: null };
+  return { text: rotation.rotatedBody + suffix, rotation };
+}
+
+/** Indique si le segment contient du texte (hors ponctuation seule). */
+function hasText(segment: string): boolean {
+  return splitBodyAndSuffix(segment).body.trim().length > 0;
+}
+
 export const clauseRotationModule: AnalysisModule = {
   id: "clauseRotation",
   label: "Rotation des clauses",
   weight: 0.02,
 
   execute(text: string, ctx: AnalysisContext): AnalysisModuleResult {
-    let rotationCount = 0;
+    void ctx;
+
     let aiPatternHits = 0;
 
     // Détecter et compter les patterns IA récurrents
@@ -32,42 +105,23 @@ export const clauseRotationModule: AnalysisModule = {
       if (matches) aiPatternHits += matches.length;
     }
 
-    // Rotation des connecteurs dans les phrases
-    const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0);
+    // Rotation des connecteurs, phrase par phrase, ponctuation préservée
+    const transformedSegments: string[] = [];
+    let rotationCount = 0;
+    let sentenceCount = 0;
 
-    const newSentences: string[] = [];
-    for (const sentence of sentences) {
-      const lower = sentence.toLowerCase();
-      let hasRotatableConnector = false;
-      let foundConnector = "";
-      let connectorPosition = -1;
-
-      // Trouver quel connecteur rotatif est présent
-      for (let i = 0; i < ROTATABLE_CONNECTORS.length; i++) {
-        const conn = ROTATABLE_CONNECTORS[i];
-        const regex = new RegExp(`(${conn})\\s`, "i");
-        const match = lower.match(regex);
-        if (match) {
-          hasRotatableConnector = true;
-          foundConnector = conn;
-          connectorPosition = i;
-          break;
-        }
+    for (const segment of splitSentenceSegments(text)) {
+      if (!hasText(segment)) {
+        transformedSegments.push(segment);
+        continue;
       }
-
-      if (hasRotatableConnector && sentence.split(" ").length > 8) {
-        // Faire pivoter le connecteur vers le suivant dans la liste
-        const nextIndex = (connectorPosition + 1) % ROTATABLE_CONNECTORS.length;
-        const connectorRegex = new RegExp(`(${foundConnector})\\s`, "i");
-        const rotatedSentence = sentence.replace(connectorRegex, `${ROTATABLE_CONNECTORS[nextIndex]} `);
-        newSentences.push(rotatedSentence);
-        rotationCount++;
-      } else {
-        newSentences.push(sentence);
-      }
+      sentenceCount++;
+      const { text: transformed, rotation } = transformSegment(segment, MODULE_MIN_WORDS);
+      if (rotation) rotationCount++;
+      transformedSegments.push(transformed);
     }
 
-    const transformedText = newSentences.join(" ");
+    const transformedText = transformedSegments.join("");
 
     // Score : plus il y a de rotations, plus le texte diverge des patterns IA prévisibles
     const baseScore = 50; // Score neutre
@@ -80,8 +134,8 @@ export const clauseRotationModule: AnalysisModule = {
       data: {
         rotationCount,
         aiPatternHits,
-        originalSentenceCount: sentences.length,
-        transformedSentenceCount: newSentences.length,
+        originalSentenceCount: sentenceCount,
+        transformedSentenceCount: sentenceCount,
         transformedText,
       },
     };
@@ -94,48 +148,27 @@ export function rotateConnectors(text: string, options: { rotateAll: boolean } =
   rotationsApplied: number;
   connectorsFound: RotatableConnector[];
 } {
-  const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0);
-  const newSentences: string[] = [];
-  let rotationsApplied = 0;
+  const transformedSegments: string[] = [];
   const connectorsFound: RotatableConnector[] = [];
+  let rotationsApplied = 0;
 
-  for (const sentence of sentences) {
-    const lower = sentence.toLowerCase();
-    let hasRotatableConnector = false;
-    let foundConnector: RotatableConnector | null = null;
-    let connectorPosition = -1;
-
-    for (let i = 0; i < ROTATABLE_CONNECTORS.length; i++) {
-      const conn = ROTATABLE_CONNECTORS[i];
-      const regex = new RegExp(`(${conn})\\s`, "i");
-      const match = lower.match(regex);
-      if (match) {
-        hasRotatableConnector = true;
-        foundConnector = conn;
-        connectorPosition = i;
-        connectorsFound.push(conn);
-        break;
-      }
+  for (const segment of splitSentenceSegments(text)) {
+    const { text: transformed, rotation } = transformSegment(segment, 1);
+    if (!rotation) {
+      transformedSegments.push(segment);
+      continue;
     }
-
-    if (hasRotatableConnector) {
-      if (options.rotateAll) {
-        // Faire pivoter vers le connecteur suivant
-        const nextIndex = (connectorPosition + 1) % ROTATABLE_CONNECTORS.length;
-        const connectorRegex = new RegExp(`(${foundConnector})\\s`, "i");
-        const rotatedSentence = sentence.replace(connectorRegex, `${ROTATABLE_CONNECTORS[nextIndex]} `);
-        newSentences.push(rotatedSentence);
-        rotationsApplied++;
-      } else {
-        newSentences.push(sentence);
-      }
+    connectorsFound.push(rotation.connector);
+    if (options.rotateAll) {
+      transformedSegments.push(transformed);
+      rotationsApplied++;
     } else {
-      newSentences.push(sentence);
+      transformedSegments.push(segment);
     }
   }
 
   return {
-    transformedText: newSentences.join(" "),
+    transformedText: transformedSegments.join(""),
     rotationsApplied,
     connectorsFound,
   };

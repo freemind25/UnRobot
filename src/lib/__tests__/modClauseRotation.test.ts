@@ -4,7 +4,7 @@
  * Couvre :
  * 1. Métadonnées du module et intégration au registre
  * 2. Scoring (base neutre, rotations, pénalité patterns IA)
- * 3. Détection et rotation des connecteurs
+ * 3. Détection et rotation des connecteurs (ponctuation préservée)
  * 4. Utilitaire rotateConnectors (rotation optionnelle, casse, wrap-around)
  * 5. Déterminisme et forme des données
  */
@@ -125,14 +125,25 @@ describe("modClauseRotation", () => {
     expect(r.data?.transformedText).toBe(text);
   });
 
-  it("traite plusieurs phrases indépendamment", () => {
+  it("traite plusieurs phrases indépendamment en conservant la ponctuation", () => {
     const text = `${LONG_WITH_OUTRE}. Ce second passage ne contient aucun connecteur rotatif particulier mais reste assez long pour être analysé sans problème`;
     const r = clauseRotationModule.execute(text, buildCtx(text));
     expect(r.data?.rotationCount).toBe(1);
     expect(r.data?.originalSentenceCount).toBe(2);
     expect(r.data?.transformedSentenceCount).toBe(2);
-    expect(r.data?.transformedText).toContain("Ce second passage");
-    expect(r.data?.transformedText).toContain("cependant cette méthode");
+    expect(r.data?.transformedText).toBe(
+      "cependant cette méthode est vraiment très efficace pour analyser de longs textes complexes. " +
+        "Ce second passage ne contient aucun connecteur rotatif particulier mais reste assez long pour être analysé sans problème",
+    );
+  });
+
+  it("conserve la ponctuation finale dans transformedText", () => {
+    const text =
+      "En outre cette méthode est vraiment très efficace pour analyser de longs textes complexes. Il continue!";
+    const r = clauseRotationModule.execute(text, buildCtx(text));
+    expect(r.data?.transformedText).toBe(
+      "cependant cette méthode est vraiment très efficace pour analyser de longs textes complexes. Il continue!",
+    );
   });
 
   it("compte les hits de patterns IA multiples", () => {
@@ -192,8 +203,17 @@ describe("modClauseRotation", () => {
     const r = rotateConnectors(text, { rotateAll: true });
     expect(r.rotationsApplied).toBe(2);
     expect(r.connectorsFound).toEqual(["en outre", "par conséquent"]);
-    expect(r.transformedText).toContain("cependant cette méthode");
-    expect(r.transformedText).toContain("de plus ce second passage");
+    expect(r.transformedText).toBe(
+      "cependant cette méthode est vraiment très efficace pour analyser de longs textes complexes. " +
+        "de plus ce second passage propose une conclusion assez longue pour être conservée",
+    );
+  });
+
+  it("conserve la ponctuation finale sans rotation", () => {
+    const text = "Ce second passage ne contient aucun connecteur rotatif particulier mais reste assez long. Il continue!";
+    const r = rotateConnectors(text);
+    expect(r.rotationsApplied).toBe(0);
+    expect(r.transformedText).toBe(text);
   });
 
   it("détecte les connecteurs sans tenir compte de la casse", () => {

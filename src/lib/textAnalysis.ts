@@ -572,7 +572,7 @@ export function analyzeText(text: string): AIAnalysisResult {
   const forensics = runForensics(text, { sentences, words });
 
   // ── GPTZero-inspired enhancements ──────────────────────────────────
-  const gptZero = text.length >= MIN_ANALYSIS_LENGTH ? enhanceAnalysis(text, score) : null;
+  const gptZero = enhanceAnalysis(text, score);
 
   return {
     score,

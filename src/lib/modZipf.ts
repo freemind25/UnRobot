@@ -22,7 +22,7 @@ export const zipfModule: AnalysisModule = {
     const V = uniqueWords.size;
     const cfg = knowledge.metric("zipf");
 
-    if (V < (cfg.minUniqueWords ?? 0)) return { score: 0, data: { rSquared: 0 } };
+    if (V < knowledge.minUniqueWords("zipf")) return { score: 0, data: { rSquared: 0 } };
 
     const p = cfg.params!;
     const maxRank = p.maxRank;

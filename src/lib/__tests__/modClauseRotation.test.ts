@@ -12,7 +12,11 @@ import { describe, it, expect } from "vitest";
 import { clauseRotationModule, rotateConnectors } from "../modClauseRotation";
 import type { AnalysisContext } from "../AnalysisModule";
 import { splitSentences } from "../utils";
-import { AI_PHRASE_PATTERNS } from "../textDiversification";
+import {
+  AI_PHRASE_PATTERNS,
+  FR_AI_PHRASE_ALTERNATIVES,
+  ROTATABLE_CONNECTORS,
+} from "../textDiversification";
 
 function buildCtx(text: string): AnalysisContext {
   const sentences = splitSentences(text);
@@ -249,6 +253,18 @@ describe("modClauseRotation", () => {
     expect(r.transformedText).not.toBe(LONG_WITH_OUTRE);
     for (const pattern of AI_PHRASE_PATTERNS) {
       expect(r.transformedText).not.toMatch(new RegExp(pattern.source, "i"));
+    }
+  });
+
+  it("chaque connecteur rotatif a une alternative non comptée comme pattern IA", () => {
+    // Invariant qui rend inutile tout repli quand aucune alternative ne
+    // convient : la table doit toujours en proposer une. Le vérifier ici fait
+    // échouer la suite si une alternative est ajoutée en tête du mauvais type.
+    for (const connector of ROTATABLE_CONNECTORS) {
+      const natural = FR_AI_PHRASE_ALTERNATIVES[connector].filter((alternative) =>
+        AI_PHRASE_PATTERNS.every((pattern) => !new RegExp(pattern.source, "i").test(alternative)),
+      );
+      expect(natural.length, connector).toBeGreaterThan(0);
     }
   });
 });

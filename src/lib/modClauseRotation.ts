@@ -53,19 +53,6 @@ function isAITypical(fragment: string): boolean {
 }
 
 /**
- * Alternative naturelle d'un connecteur : la première proposition de
- * `FR_AI_PHRASE_ALTERNATIVES` qui n'est pas elle-même un pattern IA.
- *
- * Pivoter vers le connecteur suivant de `ROTATABLE_CONNECTORS` ne ferait que
- * déplacer le signal compté par `aiPatternHits` : les douze connecteurs
- * rotatifs sont précisément ceux que le module pénalise.
- */
-function naturalAlternative(connector: RotatableConnector): string {
-  const alternatives = FR_AI_PHRASE_ALTERNATIVES[connector];
-  return alternatives.find((alternative) => !isAITypical(alternative)) ?? alternatives[0];
-}
-
-/**
  * Découpe le texte en segments dont la concaténation reproduit exactement
  * l'entrée : chaque segment garde sa ponctuation finale et les espaces qui la
  * suivent.
@@ -90,7 +77,14 @@ function findConnectorRotation(body: string): ConnectorRotation | null {
     const connector = ROTATABLE_CONNECTORS[i];
     const match = new RegExp(`(${connector})\\s`, "i").exec(body);
     if (!match) continue;
-    const replacement = naturalAlternative(connector);
+    // Pivoter vers le connecteur suivant de ROTATABLE_CONNECTORS ne ferait que
+    // déplacer le signal compté par `aiPatternHits` : les douze connecteurs
+    // rotatifs sont précisément ceux que le module pénalise. On retient donc la
+    // première alternative naturelle de la table ; l'invariant « chaque
+    // connecteur a une alternative non comptée » est verrouillé par un test.
+    const replacement = FR_AI_PHRASE_ALTERNATIVES[connector].find(
+      (alternative) => !isAITypical(alternative),
+    );
     const rotatedBody =
       body.slice(0, match.index) + replacement + " " + body.slice(match.index + match[0].length);
     return { connector, replacement, rotatedBody };

@@ -471,18 +471,18 @@ export function analyzeText(text: string): AIAnalysisResult {
   const RW = getResearchWeights();
   const effectiveWeights = RW ?? W;
   const weightedSubScores =
-    burstinessScore * (effectiveWeights.burstiness ?? W.burstiness) +
-    transitionScore * (effectiveWeights.transition ?? W.transition) +
-    perfectionScore * (effectiveWeights.perfection ?? W.perfection) +
-    voiceScore * (effectiveWeights.voice ?? W.voice) +
-    perplexityScore * (effectiveWeights.perplexity ?? W.perplexity) +
-    vocabularyScore * (effectiveWeights.vocabulary ?? W.vocabulary) +
-    depthScore * (effectiveWeights.depth ?? W.depth) +
-    structureScore * (effectiveWeights.structure ?? W.structure) +
-    semanticRepetitionScore * (effectiveWeights.semanticRepetition ?? W.semanticRepetition) +
-    personalizationScore * (effectiveWeights.personalization ?? W.personalization) +
-    paraphraseScore * (effectiveWeights.paraphrase ?? W.paraphrase) +
-    styleScore * (effectiveWeights.style ?? W.style) +
+    burstinessScore * effectiveWeights.burstiness +
+    transitionScore * effectiveWeights.transition +
+    perfectionScore * effectiveWeights.perfection +
+    voiceScore * effectiveWeights.voice +
+    perplexityScore * effectiveWeights.perplexity +
+    vocabularyScore * effectiveWeights.vocabulary +
+    depthScore * effectiveWeights.depth +
+    structureScore * effectiveWeights.structure +
+    semanticRepetitionScore * effectiveWeights.semanticRepetition +
+    personalizationScore * effectiveWeights.personalization +
+    paraphraseScore * effectiveWeights.paraphrase +
+    styleScore * effectiveWeights.style +
     questionAvoidanceScore * (effectiveWeights.questionAvoidance ?? W.questionAvoidance) +
     orthographicPerfectionScore * (effectiveWeights.orthographicPerfection ?? W.orthographicPerfection);
 
@@ -626,18 +626,18 @@ export function computeModuleContributions(result: AIAnalysisResult): ModuleCont
   const effectiveWeights = RW ?? W;
 
   const entries: [string, number, number, string][] = [
-    ["burstiness", result.burstinessScore, effectiveWeights.burstiness ?? W.burstiness, "Burstiness"],
-    ["transition", result.transitionScore, effectiveWeights.transition ?? W.transition, "Transitions"],
-    ["perfection", result.perfectionScore, effectiveWeights.perfection ?? W.perfection, "Perfection"],
-    ["voice", result.voiceScore, effectiveWeights.voice ?? W.voice, "Voix generique"],
-    ["perplexity", result.perplexityScore, effectiveWeights.perplexity ?? W.perplexity, "Perplexite"],
-    ["vocabulary", result.vocabularyScore, effectiveWeights.vocabulary ?? W.vocabulary, "Vocabulaire"],
-    ["depth", result.depthScore, effectiveWeights.depth ?? W.depth, "Profondeur"],
-    ["structure", result.structureScore, effectiveWeights.structure ?? W.structure, "Structure IA"],
-    ["semanticRepetition", result.semanticRepetitionScore, effectiveWeights.semanticRepetition ?? W.semanticRepetition, "Rep. semantique"],
-    ["personalization", result.personalizationScore, effectiveWeights.personalization ?? W.personalization, "Personnalisation"],
-    ["paraphrase", result.paraphraseScore, effectiveWeights.paraphrase ?? W.paraphrase, "Paraphrase IA"],
-    ["style", result.styleScore, effectiveWeights.style ?? W.style, "Style"],
+    ["burstiness", result.burstinessScore, effectiveWeights.burstiness, "Burstiness"],
+    ["transition", result.transitionScore, effectiveWeights.transition, "Transitions"],
+    ["perfection", result.perfectionScore, effectiveWeights.perfection, "Perfection"],
+    ["voice", result.voiceScore, effectiveWeights.voice, "Voix generique"],
+    ["perplexity", result.perplexityScore, effectiveWeights.perplexity, "Perplexite"],
+    ["vocabulary", result.vocabularyScore, effectiveWeights.vocabulary, "Vocabulaire"],
+    ["depth", result.depthScore, effectiveWeights.depth, "Profondeur"],
+    ["structure", result.structureScore, effectiveWeights.structure, "Structure IA"],
+    ["semanticRepetition", result.semanticRepetitionScore, effectiveWeights.semanticRepetition, "Rep. semantique"],
+    ["personalization", result.personalizationScore, effectiveWeights.personalization, "Personnalisation"],
+    ["paraphrase", result.paraphraseScore, effectiveWeights.paraphrase, "Paraphrase IA"],
+    ["style", result.styleScore, effectiveWeights.style, "Style"],
     ["questionAvoidance", result.questionAvoidanceScore, effectiveWeights.questionAvoidance ?? W.questionAvoidance, "Evitement questions"],
     ["orthographicPerfection", result.orthographicPerfectionScore, effectiveWeights.orthographicPerfection ?? W.orthographicPerfection, "Perfection ortho."],
   ];

@@ -24,7 +24,7 @@ export const compressionRatioModule: AnalysisModule = {
   execute(_text: string, ctx: AnalysisContext): AnalysisModuleResult {
     const { words } = ctx;
     const cfg = knowledge.metric("compressionRatio");
-    if (words.length < (cfg.minWords ?? 0)) {
+    if (words.length < knowledge.minWords("compressionRatio")) {
       return { score: 0, data: { bigramRedundancy: 0, trigramRedundancy: 0 } };
     }
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { knowledge } from "../knowledge/registry";
+import { knowledge, resolveChecklistRule } from "../knowledge/registry";
 
 describe("knowledge registry", () => {
   it("exposes a metric configuration and its weight", () => {
@@ -84,5 +84,56 @@ describe("knowledge registry", () => {
     expect(knowledge.patterns().length).toBeGreaterThan(0);
     expect(knowledge.checklist().length).toBeGreaterThan(0);
     expect(Object.keys(knowledge.allModeProfiles()).length).toBeGreaterThan(0);
+  });
+});
+
+describe("knowledge registry — résolution des champs optionnels", () => {
+  it("minWords et minUniqueWords valent 0 sans configuration", () => {
+    expect(knowledge.minWords("burstiness")).toBe(0);
+    expect(knowledge.minUniqueWords("burstiness")).toBe(0);
+  });
+
+  it("minWords et minUniqueWords lisent la configuration quand elle existe", () => {
+    expect(knowledge.minWords("compressionRatio")).toBeGreaterThan(0);
+    expect(knowledge.minUniqueWords("zipf")).toBeGreaterThan(0);
+  });
+
+  it("resolveChecklistRule renseigne les champs absents", () => {
+    expect(resolveChecklistRule({ label: "Sans drapeau", type: "pattern" })).toEqual({
+      label: "Sans drapeau",
+      type: "pattern",
+      patternFlag: "",
+    });
+    expect(resolveChecklistRule({ label: "Sans seuil", type: "score" })).toEqual({
+      label: "Sans seuil",
+      type: "score",
+      scoreMetric: "",
+      comparison: "<",
+      value: 0,
+    });
+  });
+
+  it("resolveChecklistRule conserve les champs fournis", () => {
+    expect(
+      resolveChecklistRule({
+        label: "Seuil haut",
+        type: "score",
+        scoreMetric: "sucks",
+        comparison: ">",
+        value: 70,
+      }),
+    ).toEqual({ label: "Seuil haut", type: "score", scoreMetric: "sucks", comparison: ">", value: 70 });
+    expect(
+      resolveChecklistRule({ label: "Flag", type: "pattern", patternFlag: "Langage vague" }),
+    ).toEqual({ label: "Flag", type: "pattern", patternFlag: "Langage vague" });
+  });
+
+  it("resolvedChecklist expose une règle résolue par règle de checklist", () => {
+    const resolved = knowledge.resolvedChecklist();
+    expect(resolved).toHaveLength(knowledge.checklist().length);
+    for (const rule of resolved) {
+      if (rule.type === "pattern") expect(rule.patternFlag).not.toBe("");
+      else expect(rule.value).toBeGreaterThan(0);
+    }
   });
 });

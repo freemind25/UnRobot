@@ -88,6 +88,15 @@ export interface ChecklistRule {
   value?: number;
 }
 
+/**
+ * Règle de checklist résolue : la variante garantit ses champs. `patternFlag`
+ * existe pour `type="pattern"`, `scoreMetric`/`comparison`/`value` pour
+ * `type="score"`. Voir `knowledge.resolvedChecklist()`.
+ */
+export type ResolvedChecklistRule =
+  | { label: string; type: "pattern"; patternFlag: string }
+  | { label: string; type: "score"; scoreMetric: string; comparison: ">" | "<"; value: number };
+
 /** Configuration d'une dimension SUCKS. */
 export interface SucksDimension {
   weight: number;

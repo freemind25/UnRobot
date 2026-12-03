@@ -23,7 +23,28 @@ import { EN_PATTERNS } from "./patterns-en";
 import { AR_PATTERNS } from "./patterns-ar";
 import { MODE_WEIGHT_PROFILES } from "./modeWeights";
 import type { ModeWeightProfile } from "./modeWeights";
-import type { MetricConfig, DetailRule, ChecklistRule, GlobalConfig, HumanizationKnowledge, HumanizationScoreConfig, ForensicsConfig, WeightedPhrase, WeightedConnector, PatternDef } from "./types";
+import type { MetricConfig, DetailRule, ChecklistRule, ResolvedChecklistRule, GlobalConfig, HumanizationKnowledge, HumanizationScoreConfig, ForensicsConfig, WeightedPhrase, WeightedConnector, PatternDef } from "./types";
+
+/**
+ * Résout une règle de checklist : la variante `pattern` garantit `patternFlag`,
+ * la variante `score` garantit `scoreMetric`/`comparison`/`value`.
+ *
+ * Une règle incomplète (éditeur de règles, pack importé) reste acceptée : les
+ * champs absents prennent une valeur neutre plutôt que de propager un
+ * `undefined` dans les comparaisons de l'analyse.
+ */
+export function resolveChecklistRule(rule: ChecklistRule): ResolvedChecklistRule {
+  if (rule.type === "pattern") {
+    return { label: rule.label, type: "pattern", patternFlag: rule.patternFlag ?? "" };
+  }
+  return {
+    label: rule.label,
+    type: "score",
+    scoreMetric: rule.scoreMetric ?? "",
+    comparison: rule.comparison === ">" ? ">" : "<",
+    value: rule.value ?? 0,
+  };
+}
 
 /**
  * API publique du Linguistic Intelligence Core.
@@ -73,6 +94,16 @@ export const knowledge = {
     return this.metric(id).multiplier ?? 0;
   },
 
+  /** Nombre minimum de mots d'une métrique (0 si non défini). */
+  minWords(id: string): number {
+    return this.metric(id).minWords ?? 0;
+  },
+
+  /** Nombre minimum de mots uniques d'une métrique (0 si non défini). */
+  minUniqueWords(id: string): number {
+    return this.metric(id).minUniqueWords ?? 0;
+  },
+
   /** Toutes les configs métriques. */
   allMetrics(): Record<string, MetricConfig> {
     return METRIC_CONFIGS;
@@ -104,6 +135,15 @@ export const knowledge = {
   /** Toutes les règles de checklist. */
   checklist(): ChecklistRule[] {
     return CHECKLIST_RULES;
+  },
+
+  /**
+   * Règles de checklist résolues : les champs optionnels de chaque variante sont
+   * renseignés une seule fois par `resolveChecklistRule`, pour que les appelants
+   * n'aient ni `as` ni valeur par défaut à connaître.
+   */
+  resolvedChecklist(): ResolvedChecklistRule[] {
+    return CHECKLIST_RULES.map(resolveChecklistRule);
   },
 
   // ── Configuration globale ──────────────────────────────────────────

@@ -22,7 +22,7 @@ export const entropyModule: AnalysisModule = {
     const { words, wordFreq, uniqueWords } = ctx;
     const cfg = knowledge.metric("entropy");
 
-    if (words.length < (cfg.minWords ?? 0) || uniqueWords.size < (cfg.minUniqueWords ?? 0)) {
+    if (words.length < knowledge.minWords("entropy") || uniqueWords.size < knowledge.minUniqueWords("entropy")) {
       return { score: 0, data: { rawEntropy: 0, normalizedEntropy: 0 } };
     }
 

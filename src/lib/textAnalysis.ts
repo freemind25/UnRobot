@@ -15,6 +15,7 @@ import { detectHumanization, type HumanizationDetectionResult, type TextClassifi
 import { runAllModules, type AnalysisContext } from "./analysisRegistry";
 import { AI_PATTERNS, type PatternDef } from "./patterns";
 import { knowledge } from "./knowledge/registry";
+import type { GlobalConfig } from "./knowledge/types";
 import { runPatternEngine } from "./patternEngine";
 import { runForensics, type ForensicsResult } from "./forensicsEngine";
 import { getResearchWeights } from "./researchMode";
@@ -311,6 +312,59 @@ const ANALYZE_MODULE_SPECS: readonly { id: string; withData: boolean }[] = [
 
 const ANALYZE_MODULE_IDS = ANALYZE_MODULE_SPECS.map((s) => s.id);
 
+/** Entrées du score SUCKS (Spécifique, Unique, Clair, Simple, Sticky). */
+export interface SucksInputs {
+  depthScore: number;
+  voiceScore: number;
+  transitionScore: number;
+  vocabularyScore: number;
+  perfectionScore: number;
+  digits: number;
+  properNouns: number;
+  avgLength: number;
+  patternHits: Record<string, boolean>;
+}
+
+/**
+ * Score SUCKS calculé à partir des dimensions du LIC.
+ *
+ * Les champs d'une dimension sont optionnels : un seuil absent rend la
+ * comparaison toujours fausse (`Infinity`), un bonus ou une pénalité absent
+ * vaut 0, et un drapeau absent ne correspond à aucun pattern. Ces défauts
+ * neutres sont volontaires et testés : c'est ce qui remplace le `as` sur un
+ * champ optionnel.
+ */
+export function computeSucksScore(
+  inputs: SucksInputs,
+  sucks: GlobalConfig["sucks"] = knowledge.global().sucks,
+): number {
+  const { depthScore, voiceScore, transitionScore, vocabularyScore, perfectionScore } = inputs;
+  const { digits, properNouns, avgLength, patternHits } = inputs;
+
+  const specific = clamp(
+    100 - depthScore * sucks.specific.weight +
+      (digits + properNouns > (sucks.specific.threshold ?? Infinity) ? (sucks.specific.bonus ?? 0) : 0),
+  );
+  const unique = clamp(
+    100 - voiceScore * sucks.unique.weight -
+      (patternHits[sucks.unique.flag ?? ""] ? (sucks.unique.penalty ?? 0) : 0),
+  );
+  const clear = clamp(
+    100 - transitionScore * sucks.clear.weight -
+      (patternHits[sucks.clear.flag ?? ""] ? (sucks.clear.penalty ?? 0) : 0),
+  );
+  const simple = clamp(
+    100 - vocabularyScore * sucks.simple.weight -
+      (avgLength > (sucks.simple.avgLengthThreshold ?? Infinity) ? (sucks.simple.penalty ?? 0) : 0),
+  );
+  const sticky = clamp(
+    100 - perfectionScore * sucks.sticky.weight -
+      (patternHits[sucks.sticky.flag ?? ""] ? (sucks.sticky.penalty ?? 0) : 0),
+  );
+
+  return clamp((specific + unique + clear + simple + sticky) / 5);
+}
+
 export function analyzeText(text: string): AIAnalysisResult {
   if (!text || text.length < MIN_ANALYSIS_LENGTH) {
     const emptyFingerprint: StyleFingerprint = { sentenceLength: 0, vocabularyDensity: 0, connectorRate: 0, repetitionRate: 0, complexity: 0, personalMarkers: 0 };
@@ -469,15 +523,17 @@ export function analyzeText(text: string): AIAnalysisResult {
   const humanizationScore = clamp(100 - score);
 
   // ── Score SUCKS (config via LIC) ───────────────────────────────────
-  const S = knowledge.global().sucks;
-  // Les seuils/penalites du LIC sont optionnels : defaut neutre = comparaison
-  // toujours fausse (Infinity) et bonus/penalite nuls.
-  const specific = clamp(100 - depthScore * S.specific.weight + (digits + properNouns > (S.specific.threshold ?? Infinity) ? (S.specific.bonus ?? 0) : 0));
-  const unique = clamp(100 - voiceScore * S.unique.weight - (patternHits[S.unique.flag ?? ""] ? (S.unique.penalty ?? 0) : 0));
-  const clear = clamp(100 - transitionScore * S.clear.weight - (patternHits[S.clear.flag ?? ""] ? (S.clear.penalty ?? 0) : 0));
-  const simple = clamp(100 - vocabularyScore * S.simple.weight - (avgLength > (S.simple.avgLengthThreshold ?? Infinity) ? (S.simple.penalty ?? 0) : 0));
-  const sticky = clamp(100 - perfectionScore * S.sticky.weight - (patternHits[S.sticky.flag ?? ""] ? (S.sticky.penalty ?? 0) : 0));
-  const sucksScore = clamp((specific + unique + clear + simple + sticky) / 5);
+  const sucksScore = computeSucksScore({
+    depthScore,
+    voiceScore,
+    transitionScore,
+    vocabularyScore,
+    perfectionScore,
+    digits,
+    properNouns,
+    avgLength,
+    patternHits,
+  });
 
   // ── Checklist (règles via LIC) ──────────────────────────────────────
   const scoreMap: Record<string, number> = {
@@ -500,13 +556,13 @@ export function analyzeText(text: string): AIAnalysisResult {
     sucks: sucksScore,
   };
 
-  const checklist: ChecklistItem[] = knowledge.checklist().map((rule) => {
+  const checklist: ChecklistItem[] = knowledge.resolvedChecklist().map((rule) => {
     if (rule.type === "pattern") {
-      return { label: rule.label, passed: !patternHits[rule.patternFlag ?? ""] };
+      return { label: rule.label, passed: !patternHits[rule.patternFlag] };
     }
-    const val = scoreMap[rule.scoreMetric ?? ""];
-    if (rule.comparison === ">") return { label: rule.label, passed: val > (rule.value ?? 0) };
-    return { label: rule.label, passed: val < (rule.value ?? 0) };
+    const val = scoreMap[rule.scoreMetric] ?? 0;
+    if (rule.comparison === ">") return { label: rule.label, passed: val > rule.value };
+    return { label: rule.label, passed: val < rule.value };
   });
 
   // ── Humanization Detection (pass pre-computed context to avoid re-parsing) ─────────────────────────────────────────

@@ -14,6 +14,7 @@ import { clampScore as clamp } from "./utils";
 import { detectHumanization, type HumanizationDetectionResult, type TextClassification } from "./humanizationDetector";
 import { runAllModules, type AnalysisContext } from "./analysisRegistry";
 import { AI_PATTERNS, type PatternDef } from "./patterns";
+import { moduleNumber, moduleText } from "./AnalysisModule";
 import { knowledge } from "./knowledge/registry";
 import type { GlobalConfig } from "./knowledge/types";
 import { runPatternEngine } from "./patternEngine";
@@ -457,10 +458,10 @@ export function analyzeText(text: string): AIAnalysisResult {
   const styleDriftScore = ms("styleDrift", -1);
 
   // Données ad hoc consommées par l'agrégation (extractions historiques).
-  const avgLength = (moduleData.get("burstiness")?.avgLength as number) ?? 0;
-  const digits = (moduleData.get("depth")?.digitCount as number) ?? 0;
-  const properNouns = (moduleData.get("depth")?.properNounCount as number) ?? 0;
-  const styleFingerprint: StyleFingerprint = JSON.parse((moduleData.get("style")?.fingerprint as string) ?? "{}");
+  const avgLength = moduleNumber(moduleData, "burstiness", "avgLength");
+  const digits = moduleNumber(moduleData, "depth", "digitCount");
+  const properNouns = moduleNumber(moduleData, "depth", "properNounCount");
+  const styleFingerprint: StyleFingerprint = JSON.parse(moduleText(moduleData, "style", "fingerprint", "{}"));
 
   // ── Pattern Engine ────────────────────────────────────────────────
   const { patternCount, patternPoints, patternHits, details: patternDetails } = runPatternEngine(text, sentences);

@@ -2,6 +2,18 @@
 
 Toutes les modifications notables du projet UnRobot V2.
 
+## [2.3.2] — 2026-12-04
+
+### Analyse
+- **Rotation des connecteurs** : la rotation puise désormais dans les alternatives naturelles (`FR_AI_PHRASE_ALTERNATIVES`) au lieu du connecteur suivant, qui était lui-même compté comme pattern IA ; le texte produit ne réintroduit plus le signal pénalisé. Un connecteur sans alternative non comptée est ignoré proprement (garde de type strict).
+- **GPTZero** : le renforcement est toujours exécuté (la condition était toujours vraie) et `gptZero` n'est plus nullable.
+- **Poids de recherche** : les 12 métriques de `RESEARCH_MODE.weights` n'ont plus de repli nullable ; `questionAvoidance` et `orthographicPerfection` conservent leur défaut.
+
+### Qualité / Tests
+- **Accès typés** : `moduleNumber`/`moduleText` vérifient le type à la frontière ; suppression des casts `as number`/`as string` et des `as` sur les champs LIC optionnels (accès via `knowledge.minUniqueWords`, `resolveChecklistRule()`).
+- **Branches mortes** : suppression des fallbacks défensifs inatteignables (rotation, Zipf, LIC, SUCKS) et des lectures redondantes.
+- **Couverture** : ratchet relevé à 85/75 et suites de régression de crash ajoutées sur les chemins non gardés.
+
 ## [2.3.1] — 2026-11-30
 
 ### CI / Qualité

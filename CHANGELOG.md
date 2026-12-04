@@ -2,6 +2,16 @@
 
 Toutes les modifications notables du projet UnRobot V2.
 
+## [2.3.3] — 2026-12-04
+
+### Desktop / Release
+- **Versions Tauri alignées** : `@tauri-apps/api` épinglé sur la ligne 2.11 (2.11.1) pour correspondre au crate Rust `tauri` 2.11.5 et à la CLI 2.11.4 ; le build Tauri ne rejette plus la release pour incompatibilité de minor.
+- **Versions desktop synchronisées** : `tauri.conf.json`, `Cargo.toml` et `Cargo.lock` portent la version de l'application ; les installateurs NSIS/MSI et `latest.json` sont estampillés 2.3.3.
+- **Signatures** : les secrets `TAURI_SIGNING_PRIVATE_KEY` et `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` sont nécessaires pour générer les `.sig` et `latest.json` de l'updater.
+
+### CI
+- **Contrôle de cohérence** : `npm run check:versions` vérifie `package.json`, `tauri.conf.json`, `Cargo.toml`, `Cargo.lock`, l'alignement minor des paquets Tauri et, sur un tag `v*`, la version du tag. Exécuté dans `main.yml` et `tauri-release.yml`.
+
 ## [2.3.2] — 2026-12-04
 
 ### Analyse

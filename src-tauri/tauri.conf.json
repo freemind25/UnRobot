@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/nicedouble/tauri/dev/crates/tauri-config-schema/schema.json",
   "productName": "UnRobot",
-  "version": "2.3.2",
+  "version": "2.3.3",
   "identifier": "com.unrobot.desktop",
   "build": {
     "beforeDevCommand": "npm run dev",

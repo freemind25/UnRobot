@@ -85,6 +85,8 @@ function findConnectorRotation(body: string): ConnectorRotation | null {
     const replacement = FR_AI_PHRASE_ALTERNATIVES[connector].find(
       (alternative) => !isAITypical(alternative),
     );
+    // Verrouillé par un test : chaque connecteur a une alternative non comptée.
+    if (!replacement) continue;
     const rotatedBody =
       body.slice(0, match.index) + replacement + " " + body.slice(match.index + match[0].length);
     return { connector, replacement, rotatedBody };

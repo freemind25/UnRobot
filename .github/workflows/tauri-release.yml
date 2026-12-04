@@ -40,6 +40,11 @@ jobs:
           node-version-file: '.nvmrc'
           cache: 'npm'
 
+      # La version du tag doit correspondre aux versions de l'application et des
+      # paquets Tauri ; bloque le build avant toute compilation.
+      - name: Version consistency
+        run: npm run check:versions
+
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
 

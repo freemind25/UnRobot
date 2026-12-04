@@ -27,6 +27,11 @@ jobs:
         node-version-file: '.nvmrc'
         cache: 'npm'
 
+    # Cohérence des versions applicatives et Tauri (package.json, tauri.conf.json,
+    # Cargo.toml, Cargo.lock) : échoue tôt si elles divergent.
+    - name: Version consistency
+      run: npm run check:versions
+
     # `npm ci` installe exactement le package-lock.json et echoue si la moindre
     # dependance declarée dans package.json n'y figure pas : une PR qui change une
     # version sans regenerer le lockfile casse ici, au lieu d'installer une

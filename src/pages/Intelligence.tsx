@@ -224,6 +224,11 @@ const Intelligence: React.FC = () => {
             </Button>
           </div>
 
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            « Humaniser » est reproductible : même texte et même réglage donnent le même
+            résultat. « Varier » produit une autre version, sans repartir de zéro.
+          </p>
+
           {/* Before/After summary */}
           {a.humanizeStats && (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 animate-fade-in">

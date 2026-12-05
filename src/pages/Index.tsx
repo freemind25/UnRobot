@@ -168,6 +168,10 @@ const Index: React.FC = () => {
               Effacer
             </Button>
           </div>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            « Humaniser » est reproductible : même texte et même réglage donnent le même
+            résultat. « Varier » produit une autre version, sans repartir de zéro.
+          </p>
 
           {/* Navigation cards */}
           <ZoneLabel variant="machine">Vues</ZoneLabel>

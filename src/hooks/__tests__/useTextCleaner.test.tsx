@@ -7,6 +7,7 @@ vi.mock("sonner", () => ({ toast }));
 
 const STORAGE_KEY = "unrobot:draft-text";
 const HISTORY_KEY = "unrobot:undo-history";
+const VARIATION_KEY = "unrobot:variation";
 
 /** Double minimal du Web Worker : il enregistre les messages envoyés et laisse
  *  le test déclencher `onmessage` / `onerror`, comme le ferait le vrai worker. */
@@ -363,6 +364,38 @@ describe("useTextCleaner", () => {
 
     const posted = FakeWorker.last.posted.at(-1) as { text: string };
     expect(posted.text).toBe("humanisé (1)");
+  });
+
+  it("restores the variation after a reload so Varier stays fresh", () => {
+    const first = renderHook(() => useTextCleaner());
+    act(() => first.result.current.setText("texte de départ"));
+    act(() => first.result.current.performHumanize());
+    emit(FakeWorker.last, { action: "humanize", result: HUMANIZE_RESULT(1) });
+    act(() => first.result.current.varyHumanize());
+    emit(FakeWorker.last, { action: "humanize", result: HUMANIZE_RESULT(2) });
+    expect(first.result.current.variation).toBe(1);
+    first.unmount();
+
+    const second = renderHook(() => useTextCleaner());
+    expect(second.result.current.variation).toBe(1);
+    expect(localStorage.getItem(VARIATION_KEY)).toBe("1");
+
+    act(() => second.result.current.varyHumanize());
+    const posted = FakeWorker.last.posted.at(-1) as { options: { variation: number } };
+    expect(posted.options.variation).toBe(2);
+  });
+
+  it("clears the persisted variation with everything else", () => {
+    const { result } = renderHook(() => useTextCleaner());
+    act(() => result.current.setText("texte"));
+    act(() => result.current.performHumanize());
+    emit(FakeWorker.last, { action: "humanize", result: HUMANIZE_RESULT(1) });
+    act(() => result.current.varyHumanize());
+    expect(localStorage.getItem(VARIATION_KEY)).toBe("1");
+
+    act(() => result.current.clearAll());
+    expect(localStorage.getItem(VARIATION_KEY)).toBeNull();
+    expect(result.current.variation).toBe(0);
   });
 
   it("drops the persisted undo history when everything is cleared", () => {

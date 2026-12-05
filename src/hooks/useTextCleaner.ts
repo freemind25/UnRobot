@@ -17,6 +17,9 @@ const STORAGE_KEY = "unrobot:draft-text";
 /** Historique d'annulation persisté : sans lui, un rechargement rendait la
  *  version d'origine définitivement inaccessible (AUD-FUNC-001). */
 const HISTORY_KEY = "unrobot:undo-history";
+/** Variation courante, persistée avec l'historique : après un rechargement,
+ *  « Varier » doit proposer une variante inédite, pas rejouer une déjà vue. */
+const VARIATION_KEY = "unrobot:variation";
 const MAX_HISTORY = 5;
 const NATURAL_SCORE_THRESHOLD = 30;
 const DEFAULT_MAX_PASSES = 5;
@@ -38,8 +41,17 @@ export const useTextCleaner = () => {
   const [intensity, setIntensity] = useState<HumanizeIntensity>("moderate");
   const [mode, setMode] = useState<HumanizeMode>("naturel");
   // Compteur de variante : la graine étant déterministe, « Varier » doit la
-  // faire évoluer explicitement (décision D5).
-  const [variation, setVariation] = useState(0);
+  // faire évoluer explicitement (décision D5). Restauré au chargement.
+  const [variation, setVariation] = useState<number>(() => {
+    try {
+      const raw = localStorage.getItem(VARIATION_KEY);
+      if (raw === null) return 0;
+      const parsed = Number.parseInt(raw, 10);
+      return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+    } catch {
+      return 0;
+    }
+  });
   const [untilNatural, setUntilNatural] = useState(false);
   const [profile, setProfile] = useState<WriterProfile | null>(null);
   // Pile d'historique (jusqu'à MAX_HISTORY versions précédentes) pour "Annuler".
@@ -114,6 +126,17 @@ export const useTextCleaner = () => {
     }, 1000);
     return () => clearTimeout(id);
   }, [text]);
+
+  // Persistance de la variation (même logique que l'historique : immédiate).
+  useEffect(() => {
+    try {
+      // Variation 0 = référence : rien à persister, on nettoie la clé.
+      if (variation > 0) localStorage.setItem(VARIATION_KEY, String(variation));
+      else localStorage.removeItem(VARIATION_KEY);
+    } catch {
+      /* quota / mode privé : la variation reste en mémoire */
+    }
+  }, [variation]);
 
   // Persistance de l'historique (non débouncée : une annulation doit être
   // disponible immédiatement, même si l'onglet est fermé juste après).
@@ -222,6 +245,7 @@ export const useTextCleaner = () => {
     try {
       localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(HISTORY_KEY);
+      localStorage.removeItem(VARIATION_KEY);
     } catch {
       /* ignore */
     }

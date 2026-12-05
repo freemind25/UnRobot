@@ -17,6 +17,9 @@ dist-ssr
 .env.*
 !.env.example
 *.local
+# Clés de signature Tauri / secrets locaux (ne jamais commiter)
+secrets/
+*.key
 
 # Editor directories and files
 .vscode/*

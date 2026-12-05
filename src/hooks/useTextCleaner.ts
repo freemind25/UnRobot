@@ -17,12 +17,53 @@ const STORAGE_KEY = "unrobot:draft-text";
 /** Historique d'annulation persisté : sans lui, un rechargement rendait la
  *  version d'origine définitivement inaccessible (AUD-FUNC-001). */
 const HISTORY_KEY = "unrobot:undo-history";
-/** Variation courante, persistée avec l'historique : après un rechargement,
- *  « Varier » doit proposer une variante inédite, pas rejouer une déjà vue. */
+/** Variations déjà produites, persistées avec l'historique : après un
+ *  rechargement, « Varier » doit proposer une variante inédite, pas rejouer
+ *  une déjà vue. */
 const VARIATION_KEY = "unrobot:variation";
+/** Une entrée par texte déjà humanisé (empreinte → dernière variation vue). */
+const VARIATION_MAX_ENTRIES = 50;
 const MAX_HISTORY = 5;
 const NATURAL_SCORE_THRESHOLD = 30;
 const DEFAULT_MAX_PASSES = 5;
+
+/** Empreinte 64 bits d'un texte (deux FNV-1a 32 bits) : clé de suivi des
+ *  variantes, sans écrire les textes eux-mêmes dans le localStorage. */
+function textFingerprint(text: string): string {
+  let h1 = 0x811c9dc5;
+  let h2 = 0x01000193;
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    h1 = Math.imul(h1 ^ code, 0x01000193);
+    h2 = Math.imul(h2 ^ (code + i), 0x01000193) ^ (h2 >>> 15);
+  }
+  return (h1 >>> 0).toString(16).padStart(8, "0") + (h2 >>> 0).toString(16).padStart(8, "0");
+}
+
+/** Dernière variation produite pour chaque texte. Le suivi est par texte :
+ *  varier A ne fait ni sauter de variante pour B, ni reproposer une variante
+ *  déjà affichée pour A. */
+type SeenVariations = Record<string, number>;
+
+function loadSeenVariations(): SeenVariations {
+  try {
+    const raw = localStorage.getItem(VARIATION_KEY);
+    if (!raw) return {};
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== "object" || parsed === null) return {};
+    const entries = Object.entries(parsed as Record<string, unknown>).filter(
+      ([key, value]) =>
+        /^[0-9a-f]{16}$/.test(key) &&
+        typeof value === "number" &&
+        Number.isInteger(value) &&
+        value >= 0,
+    );
+    return Object.fromEntries(entries) as SeenVariations;
+  } catch {
+    // Inclut l'ancien format (un simple entier) : on repart de zéro.
+    return {};
+  }
+}
 
 export const useTextCleaner = () => {
   const [text, setText] = useState(() => {
@@ -40,18 +81,12 @@ export const useTextCleaner = () => {
   const [humanizeStats, setHumanizeStats] = useState<HumanizeStats | null>(null);
   const [intensity, setIntensity] = useState<HumanizeIntensity>("moderate");
   const [mode, setMode] = useState<HumanizeMode>("naturel");
-  // Compteur de variante : la graine étant déterministe, « Varier » doit la
-  // faire évoluer explicitement (décision D5). Restauré au chargement.
-  const [variation, setVariation] = useState<number>(() => {
-    try {
-      const raw = localStorage.getItem(VARIATION_KEY);
-      if (raw === null) return 0;
-      const parsed = Number.parseInt(raw, 10);
-      return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
-    } catch {
-      return 0;
-    }
-  });
+  // La graine étant déterministe, « Varier » doit faire évoluer une variation
+  // explicite (décision D5) ; le suivi des variantes déjà vues est par texte
+  // et restauré au chargement.
+  const [seenVariations, setSeenVariations] = useState<SeenVariations>(loadSeenVariations);
+  // Dernière variation demandée dans cette session (exposée pour l'UI/tests).
+  const [variation, setVariation] = useState(0);
   const [untilNatural, setUntilNatural] = useState(false);
   const [profile, setProfile] = useState<WriterProfile | null>(null);
   // Pile d'historique (jusqu'à MAX_HISTORY versions précédentes) pour "Annuler".
@@ -127,16 +162,16 @@ export const useTextCleaner = () => {
     return () => clearTimeout(id);
   }, [text]);
 
-  // Persistance de la variation (même logique que l'historique : immédiate).
+  // Persistance du suivi par texte (même logique que l'historique : immédiate).
   useEffect(() => {
     try {
-      // Variation 0 = référence : rien à persister, on nettoie la clé.
-      if (variation > 0) localStorage.setItem(VARIATION_KEY, String(variation));
+      if (Object.keys(seenVariations).length > 0)
+        localStorage.setItem(VARIATION_KEY, JSON.stringify(seenVariations));
       else localStorage.removeItem(VARIATION_KEY);
     } catch {
-      /* quota / mode privé : la variation reste en mémoire */
+      /* quota / mode privé : le suivi reste en mémoire */
     }
-  }, [variation]);
+  }, [seenVariations]);
 
   // Persistance de l'historique (non débouncée : une annulation doit être
   // disponible immédiatement, même si l'onglet est fermé juste après).
@@ -151,6 +186,20 @@ export const useTextCleaner = () => {
 
   const pushHistory = useCallback((snapshot: string) => {
     setHistory((prev) => [...prev, snapshot].slice(-MAX_HISTORY));
+  }, []);
+
+  /** Enregistre la variation produite pour un texte. Monotone : on ne
+   *  redescend jamais, sinon « Varier » reproposerait une variante déjà vue
+   *  après un « Humaniser » revenu à la référence. */
+  const recordVariation = useCallback((source: string, value: number) => {
+    const key = textFingerprint(source);
+    setSeenVariations((prev) => {
+      if (prev[key] !== undefined && prev[key] >= value) return prev;
+      const next: SeenVariations = { ...prev, [key]: value };
+      const keys = Object.keys(next);
+      if (keys.length > VARIATION_MAX_ENTRIES) delete next[keys[0]];
+      return next;
+    });
   }, []);
 
   const performClean = useCallback(() => {
@@ -172,6 +221,7 @@ export const useTextCleaner = () => {
       pushHistory(text);
       // « Humaniser » repart de la variante de référence : « Varier » est le
       // seul chemin qui incrémente la variation.
+      recordVariation(text, 0);
       setVariation(0);
       setIsHumanizing(true);
       workerRef.current.postMessage({
@@ -187,7 +237,7 @@ export const useTextCleaner = () => {
         },
       });
     },
-    [text, intensity, mode, untilNatural, profile, pushHistory],
+    [text, intensity, mode, untilNatural, profile, pushHistory, recordVariation],
   );
 
   const historyRef = useRef<string[]>(history);
@@ -197,11 +247,20 @@ export const useTextCleaner = () => {
    *  une autre variante déterministe de la même opération. */
   const varyHumanize = useCallback(() => {
     const snapshots = historyRef.current;
+    const lastSnapshot = snapshots[snapshots.length - 1];
+    // Après un rechargement, `humanizeSourceRef` est vide : on ne reprend le
+    // dernier instantané que s'il s'agit d'un texte déjà humanisé, sinon on
+    // varierait un texte resté dans l'historique sans rapport avec l'éditeur.
     const source =
-      humanizeSourceRef.current ?? (snapshots.length > 0 ? snapshots[snapshots.length - 1] : text);
+      humanizeSourceRef.current ??
+      (lastSnapshot !== undefined && seenVariations[textFingerprint(lastSnapshot)] !== undefined
+        ? lastSnapshot
+        : text);
     if (!source || !workerRef.current) return;
     humanizeSourceRef.current = source;
-    const nextVariation = variation + 1;
+    // Variation suivante de CE texte (et non d'un compteur global).
+    const nextVariation = (seenVariations[textFingerprint(source)] ?? 0) + 1;
+    recordVariation(source, nextVariation);
     setVariation(nextVariation);
     setText(source);
     setIsHumanizing(true);
@@ -217,7 +276,7 @@ export const useTextCleaner = () => {
         profile,
       },
     });
-  }, [text, variation, intensity, mode, untilNatural, profile]);
+  }, [text, seenVariations, recordVariation, intensity, mode, untilNatural, profile]);
 
   const undo = useCallback(() => {
     const prev = historyRef.current;
@@ -240,6 +299,7 @@ export const useTextCleaner = () => {
     setStats(null);
     setHumanizeStats(null);
     setHistory([]);
+    setSeenVariations({});
     setVariation(0);
     humanizeSourceRef.current = null;
     try {

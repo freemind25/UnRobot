@@ -377,8 +377,11 @@ describe("useTextCleaner", () => {
     first.unmount();
 
     const second = renderHook(() => useTextCleaner());
-    expect(second.result.current.variation).toBe(1);
-    expect(localStorage.getItem(VARIATION_KEY)).toBe("1");
+    const persisted = JSON.parse(localStorage.getItem(VARIATION_KEY) ?? "{}") as Record<
+      string,
+      number
+    >;
+    expect(Object.values(persisted)).toEqual([1]);
 
     act(() => second.result.current.varyHumanize());
     const posted = FakeWorker.last.posted.at(-1) as { options: { variation: number } };
@@ -391,11 +394,41 @@ describe("useTextCleaner", () => {
     act(() => result.current.performHumanize());
     emit(FakeWorker.last, { action: "humanize", result: HUMANIZE_RESULT(1) });
     act(() => result.current.varyHumanize());
-    expect(localStorage.getItem(VARIATION_KEY)).toBe("1");
+    expect(localStorage.getItem(VARIATION_KEY)).not.toBeNull();
 
     act(() => result.current.clearAll());
     expect(localStorage.getItem(VARIATION_KEY)).toBeNull();
     expect(result.current.variation).toBe(0);
+  });
+
+  it("suit les variantes déjà vues par texte, pas globalement", () => {
+    const { result } = renderHook(() => useTextCleaner());
+    const lastVariation = () =>
+      (FakeWorker.last.posted.at(-1) as { options: { variation: number } }).options.variation;
+
+    // Texte A : référence puis première variante.
+    act(() => result.current.setText("texte A"));
+    act(() => result.current.performHumanize());
+    emit(FakeWorker.last, { action: "humanize", result: HUMANIZE_RESULT(1) });
+    act(() => result.current.varyHumanize());
+    emit(FakeWorker.last, { action: "humanize", result: HUMANIZE_RESULT(2) });
+    expect(lastVariation()).toBe(1);
+
+    // Texte B : un compteur global demanderait la variante 2 ; le suivi par
+    // texte repart à la première variante de B.
+    act(() => result.current.setText("texte B"));
+    act(() => result.current.performHumanize());
+    emit(FakeWorker.last, { action: "humanize", result: HUMANIZE_RESULT(3) });
+    act(() => result.current.varyHumanize());
+    expect(lastVariation()).toBe(1);
+
+    // Retour au texte A : la variante 1 a déjà été vue, donc on passe à 2.
+    act(() => result.current.setText("texte A"));
+    act(() => result.current.performHumanize());
+    emit(FakeWorker.last, { action: "humanize", result: HUMANIZE_RESULT(4) });
+    expect(lastVariation()).toBe(0);
+    act(() => result.current.varyHumanize());
+    expect(lastVariation()).toBe(2);
   });
 
   it("drops the persisted undo history when everything is cleared", () => {

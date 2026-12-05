@@ -3,12 +3,15 @@ import fc from "fast-check";
 import { performHumanize, deriveHumanizeSeed } from "../humanizer";
 
 /**
- * Invariant produit « agressif ≥ modéré ≥ léger » (AUD-LING-002).
+ * Invariant produit « agressif > modéré ≥ léger » (AUD-LING-002, option 3).
  *
  * Le moteur ne tire plus de graine aléatoire : `deriveHumanizeSeed` la dérive
  * du texte, du mode, de l'intensité et de la variation. Ce test vérifie la
  * propriété sur le corpus de référence, pour un grand nombre de variations
  * (c'est-à-dire de variantes déterministes), et non sur un seul exemple.
+ *
+ * Option 3 : les règles agressives (#30-#33) ne s'appliquent qu'à l'intensité
+ * « aggressive », ce qui garantit une séparation stricte agressif > modéré.
  */
 
 const CORPUS = [
@@ -67,7 +70,7 @@ const intensityDistance = (text: string, variation: number, intensity: "light" |
   );
 
 describe("humanizer — invariant d'intensité (propriété)", () => {
-  it("garantit agressif ≥ modéré ≥ léger pour toute variation du corpus", () => {
+  it("garantit agressif > modéré ≥ léger pour toute variation du corpus (option 3)", () => {
     const violations: string[] = [];
 
     fc.assert(
@@ -80,7 +83,7 @@ describe("humanizer — invariant d'intensité (propriété)", () => {
           const moderate = intensityDistance(text, variation, "moderate");
           const aggressive = intensityDistance(text, variation, "aggressive");
 
-          const ok = moderate >= light - 1e-9 && aggressive >= moderate - 1e-9;
+          const ok = moderate >= light - 1e-9 && aggressive > moderate - 1e-9;
           if (!ok) {
             violations.push(
               `corpus[${textIndex}] variation=${variation} : ` +

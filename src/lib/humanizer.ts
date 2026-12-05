@@ -662,6 +662,43 @@ const RULES: Rule[] = [
     minIntensity: "aggressive",
   },
 
+  // #30 Aggressive: Suppress 'en fait' intensifier (already light-level in some modes,
+  // but as aggressive it applies to ALL modes and ALL occurrences)
+  {
+    type: "attenuation-renforce",
+    reason: "Suppression renforcée d'intensificateurs IA (niveau agressif)",
+    regex: /\b(en\s+fait|de\s+facto)\b\s*/gi,
+    to: "",
+    minIntensity: "aggressive",
+  },
+
+  // #31 Aggressive: 'Il est important de' → direct formulation (all modes)
+  {
+    type: "persona-fr-casual",
+    reason: "Formulation directe à niveau agressif (tous modes)",
+    regex: /\bil\s+est\s+important\s+de\s/gi,
+    to: ["il faut ", "cela nécessite ", "il importe de "],
+    minIntensity: "aggressive",
+  },
+
+  // #32 Aggressive: 'Il convient de noter que' → suppression (all modes)
+  {
+    type: "remplissage",
+    reason: "Suppression d'un connecteur IA (niveau agressif, tous modes)",
+    regex: /\bil\s+convient\s+de\s+noter\s+que\s*/gi,
+    to: "",
+    minIntensity: "aggressive",
+  },
+
+  // #33 Aggressive: 'En effet' → 'À vrai dire' (varies per application)
+  {
+    type: "transition",
+    reason: "Variation d'une transition mécanique (niveau agressif)",
+    regex: /\bEn\s+effet,\s*/gi,
+    to: ["À vrai dire, ", "En fait, ", "D'ailleurs, "],
+    minIntensity: "aggressive",
+  },
+
   // #20 Émojis décoratifs
   {
     type: "emoji",

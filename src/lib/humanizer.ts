@@ -23,6 +23,14 @@ export interface HumanizeOptions {
    * invariant de monotonie des intensités garanti (cf. rewritePass).
    */
   seed?: number;
+  /**
+   * Variation explicite de l'opération (décision D5).
+   * La graine étant dérivée du texte, du mode et de la variation (jamais de
+   * l'intensité, cf. `deriveHumanizeSeed`), incrémenter `variation` produit
+   * une autre variante reproductible de la même entrée (action « Varier »).
+   * 0 = variante de référence.
+   */
+  variation?: number;
   /** Boucle "humanize until natural" : score IA cible (0-100). undefined = un seul passage. */
   targetScore?: number;
   /** Sécurité de la boucle. */
@@ -196,7 +204,10 @@ const RULES: Rule[] = [
     type: "attribution",
     reason: "Remplacement d'une attribution vague par une formulation plus honnête (#5)",
     regex: /\b(des experts estiment|des observateurs ont relevé|des rapports sectoriels|plusieurs sources)\b/gi,
-    to: "selon des travaux récents",
+    // Le remplacement doit conserver un verbe : « selon des travaux récents »
+    // laissait « selon des travaux récents que cette méthode… », sans principal
+    // (AUD-LING-001). « des travaux récents indiquent que… » reste grammatical.
+    to: "des travaux récents indiquent",
     minIntensity: "moderate",
   },
 
@@ -546,8 +557,20 @@ const RULES: Rule[] = [
   {
     type: "correlatif",
     reason: "Réécriture de la construction corrélative « pas juste... mais »",
-    regex: /\b(isn't|aren't|wasn't|weren't)\s+just\s+([^,.\-–—]+?)\s*[-–—,]\s*(it's|they're|it was)\s+/gi,
-    to: (m) => m.replace(/\b(isn't|aren't|wasn't|weren't)\s+just\s+/i, "is about ").replace(/\s*[-–—,]\s*(it's|they're|it was)\s+/i, " and "),
+    // « isn't just about X - it's about Y » → « is about X and Y ».
+    // L'ancienne réécriture gardait le « about » d'origine et en ajoutait un
+    // second : « is about about X and about Y » (AUD-LING-001). Le « about »
+    // est désormais absorbé des deux côtés, et l'auxiliaire est réaccordé.
+    regex: /\b(isn't|aren't|wasn't|weren't)\s+just\s+(?:about\s+)?([^,.\-–—]+?)\s*[-–—,]\s*(?:it's|they're|it was|they were|it is|they are)\s+(?:about\s+)?([^,.!?]+)/gi,
+    to: (_m, aux, left, right) => {
+      const be: Record<string, string> = {
+        "isn't": "is",
+        "aren't": "are",
+        "wasn't": "was",
+        "weren't": "were",
+      };
+      return `${be[aux.toLowerCase()] ?? "is"} about ${left.trim()} and ${right.trim()}`;
+    },
     minIntensity: "light",
   },
   {
@@ -1239,7 +1262,10 @@ const RULES: Rule[] = [
     type: "paraphrase-simplify",
     reason: "Simplification d'une nominalisation artificielle (#8)",
     regex: /\bpermet(?:tent)? d'améliorer\b/gi,
-    to: ["améliore", "simplifie", "rend meilleur"],
+    // « rend meilleur les résultats » / « simplifie les résultats » étaient
+    // agrammaticaux ou changeaient le sens (AUD-LING-001) : seules des formes
+    // transitives qui acceptent le complément d'origine sont conservées.
+    to: ["améliore", "fait progresser"],
     minIntensity: "light",
   },
   {
@@ -1523,6 +1549,38 @@ function countFiveGramBreakage(before: string, after: string, k = 5, w = 4): num
 }
 
 /**
+ * Graine déterministe d'une opération d'humanisation (décision D5).
+ *
+ * Même texte + même mode + même variation ⇒ même sortie, à l'octet près. La
+ * graine ne dépend plus de l'horloge : c'est ce qui rend l'invariant de
+ * monotonie vérifiable (et vérifié par test de propriété), et ce qui permet
+ * l'action « Varier » sans perdre la reproductibilité.
+ *
+ * L'intensité n'entre **pas** dans la graine, volontairement. L'y inclure a
+ * été testé : le sous-ensemble de règles « léger », appliqué aux paliers
+ * supérieurs, tirait alors d'autres variantes que le palier léger lui-même,
+ * et le test de propriété a trouvé un contre-exemple dès corpus[0]/
+ * variation 0 (agressif < modéré). L'intensité ne doit choisir que le jeu de
+ * règles, pas le flux aléatoire.
+ *
+ * FNV-1a 32 bits : rapide, sans dépendance, bien dispersé pour des chaînes
+ * de texte arbitraires.
+ */
+export function deriveHumanizeSeed(
+  text: string,
+  mode: HumanizeMode,
+  variation = 0,
+): number {
+  const input = `${mode}|${variation}|${text}`;
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < input.length; i++) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return hash >>> 0;
+}
+
+/**
  * Pipeline complet : Analyse → Réécriture → Vérification → Correction (boucle).
  * 100% local, sans réseau.
  */
@@ -1530,9 +1588,12 @@ export function performHumanize(inputText: string, options: HumanizeOptions = {}
   const intensity = options.intensity ?? "moderate";
   const mode = options.mode ?? "naturel";
   const maxPasses = options.maxPasses ?? 5;
-  // Un seul flux RNG pour tout l'appel (toutes les passes) : graine omise =
-  // variété inter-appels conservée ; graine fournie = reproductibilité totale.
-  const rng = createSeededRng(options.seed ?? randomSeed());
+  // Un seul flux RNG pour tout l'appel (toutes les passes). Graine fournie =
+  // reproductibilité totale ; sinon graine dérivée de l'entrée (déterminisme),
+  // `variation` permettant d'obtenir une autre variante de la même entrée.
+  const rng = createSeededRng(
+    options.seed ?? deriveHumanizeSeed(inputText, mode, options.variation ?? 0),
+  );
 
   // 0. Protection LaTeX / Code (plume-humaine-v2 feature #5)
   // Verrouille strictement les formules mathématiques et blocs code avant humanisation

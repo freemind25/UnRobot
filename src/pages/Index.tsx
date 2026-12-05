@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { EXAMPLE_TEXTS } from "@/data/exampleTexts";
 import {
   ScanSearch, Brain, Fingerprint, FileText, Sparkles,
-  ArrowRight, Zap, CheckCircle, AlertTriangle,
+  ArrowRight, Zap, CheckCircle, AlertTriangle, Undo2,
 } from "lucide-react";
 
 const AIAnalysis = lazy(() =>
@@ -148,6 +148,9 @@ const Index: React.FC = () => {
             </Button>
             <Button variant="default" size="lg" onClick={a.performHumanize} disabled={!hasText || a.isProcessing || a.isHumanizing}>
               <Sparkles className="w-5 h-5" /> Humaniser
+            </Button>
+            <Button variant="outline" size="lg" onClick={a.undo} disabled={!a.canUndo}>
+              <Undo2 className="w-4 h-4" /> Annuler
             </Button>
             <Button variant="outline" size="lg" onClick={handleCopy} disabled={!hasText}>
               {isCopied ? <><CheckCircle className="w-4 h-4" /> Copié !</> : "Copier"}

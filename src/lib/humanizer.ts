@@ -196,7 +196,10 @@ const RULES: Rule[] = [
     type: "attribution",
     reason: "Remplacement d'une attribution vague par une formulation plus honnête (#5)",
     regex: /\b(des experts estiment|des observateurs ont relevé|des rapports sectoriels|plusieurs sources)\b/gi,
-    to: "selon des travaux récents",
+    // Le remplacement doit conserver un verbe : « selon des travaux récents »
+    // laissait « selon des travaux récents que cette méthode… », sans principal
+    // (AUD-LING-001). « des travaux récents indiquent que… » reste grammatical.
+    to: "des travaux récents indiquent",
     minIntensity: "moderate",
   },
 
@@ -546,8 +549,20 @@ const RULES: Rule[] = [
   {
     type: "correlatif",
     reason: "Réécriture de la construction corrélative « pas juste... mais »",
-    regex: /\b(isn't|aren't|wasn't|weren't)\s+just\s+([^,.\-–—]+?)\s*[-–—,]\s*(it's|they're|it was)\s+/gi,
-    to: (m) => m.replace(/\b(isn't|aren't|wasn't|weren't)\s+just\s+/i, "is about ").replace(/\s*[-–—,]\s*(it's|they're|it was)\s+/i, " and "),
+    // « isn't just about X - it's about Y » → « is about X and Y ».
+    // L'ancienne réécriture gardait le « about » d'origine et en ajoutait un
+    // second : « is about about X and about Y » (AUD-LING-001). Le « about »
+    // est désormais absorbé des deux côtés, et l'auxiliaire est réaccordé.
+    regex: /\b(isn't|aren't|wasn't|weren't)\s+just\s+(?:about\s+)?([^,.\-–—]+?)\s*[-–—,]\s*(?:it's|they're|it was|they were|it is|they are)\s+(?:about\s+)?([^,.!?]+)/gi,
+    to: (_m, aux, left, right) => {
+      const be: Record<string, string> = {
+        "isn't": "is",
+        "aren't": "are",
+        "wasn't": "was",
+        "weren't": "were",
+      };
+      return `${be[aux.toLowerCase()] ?? "is"} about ${left.trim()} and ${right.trim()}`;
+    },
     minIntensity: "light",
   },
   {
@@ -1239,7 +1254,10 @@ const RULES: Rule[] = [
     type: "paraphrase-simplify",
     reason: "Simplification d'une nominalisation artificielle (#8)",
     regex: /\bpermet(?:tent)? d'améliorer\b/gi,
-    to: ["améliore", "simplifie", "rend meilleur"],
+    // « rend meilleur les résultats » / « simplifie les résultats » étaient
+    // agrammaticaux ou changeaient le sens (AUD-LING-001) : seules des formes
+    // transitives qui acceptent le complément d'origine sont conservées.
+    to: ["améliore", "fait progresser"],
     minIntensity: "light",
   },
   {

@@ -14,6 +14,9 @@ export type { HumanizeIntensity, HumanizeMode, HumanizeStats, ChangeLog };
 export type { CleanStats };
 
 const STORAGE_KEY = "unrobot:draft-text";
+/** Historique d'annulation persisté : sans lui, un rechargement rendait la
+ *  version d'origine définitivement inaccessible (AUD-FUNC-001). */
+const HISTORY_KEY = "unrobot:undo-history";
 const MAX_HISTORY = 5;
 const NATURAL_SCORE_THRESHOLD = 30;
 const DEFAULT_MAX_PASSES = 5;
@@ -37,7 +40,19 @@ export const useTextCleaner = () => {
   const [untilNatural, setUntilNatural] = useState(false);
   const [profile, setProfile] = useState<WriterProfile | null>(null);
   // Pile d'historique (jusqu'à MAX_HISTORY versions précédentes) pour "Annuler".
-  const [history, setHistory] = useState<string[]>([]);
+  // Restaurée depuis le stockage local : l'annulation survit au rechargement.
+  const [history, setHistory] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem(HISTORY_KEY);
+      if (!raw) return [];
+      const parsed: unknown = JSON.parse(raw);
+      return Array.isArray(parsed)
+        ? parsed.filter((v): v is string => typeof v === "string").slice(-MAX_HISTORY)
+        : [];
+    } catch {
+      return [];
+    }
+  });
 
   const workerRef = useRef<Worker | null>(null);
 
@@ -93,6 +108,17 @@ export const useTextCleaner = () => {
     return () => clearTimeout(id);
   }, [text]);
 
+  // Persistance de l'historique (non débouncée : une annulation doit être
+  // disponible immédiatement, même si l'onglet est fermé juste après).
+  useEffect(() => {
+    try {
+      if (history.length > 0) localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+      else localStorage.removeItem(HISTORY_KEY);
+    } catch {
+      /* quota / mode privé : l'annulation reste disponible en mémoire */
+    }
+  }, [history]);
+
   const pushHistory = useCallback((snapshot: string) => {
     setHistory((prev) => [...prev, snapshot].slice(-MAX_HISTORY));
   }, []);
@@ -146,6 +172,7 @@ export const useTextCleaner = () => {
     setHistory([]);
     try {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(HISTORY_KEY);
     } catch {
       /* ignore */
     }

@@ -6,6 +6,7 @@ const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
 
 const STORAGE_KEY = "unrobot:draft-text";
+const HISTORY_KEY = "unrobot:undo-history";
 
 /** Double minimal du Web Worker : il enregistre les messages envoyés et laisse
  *  le test déclencher `onmessage` / `onerror`, comme le ferait le vrai worker. */
@@ -271,6 +272,35 @@ describe("useTextCleaner", () => {
     act(() => result.current.clearAll());
     act(() => vi.advanceTimersByTime(1000));
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
+  it("keeps the pre-humanisation text undoable after a reload", () => {
+    // AUD-FUNC-001 : l'original était perdu dès que l'onglet était rechargé.
+    const first = renderHook(() => useTextCleaner());
+
+    act(() => first.result.current.setText("texte original"));
+    act(() => first.result.current.performHumanize());
+    emit(FakeWorker.last, { action: "humanize", result: HUMANIZE_RESULT(3) });
+    expect(first.result.current.text).toBe("humanisé (3)");
+    first.unmount();
+
+    const second = renderHook(() => useTextCleaner());
+    expect(second.result.current.canUndo).toBe(true);
+
+    act(() => second.result.current.undo());
+    expect(second.result.current.text).toBe("texte original");
+  });
+
+  it("drops the persisted undo history when everything is cleared", () => {
+    const { result } = renderHook(() => useTextCleaner());
+
+    act(() => result.current.setText("à supprimer"));
+    act(() => result.current.performHumanize());
+    emit(FakeWorker.last, { action: "humanize", result: HUMANIZE_RESULT(1) });
+    expect(localStorage.getItem(HISTORY_KEY)).not.toBeNull();
+
+    act(() => result.current.clearAll());
+    expect(localStorage.getItem(HISTORY_KEY)).toBeNull();
   });
 
   it("ignores storage quota errors while persisting", () => {

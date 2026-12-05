@@ -146,6 +146,7 @@ describe("useTextCleaner", () => {
         options: {
           intensity: "aggressive",
           mode: "academique",
+          variation: 0,
           targetScore: 30,
           maxPasses: 5,
           profile,
@@ -289,6 +290,79 @@ describe("useTextCleaner", () => {
 
     act(() => second.result.current.undo());
     expect(second.result.current.text).toBe("texte original");
+  });
+
+  it("applies mode and intensity passed as overrides in the same click", () => {
+    // AUD-FUNC-005 : setIntensity puis performHumanize partait avec l'ancien réglage.
+    const { result } = renderHook(() => useTextCleaner());
+
+    act(() => result.current.setText("un texte"));
+    act(() => result.current.performHumanize({ intensity: "light", mode: "academique" }));
+
+    expect(FakeWorker.last.posted).toEqual([
+      {
+        action: "humanize",
+        text: "un texte",
+        options: {
+          intensity: "light",
+          mode: "academique",
+          variation: 0,
+          targetScore: undefined,
+          maxPasses: 5,
+          profile: null,
+        },
+      },
+    ]);
+  });
+
+  it("re-humanizes the original text with an incremented variation", () => {
+    const { result } = renderHook(() => useTextCleaner());
+
+    act(() => result.current.setText("texte original"));
+    act(() => result.current.performHumanize());
+    emit(FakeWorker.last, { action: "humanize", result: HUMANIZE_RESULT(1) });
+
+    act(() => result.current.varyHumanize());
+
+    const posted = FakeWorker.last.posted.at(-1) as {
+      text: string;
+      options: { variation: number };
+    };
+    expect(posted.text).toBe("texte original");
+    expect(posted.options.variation).toBe(1);
+    expect(result.current.variation).toBe(1);
+  });
+
+  it("resets the variation when Humaniser is used again", () => {
+    const { result } = renderHook(() => useTextCleaner());
+
+    act(() => result.current.setText("texte"));
+    act(() => result.current.performHumanize());
+    emit(FakeWorker.last, { action: "humanize", result: HUMANIZE_RESULT(1) });
+    act(() => result.current.varyHumanize());
+    expect(result.current.variation).toBe(1);
+
+    act(() => result.current.performHumanize());
+
+    const posted = FakeWorker.last.posted.at(-1) as { options: { variation: number } };
+    expect(posted.options.variation).toBe(0);
+    expect(result.current.variation).toBe(0);
+  });
+
+  it("varies from the input of the last humanisation, not from its output", () => {
+    const { result } = renderHook(() => useTextCleaner());
+
+    act(() => result.current.setText("version zéro"));
+    act(() => result.current.performHumanize());
+    emit(FakeWorker.last, { action: "humanize", result: HUMANIZE_RESULT(1) });
+    // Deuxième humanisation : l'entrée est déjà le texte humanisé.
+    act(() => result.current.performHumanize());
+    emit(FakeWorker.last, { action: "humanize", result: HUMANIZE_RESULT(2) });
+
+    act(() => result.current.varyHumanize());
+
+    const posted = FakeWorker.last.posted.at(-1) as { text: string };
+    expect(posted.text).toBe("humanisé (1)");
   });
 
   it("drops the persisted undo history when everything is cleared", () => {

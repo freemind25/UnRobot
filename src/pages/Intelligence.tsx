@@ -11,7 +11,7 @@ import { WriterProfilePanel } from "@/components/TextCleaner/WriterProfilePanel"
 import { MetricCard } from "@/components/ui/cards";
 import { Button } from "@/components/ui/button";
 import type { HumanizeModeV2, HumanizationLevel } from "@/lib/humanizationV2";
-import { CheckCircle, Sparkles, AlertTriangle, UserRound, Download, Undo2, ChevronDown } from "lucide-react";
+import { CheckCircle, Sparkles, AlertTriangle, UserRound, Download, Undo2, ChevronDown, Shuffle } from "lucide-react";
 
 const HumanizeLog = lazy(() =>
   import("@/components/TextCleaner/HumanizeLog").then((m) => ({ default: m.HumanizeLog }))
@@ -64,9 +64,13 @@ const Intelligence: React.FC = () => {
 
   const handleHumanize = useCallback(() => {
     originalTextRef.current = a.text;
-    a.setMode(V2_TO_OLD_MODE[v2Mode]);
-    a.setIntensity(V2_TO_OLD_INTENSITY[v2Level]);
-    a.performHumanize();
+    const mode = V2_TO_OLD_MODE[v2Mode];
+    const intensity = V2_TO_OLD_INTENSITY[v2Level];
+    a.setMode(mode);
+    a.setIntensity(intensity);
+    // Les setters sont asynchrones : sans ces overrides, l'humanisation
+    // partait avec le réglage précédent (AUD-FUNC-005).
+    a.performHumanize({ mode, intensity });
   }, [a, v2Mode, v2Level]);
 
   const handleCopy = useCallback(async () => {
@@ -198,6 +202,16 @@ const Intelligence: React.FC = () => {
             >
               <Download className="w-4 h-4" />
               Télécharger
+            </Button>
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={a.varyHumanize}
+              disabled={!a.text.trim() || a.isHumanizing}
+              title="Autre variante de la même humanisation"
+            >
+              <Shuffle className="w-4 h-4" />
+              Varier
             </Button>
             <Button
               variant="ghost"

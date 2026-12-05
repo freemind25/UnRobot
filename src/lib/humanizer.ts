@@ -23,6 +23,14 @@ export interface HumanizeOptions {
    * invariant de monotonie des intensités garanti (cf. rewritePass).
    */
   seed?: number;
+  /**
+   * Variation explicite de l'opération (décision D5).
+   * La graine étant dérivée du texte, du mode et de la variation (jamais de
+   * l'intensité, cf. `deriveHumanizeSeed`), incrémenter `variation` produit
+   * une autre variante reproductible de la même entrée (action « Varier »).
+   * 0 = variante de référence.
+   */
+  variation?: number;
   /** Boucle "humanize until natural" : score IA cible (0-100). undefined = un seul passage. */
   targetScore?: number;
   /** Sécurité de la boucle. */
@@ -1541,6 +1549,38 @@ function countFiveGramBreakage(before: string, after: string, k = 5, w = 4): num
 }
 
 /**
+ * Graine déterministe d'une opération d'humanisation (décision D5).
+ *
+ * Même texte + même mode + même variation ⇒ même sortie, à l'octet près. La
+ * graine ne dépend plus de l'horloge : c'est ce qui rend l'invariant de
+ * monotonie vérifiable (et vérifié par test de propriété), et ce qui permet
+ * l'action « Varier » sans perdre la reproductibilité.
+ *
+ * L'intensité n'entre **pas** dans la graine, volontairement. L'y inclure a
+ * été testé : le sous-ensemble de règles « léger », appliqué aux paliers
+ * supérieurs, tirait alors d'autres variantes que le palier léger lui-même,
+ * et le test de propriété a trouvé un contre-exemple dès corpus[0]/
+ * variation 0 (agressif < modéré). L'intensité ne doit choisir que le jeu de
+ * règles, pas le flux aléatoire.
+ *
+ * FNV-1a 32 bits : rapide, sans dépendance, bien dispersé pour des chaînes
+ * de texte arbitraires.
+ */
+export function deriveHumanizeSeed(
+  text: string,
+  mode: HumanizeMode,
+  variation = 0,
+): number {
+  const input = `${mode}|${variation}|${text}`;
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < input.length; i++) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return hash >>> 0;
+}
+
+/**
  * Pipeline complet : Analyse → Réécriture → Vérification → Correction (boucle).
  * 100% local, sans réseau.
  */
@@ -1548,9 +1588,12 @@ export function performHumanize(inputText: string, options: HumanizeOptions = {}
   const intensity = options.intensity ?? "moderate";
   const mode = options.mode ?? "naturel";
   const maxPasses = options.maxPasses ?? 5;
-  // Un seul flux RNG pour tout l'appel (toutes les passes) : graine omise =
-  // variété inter-appels conservée ; graine fournie = reproductibilité totale.
-  const rng = createSeededRng(options.seed ?? randomSeed());
+  // Un seul flux RNG pour tout l'appel (toutes les passes). Graine fournie =
+  // reproductibilité totale ; sinon graine dérivée de l'entrée (déterminisme),
+  // `variation` permettant d'obtenir une autre variante de la même entrée.
+  const rng = createSeededRng(
+    options.seed ?? deriveHumanizeSeed(inputText, mode, options.variation ?? 0),
+  );
 
   // 0. Protection LaTeX / Code (plume-humaine-v2 feature #5)
   // Verrouille strictement les formules mathématiques et blocs code avant humanisation

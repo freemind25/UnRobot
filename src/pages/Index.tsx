@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { EXAMPLE_TEXTS } from "@/data/exampleTexts";
 import {
   ScanSearch, Brain, Fingerprint, FileText, Sparkles,
-  ArrowRight, Zap, CheckCircle, AlertTriangle, Undo2,
+  ArrowRight, Zap, CheckCircle, AlertTriangle, Undo2, Shuffle,
 } from "lucide-react";
 
 const AIAnalysis = lazy(() =>
@@ -146,8 +146,17 @@ const Index: React.FC = () => {
                 <><ScanSearch className="w-5 h-5" /> Analyser</>
               )}
             </Button>
-            <Button variant="default" size="lg" onClick={a.performHumanize} disabled={!hasText || a.isProcessing || a.isHumanizing}>
+            <Button variant="default" size="lg" onClick={() => a.performHumanize()} disabled={!hasText || a.isProcessing || a.isHumanizing}>
               <Sparkles className="w-5 h-5" /> Humaniser
+            </Button>
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={a.varyHumanize}
+              disabled={!hasText || a.isHumanizing}
+              title="Autre variante de la même humanisation"
+            >
+              <Shuffle className="w-4 h-4" /> Varier
             </Button>
             <Button variant="outline" size="lg" onClick={a.undo} disabled={!a.canUndo}>
               <Undo2 className="w-4 h-4" /> Annuler

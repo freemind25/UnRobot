@@ -37,6 +37,9 @@ export const useTextCleaner = () => {
   const [humanizeStats, setHumanizeStats] = useState<HumanizeStats | null>(null);
   const [intensity, setIntensity] = useState<HumanizeIntensity>("moderate");
   const [mode, setMode] = useState<HumanizeMode>("naturel");
+  // Compteur de variante : la graine étant déterministe, « Varier » doit la
+  // faire évoluer explicitement (décision D5).
+  const [variation, setVariation] = useState(0);
   const [untilNatural, setUntilNatural] = useState(false);
   const [profile, setProfile] = useState<WriterProfile | null>(null);
   // Pile d'historique (jusqu'à MAX_HISTORY versions précédentes) pour "Annuler".
@@ -55,6 +58,10 @@ export const useTextCleaner = () => {
   });
 
   const workerRef = useRef<Worker | null>(null);
+  // Texte sur lequel porte l'humanisation courante : « Varier » doit en
+  // repartir, et non du résultat déjà humanisé si l'utilisateur a cliqué
+  // « Humaniser » deux fois de suite.
+  const humanizeSourceRef = useRef<string | null>(null);
 
   useEffect(() => {
     try {
@@ -130,31 +137,71 @@ export const useTextCleaner = () => {
     workerRef.current.postMessage({ action: "clean", text });
   }, [text, pushHistory]);
 
-  const performHumanize = useCallback(() => {
-    if (!text || !workerRef.current) return;
-    pushHistory(text);
+  /**
+   * `overrides` applique le mode/intensité choisis dans le même événement que
+   * le clic. Sans eux, `setIntensity()` étant asynchrone, l'humanisation
+   * partait avec le réglage précédent (AUD-FUNC-005).
+   */
+  const performHumanize = useCallback(
+    (overrides?: { intensity?: HumanizeIntensity; mode?: HumanizeMode }) => {
+      if (!text || !workerRef.current) return;
+      humanizeSourceRef.current = text;
+      pushHistory(text);
+      // « Humaniser » repart de la variante de référence : « Varier » est le
+      // seul chemin qui incrémente la variation.
+      setVariation(0);
+      setIsHumanizing(true);
+      workerRef.current.postMessage({
+        action: "humanize",
+        text,
+        options: {
+          intensity: overrides?.intensity ?? intensity,
+          mode: overrides?.mode ?? mode,
+          variation: 0,
+          targetScore: untilNatural ? NATURAL_SCORE_THRESHOLD : undefined,
+          maxPasses: DEFAULT_MAX_PASSES,
+          profile,
+        },
+      });
+    },
+    [text, intensity, mode, untilNatural, profile, pushHistory],
+  );
+
+  const historyRef = useRef<string[]>(history);
+  historyRef.current = history;
+
+  /** « Varier » : repart du texte d'origine (dernier instantané) et demande
+   *  une autre variante déterministe de la même opération. */
+  const varyHumanize = useCallback(() => {
+    const snapshots = historyRef.current;
+    const source =
+      humanizeSourceRef.current ?? (snapshots.length > 0 ? snapshots[snapshots.length - 1] : text);
+    if (!source || !workerRef.current) return;
+    humanizeSourceRef.current = source;
+    const nextVariation = variation + 1;
+    setVariation(nextVariation);
+    setText(source);
     setIsHumanizing(true);
     workerRef.current.postMessage({
       action: "humanize",
-      text,
+      text: source,
       options: {
         intensity,
         mode,
+        variation: nextVariation,
         targetScore: untilNatural ? NATURAL_SCORE_THRESHOLD : undefined,
         maxPasses: DEFAULT_MAX_PASSES,
         profile,
       },
     });
-  }, [text, intensity, mode, untilNatural, profile, pushHistory]);
-
-  const historyRef = useRef<string[]>(history);
-  historyRef.current = history;
+  }, [text, variation, intensity, mode, untilNatural, profile]);
 
   const undo = useCallback(() => {
     const prev = historyRef.current;
     if (prev.length === 0) return;
     const previous = prev[prev.length - 1];
     setHistory((h) => h.slice(0, -1));
+    humanizeSourceRef.current = null;
     setText(previous);
     setIsCleaned(false);
     setIsHumanized(false);
@@ -170,6 +217,8 @@ export const useTextCleaner = () => {
     setStats(null);
     setHumanizeStats(null);
     setHistory([]);
+    setVariation(0);
+    humanizeSourceRef.current = null;
     try {
       localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(HISTORY_KEY);
@@ -203,6 +252,8 @@ export const useTextCleaner = () => {
     setIntensity,
     mode,
     setMode,
+    variation,
+    varyHumanize,
     untilNatural,
     setUntilNatural,
     profile,

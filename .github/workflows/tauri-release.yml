@@ -78,8 +78,10 @@ jobs:
       - name: Package portable zip
         shell: pwsh
         run: |
-          $version = "${{ github.ref_name }}".TrimStart("v")
-          if (-not $version) { $version = "dev" }
+          # Sur un tag v* : version du tag. Sur workflow_dispatch (branche) :
+          # "dev", car un nom de branche peut contenir "/" (chemin invalide).
+          $isTag = "${{ startsWith(github.ref, 'refs/tags/') }}" -eq "true"
+          if ($isTag) { $version = "${{ github.ref_name }}".TrimStart("v") } else { $version = "dev" }
           # Tauri v2 nomme le binaire d'apres le crate Cargo (unrobot-desktop.exe)
           $candidates = @(
             "src-tauri/target/release/unrobot-desktop.exe",

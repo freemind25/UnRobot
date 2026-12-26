@@ -13,6 +13,7 @@
     "withGlobalTauri": false,
     "windows": [
       {
+        "label": "main",
         "title": "UnRobot — AI Detection & Plagiarism Checker",
         "width": 1280,
         "height": 820,
@@ -46,7 +47,7 @@
     "publisher": "freemind25",
     "windows": {
       "webviewInstallMode": {
-        "type": "downloadBootstrapper",
+        "type": "embedBootstrapper",
         "silent": true
       }
     }

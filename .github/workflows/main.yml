@@ -7,6 +7,31 @@ on:
     branches: [ main ]
 
 jobs:
+  # La CI Windows de release construit avec Cargo.lock ; un lockfile désynchronisé
+  # de Cargo.toml (dépendance ajoutée sans régénérer le lock) passe inaperçu
+  # jusqu'au tag. Ce job échoue dès la PR avec --locked.
+  cargo-check:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install Rust stable
+      uses: dtolnay/rust-toolchain@stable
+
+    - name: Rust cache (src-tauri)
+      uses: Swatinem/rust-cache@v2
+      with:
+        workspaces: src-tauri -> target
+
+    - name: Install Linux dependencies (Tauri)
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libxdo-dev libssl-dev
+
+    - name: Cargo check (lockfile strict)
+      run: cargo check --locked --manifest-path src-tauri/Cargo.toml
+
   build-and-test:
     runs-on: ubuntu-latest
 

@@ -53,6 +53,9 @@ jobs:
         with:
           workspaces: src-tauri -> target
 
+      - name: Cargo check (lockfile strict)
+        run: cargo check --locked --manifest-path src-tauri/Cargo.toml
+
       - name: Install frontend dependencies
         run: npm ci
 

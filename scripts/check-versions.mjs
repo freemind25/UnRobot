@@ -5,8 +5,9 @@
  * Sources : package.json (version applicative), src-tauri/tauri.conf.json,
  * src-tauri/Cargo.toml et l'entrée unrobot-desktop de src-tauri/Cargo.lock.
  * Vérifie aussi que @tauri-apps/api, @tauri-apps/cli et le crate Rust tauri
- * partagent le même minor (exigence du CLI Tauri), et, sur un tag v* en CI,
- * que la version du tag correspond à package.json.
+ * partagent le même minor (exigence du CLI Tauri), que chaque plugin
+ * @tauri-apps/plugin-* a le même minor que son crate tauri-plugin-*, et, sur
+ * un tag v* en CI, que la version du tag correspond à package.json.
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -60,6 +61,31 @@ for (const [name, version] of [["@tauri-apps/api", apiVersion], ["@tauri-apps/cl
   }
 }
 
+// Meme regle pour les plugins : tauri build refuse un couple npm/crate dont
+// les minors different (ex. @tauri-apps/plugin-dialog 2.7.x vs crate 2.9.x).
+const plugins = Object.keys(pkg.dependencies ?? {})
+  .filter((name) => name.startsWith("@tauri-apps/plugin-"))
+  .sort()
+  .map((npmName) => {
+    const crateName = `tauri-plugin-${npmName.slice("@tauri-apps/plugin-".length)}`;
+    return {
+      npmName,
+      crateName,
+      npmVersion: lock.packages?.[`node_modules/${npmName}`]?.version,
+      rustVersion: cargoPackageVersion(crateName),
+    };
+  });
+
+for (const { npmName, crateName, npmVersion, rustVersion } of plugins) {
+  if (!npmVersion) errors.push(`package-lock.json : ${npmName} introuvable`);
+  if (!rustVersion) errors.push(`src-tauri/Cargo.lock : crate ${crateName} introuvable`);
+  if (npmVersion && rustVersion && minor(npmVersion) !== minor(rustVersion)) {
+    errors.push(
+      `${npmName} ${npmVersion} (${minor(npmVersion)}) != crate ${crateName} ${rustVersion} (${minor(rustVersion)})`,
+    );
+  }
+}
+
 const refType = process.env.GITHUB_REF_TYPE;
 const refName = process.env.GITHUB_REF_NAME;
 if (refType === "tag" && refName) {
@@ -75,6 +101,9 @@ console.log(`  src-tauri/tauri.conf.json           ${tauriVersion}`);
 console.log(`  src-tauri/Cargo.toml                ${cargoTomlVersion}`);
 console.log(`  src-tauri/Cargo.lock (desktop)      ${cargoLockDesktopVersion}`);
 console.log(`Tauri : @tauri-apps/api ${apiVersion} | @tauri-apps/cli ${cliVersion} | crate tauri ${rustTauriVersion}`);
+for (const { npmName, crateName, npmVersion, rustVersion } of plugins) {
+  console.log(`  ${npmName} ${npmVersion ?? "?"} | crate ${crateName} ${rustVersion ?? "?"}`);
+}
 
 if (errors.length) {
   console.error("\nVersions incohérentes :");

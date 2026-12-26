@@ -205,6 +205,14 @@ npx vitest run --reporter=verbose     # Verbose
 npx vitest run src/lib/__tests__/benchmark-new-features.test.ts  # Benchmark
 ```
 
+### Dépannage Windows (application desktop)
+
+L'application desktop a besoin du runtime **Microsoft Edge WebView2** (présent par défaut sur Windows 11 et sur la plupart des Windows 10). S'il manque ou s'il est endommagé, l'application ne s'ouvre pas.
+
+- **Installer WebView2** : télécharger le « Evergreen Bootstrapper » sur <https://developer.microsoft.com/microsoft-edge/webview2/>, l'installer, puis relancer UnRobot.
+- **Erreur de démarrage** : un message s'affiche au lancement ; le détail est écrit dans `%LOCALAPPDATA%\com.unrobot.desktop\startup-error.log`.
+- **Diagnostic automatique** : `powershell -ExecutionPolicy Bypass -File scripts\diagnose-windows-startup.ps1` (vérifie WebView2, lance l'application et lit le journal d'événements).
+
 ---
 
 ## Benchmark

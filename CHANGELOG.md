@@ -2,6 +2,17 @@
 
 Toutes les modifications notables du projet UnRobot V2.
 
+## [2.3.4] — 2026-12-26
+
+### Desktop / Windows
+- **Démarrage Windows** : correctif WebView2 (embedBootstrapper), message d'erreur natif, log `%LOCALAPPDATA%\com.unrobot.desktop\startup-error.log` et script PowerShell de diagnostic.
+- **Plugin dialog** : suppression du bloc `plugins.dialog` invalide dans `tauri.conf.json` ; alignement `@tauri-apps/plugin-dialog` 2.9.0 avec le crate 2.9.0.
+- **Versions** : `@tauri-apps/api` ~2.13.0, `@tauri-apps/cli` ^2.13.1, Tauri 2.13.1 dans `Cargo.lock`.
+
+### CI
+- **Cargo check** : `cargo check --locked` ajouté dans `main.yml` et `tauri-release.yml`.
+- **check-versions** : comparaison des versions des plugins Tauri entre npm et les crates Rust.
+
 ## [2.3.3] — 2026-12-04
 
 ### Desktop / Release

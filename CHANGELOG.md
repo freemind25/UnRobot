@@ -2,6 +2,17 @@
 
 Toutes les modifications notables du projet UnRobot V2.
 
+## [2.3.6] — 2026-12-27
+
+### Atelier EssayLab
+- Port des 4 moteurs de paraphrase (syn/rhythm/structure/blend + auto), AutoHumanizer et détecteur enrichi (Pangram 4.2-style).
+- Formateur de citations (6 styles) + recherche Crossref avec fallback démo.
+- Générateur d'essai complet avec PDF export.
+- Onglet Citations avec recherche Crossref.
+- Gestion d'erreur visible pour la paraphrase, la détection, l'AutoHumanizer, les citations et le générateur d'essai.
+- Découpage de `essayLab.ts` en modules (detector, engines, citations, essay).
+- Tests unitaires et composant pour les nouvelles fonctionnalités.
+
 ## [2.3.5] — 2026-12-27
 
 ### Atelier EssayLab

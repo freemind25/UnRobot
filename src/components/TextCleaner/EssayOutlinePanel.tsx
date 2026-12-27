@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { downloadEssayPDF } from "@/lib/essayPdf";
+import { toast } from "sonner";
 import {
   detectAiText,
   runEngine,
@@ -353,6 +355,20 @@ export const EssayOutlinePanel: React.FC<EssayOutlinePanelProps> = ({
                 <b className="text-xs">Bibliographie — {essayStyle}</b>
                 <pre className="text-xs mt-1 whitespace-pre-wrap p-2 rounded border border-border bg-muted/30">{essayResult.bibliography}</pre>
               </div>
+              <Button
+                onClick={async () => {
+                  try {
+                    await downloadEssayPDF(essayResult, subject);
+                    toast.success("Essai PDF téléchargé");
+                  } catch (e) {
+                    toast.error(e instanceof Error ? e.message : "Erreur lors de l'export PDF.");
+                  }
+                }}
+                className="w-full mt-2"
+                variant="outline"
+              >
+                📄 Exporter en PDF
+              </Button>
             </div>
           )}
         </div>

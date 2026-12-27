@@ -535,8 +535,6 @@ export async function searchWorks(query: string, rows = 5): Promise<(Source & { 
     const data = items.map(crossrefToSource).filter((s: Source) => s.title !== "Titre inconnu");
     _crossrefCache.set(key, { at: Date.now(), data });
     return data;
-  } catch (e) {
-    return [];
   } finally {
     clearTimeout(timer);
   }

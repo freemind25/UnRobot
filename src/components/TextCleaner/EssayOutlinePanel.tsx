@@ -1,7 +1,14 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { detectAiText, paraphraseText } from "@/lib/essayLab";
-import type { DetectionResult } from "@/lib/essayLab";
+import {
+  detectAiText,
+  runEngine,
+  autoHumanize,
+  formatAllStyles,
+  generateEssay,
+  STYLES,
+} from "@/lib/essayLab";
+import type { DetectionResult, EngineResult, AutoHumanizeResult, EssayResult, Source, Style } from "@/lib/essayLab";
 
 interface EssayOutlinePanelProps {
   initialSubject?: string;
@@ -10,12 +17,21 @@ interface EssayOutlinePanelProps {
   initialTone?: string;
 }
 
-type Tab = "outline" | "paraphrase" | "detector";
+type Tab = "outline" | "paraphrase" | "detector" | "citations";
+type Engine = "auto" | "syn" | "rhythm" | "structure" | "blend";
 
 const LABEL_FR: Record<string, string> = {
   "AI-Generated": "IA-généré",
   "AI-Assisted": "IA-assisté",
   "Human": "Humain",
+};
+
+const ENGINE_LABELS: Record<Engine, string> = {
+  auto: "Auto · meilleur score IA",
+  syn: "Synonymes · remplacement lexical",
+  rhythm: "Rythme · ouvreurs LLM supprimés",
+  structure: "Structure · acteur/action",
+  blend: "Blend · sélection phrase par phrase",
 };
 
 export const EssayOutlinePanel: React.FC<EssayOutlinePanelProps> = ({
@@ -32,12 +48,22 @@ export const EssayOutlinePanel: React.FC<EssayOutlinePanelProps> = ({
   const [outline, setOutline] = useState<string[]>([]);
 
   const [paraInput, setParaInput] = useState("");
-  const [paraResult, setParaResult] = useState<{ out: string; swaps: number } | null>(null);
+  const [paraEngine, setParaEngine] = useState<Engine>("auto");
+  const [paraResult, setParaResult] = useState<(EngineResult & { signal?: number }) | null>(null);
 
   const [detectInput, setDetectInput] = useState(
     "L'intelligence artificielle transforme l'éducation en permettant une personnalisation de l'apprentissage pour chaque étudiant. Cette évolution permet aux enseignants de mieux suivre les progrès."
   );
   const [detectResult, setDetectResult] = useState<DetectionResult | null>(null);
+  const [autoResult, setAutoResult] = useState<AutoHumanizeResult | null>(null);
+
+  const [essayResult, setEssayResult] = useState<EssayResult | null>(null);
+  const [essayLoading, setEssayLoading] = useState(false);
+  const [useCrossref, setUseCrossref] = useState(false);
+  const [essayStyle, setEssayStyle] = useState<Style>("APA");
+
+  const [citeSource, setCiteSource] = useState<Source>({ author: "Dupont, Marie", year: "2024", title: "L'intelligence artificielle dans l'éducation moderne", container: "Revue des Sciences de l'Éducation" });
+  const [citeStyles, setCiteStyles] = useState<Record<string, string> | null>(null);
 
   const generateOutline = () => {
     const templates: Record<string, string[]> = {
@@ -87,26 +113,59 @@ export const EssayOutlinePanel: React.FC<EssayOutlinePanelProps> = ({
 
   const handleParaphrase = () => {
     if (!paraInput.trim()) return;
-    setParaResult(paraphraseText(paraInput));
+    setParaResult(runEngine(paraInput, paraEngine));
   };
 
   const handleDetect = () => {
     if (!detectInput.trim()) return;
     setDetectResult(detectAiText(detectInput));
+    setAutoResult(null);
   };
 
   const handleSendParaToDetector = () => {
     if (!paraInput.trim()) return;
-    const { out } = paraphraseText(paraInput);
-    const clean = out.replace(/<\/?mark>/g, "");
-    setDetectInput(clean);
-    setDetectResult(detectAiText(clean));
+    const result = runEngine(paraInput, paraEngine);
+    setDetectInput(result.text);
+    setDetectResult(detectAiText(result.text));
+    setAutoResult(null);
   };
+
+  const handleAutoHumanize = () => {
+    if (!detectInput.trim()) return;
+    const r = autoHumanize(detectInput);
+    setDetectInput(r.text);
+    setDetectResult(r.after);
+    setAutoResult(r);
+  };
+
+  const handleGenerateEssay = async () => {
+    if (!subject.trim()) return;
+    setEssayLoading(true);
+    try {
+      const r = await generateEssay({ topic: subject, type, length, tone, style: essayStyle, useCrossref });
+      setEssayResult(r);
+    } finally {
+      setEssayLoading(false);
+    }
+  };
+
+  const handleFormatCite = () => {
+    setCiteStyles(formatAllStyles(citeSource));
+  };
+
+  const diffMark = (orig: string, rev: string): string => {
+    const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const norm = (s: string) => s.toLowerCase().replace(/[^\wà-ÿ]/g, "");
+    const revSet = new Set(rev.split(/\s+/).map(norm));
+    return orig.split(/(\s+)/).map((w) => (w.trim() && !revSet.has(norm(w)) ? `<mark>${esc(w)}</mark>` : esc(w))).join("");
+  };
+
+  const hasAiSegments = detectResult?.segments.some((s) => s.label !== "Human") ?? false;
 
   return (
     <div className="space-y-3">
       <div className="flex gap-1 border-b border-border pb-px">
-        {(["outline", "paraphrase", "detector"] as Tab[]).map(t => (
+        {(["outline", "paraphrase", "detector", "citations"] as Tab[]).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
@@ -116,7 +175,7 @@ export const EssayOutlinePanel: React.FC<EssayOutlinePanelProps> = ({
                 : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
           >
-            {t === "outline" ? "Outline" : t === "paraphrase" ? "Paraphraseur" : "Détecteur"}
+            {t === "outline" ? "Outline" : t === "paraphrase" ? "Paraphraseur" : t === "detector" ? "Détecteur" : "Citations"}
           </button>
         ))}
       </div>
@@ -129,7 +188,7 @@ export const EssayOutlinePanel: React.FC<EssayOutlinePanelProps> = ({
             <label className="text-xs text-muted-foreground block">Sujet</label>
             <input
               value={subject}
-              onChange={e => setSubject(e.target.value)}
+              onChange={(e) => setSubject(e.target.value)}
               className="w-full rounded border p-2"
               placeholder="Ex: L’impact de l’IA sur l’éducation"
             />
@@ -139,7 +198,7 @@ export const EssayOutlinePanel: React.FC<EssayOutlinePanelProps> = ({
             <label className="text-xs text-muted-foreground block">Type</label>
             <select
               value={type}
-              onChange={e => setType(e.target.value)}
+              onChange={(e) => setType(e.target.value)}
               className="w-full rounded border p-2"
             >
               <option value="Essai argumentatif">Essai argumentatif</option>
@@ -154,7 +213,7 @@ export const EssayOutlinePanel: React.FC<EssayOutlinePanelProps> = ({
             <label className="text-xs text-muted-foreground block">Longueur</label>
             <select
               value={length}
-              onChange={e => setLength(e.target.value)}
+              onChange={(e) => setLength(e.target.value)}
               className="w-full rounded border p-2"
             >
               <option value="short">Court (~300 mots)</option>
@@ -167,7 +226,7 @@ export const EssayOutlinePanel: React.FC<EssayOutlinePanelProps> = ({
             <label className="text-xs text-muted-foreground block">Ton</label>
             <select
               value={tone}
-              onChange={e => setTone(e.target.value)}
+              onChange={(e) => setTone(e.target.value)}
               className="w-full rounded border p-2"
             >
               <option value="Académique neutre">Académique neutre</option>
@@ -187,20 +246,80 @@ export const EssayOutlinePanel: React.FC<EssayOutlinePanelProps> = ({
         <div className="mt-4 p-3 rounded-lg border border-border bg-card/50">
           <h3 className="font-medium text-muted-foreground mb-2">Outline suggéré</h3>
           <ol className="list-decimal space-y-1 text-sm">
-            {outline.map(item => (
+            {outline.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ol>
         </div>
       )}
 
+      {tab === "outline" && (
+        <div className="rounded-lg border border-border p-4 bg-card/50 mt-3">
+          <h2 className="font-medium mb-3">Générateur d’essai complet</h2>
+          <div className="grid grid-cols-2 gap-3 mb-3">
+            <label className="text-xs text-muted-foreground block">Style de citation</label>
+            <select
+              value={essayStyle}
+              onChange={(e) => setEssayStyle(e.target.value as Style)}
+              className="w-full rounded border p-2"
+            >
+              {STYLES.map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
+          </div>
+          <div className="flex items-center gap-2 mb-3">
+            <input
+              id="cx"
+              type="checkbox"
+              checked={useCrossref}
+              onChange={(e) => setUseCrossref(e.target.checked)}
+            />
+            <label htmlFor="cx" className="text-xs text-muted-foreground m-0">
+              Sources réelles via Crossref (réseau)
+            </label>
+          </div>
+          <Button onClick={handleGenerateEssay} className="w-full mt-2" variant="outline" disabled={essayLoading}>
+            {essayLoading ? "Génération…" : "✨ Générer essai + bibliographie"}
+          </Button>
+          {essayResult && (
+            <div className="mt-4 space-y-3">
+              <div className="text-xs text-muted-foreground">
+                {essayResult.stats.words} mots • {essayResult.stats.paragraphs} paragraphes • {essayResult.stats.readTime} • {essayResult.sources.length} sources • {essayResult.sourceMode === "crossref" ? "Crossref" : "démo"}
+              </div>
+              <textarea
+                value={essayResult.essay}
+                onChange={(e) => setEssayResult({ ...essayResult, essay: e.target.value })}
+                className="w-full rounded border p-2 min-h-[120px]"
+              />
+              <div>
+                <b className="text-xs">Bibliographie — {essayStyle}</b>
+                <pre className="text-xs mt-1 whitespace-pre-wrap p-2 rounded border border-border bg-muted/30">{essayResult.bibliography}</pre>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
       {tab === "paraphrase" && (
         <div className="space-y-3">
           <div className="rounded-lg border border-border p-4 bg-card/50">
-            <h2 className="font-medium mb-3">Paraphraseur</h2>
+            <h2 className="font-medium mb-3">Paraphraseur multi-moteurs</h2>
+            <label className="text-xs text-muted-foreground block">Moteur</label>
+            <select
+              value={paraEngine}
+              onChange={(e) => setParaEngine(e.target.value as Engine)}
+              className="w-full rounded border p-2 mb-3"
+            >
+              {(Object.keys(ENGINE_LABELS) as Engine[]).map((k) => (
+                <option key={k} value={k}>
+                  {ENGINE_LABELS[k]}
+                </option>
+              ))}
+            </select>
             <textarea
               value={paraInput}
-              onChange={e => setParaInput(e.target.value)}
+              onChange={(e) => setParaInput(e.target.value)}
               className="w-full rounded border p-2 min-h-[100px]"
               placeholder="Texte à paraphraser…"
             />
@@ -211,9 +330,26 @@ export const EssayOutlinePanel: React.FC<EssayOutlinePanelProps> = ({
           {paraResult && (
             <div className="mt-4 p-3 rounded-lg border border-border bg-card/50">
               <p className="text-sm mb-2">
-                <b>Résultat — {paraResult.swaps} substitution{paraResult.swaps > 1 ? "s" : ""} :</b>
+                <b>Résultat — {paraResult.stats}</b>
+                {paraResult.signal != null && (
+                  <span className="text-muted-foreground">
+                    {" "}(signal IA pondéré : {Math.round(paraResult.signal * 100)}%)
+                  </span>
+                )}
               </p>
-              <div className="text-sm" dangerouslySetInnerHTML={{ __html: paraResult.out }} />
+              <div className="text-sm space-y-2">
+                <div>
+                  <b className="text-xs">Original</b>
+                  <div className="text-sm p-2 rounded border border-border bg-muted/30">{paraInput}</div>
+                </div>
+                <div>
+                  <b className="text-xs">Révisé</b>
+                  <div
+                    className="text-sm p-2 rounded border border-border bg-muted/30"
+                    dangerouslySetInnerHTML={{ __html: diffMark(paraInput, paraResult.text) }}
+                  />
+                </div>
+              </div>
               <div className="btn-row mt-2">
                 <Button onClick={handleSendParaToDetector} className="w-full" variant="outline">
                   🔗 Envoyer au détecteur
@@ -230,13 +366,18 @@ export const EssayOutlinePanel: React.FC<EssayOutlinePanelProps> = ({
             <h2 className="font-medium mb-3">Détecteur d’IA (pédagogique)</h2>
             <textarea
               value={detectInput}
-              onChange={e => setDetectInput(e.target.value)}
+              onChange={(e) => setDetectInput(e.target.value)}
               className="w-full rounded border p-2 min-h-[100px]"
               placeholder="Texte à analyser…"
             />
             <Button onClick={handleDetect} className="w-full mt-2" variant="outline">
               🔬 Analyser par segments
             </Button>
+            {hasAiSegments && (
+              <Button onClick={handleAutoHumanize} className="w-full mt-2" variant="outline">
+                ⚡ AutoHumanizer — réécrire les segments IA
+              </Button>
+            )}
           </div>
           {detectResult && (
             <div className="mt-4 p-3 rounded-lg border border-border bg-card/50">
@@ -282,6 +423,79 @@ export const EssayOutlinePanel: React.FC<EssayOutlinePanelProps> = ({
               </div>
             </div>
           )}
+          {autoResult && (
+            <div className="mt-4 p-3 rounded-lg border border-border bg-card/50">
+              <b className="text-sm">⚡ AutoHumanizer — rapport</b>
+              <p className="text-xs text-muted-foreground mt-1">
+                Signal IA pondéré : {autoResult.report.beforeSignal}% → {autoResult.report.afterSignal}%{" "}
+                ({autoResult.report.delta >= 0 ? "−" : "+"}
+                {Math.abs(autoResult.report.delta)} pts) • {autoResult.report.rewrittenCount} segment(s) réécrit(s) •
+                segments humains intacts : {autoResult.report.humanSegmentsUntouched}
+              </p>
+              {autoResult.report.diffs.map((d, i) => (
+                <div key={i} className="mt-2 p-2 rounded border border-border bg-muted/30">
+                  <b className="text-xs">
+                    Segment {i + 1} ({d.oldLabel} {d.oldScore} → {d.newScore})
+                  </b>
+                  <div className="text-xs text-muted-foreground line-through opacity-70 mt-1">
+                    {d.before.slice(0, 120)}
+                  </div>
+                  <div className="text-xs mt-1">{d.after.slice(0, 120)}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {tab === "citations" && (
+        <div className="space-y-3">
+          <div className="rounded-lg border border-border p-4 bg-card/50">
+            <h2 className="font-medium mb-3">Formateur de citations</h2>
+            <div className="grid grid-cols-2 gap-3 mb-3">
+              <label className="text-xs text-muted-foreground block">Source</label>
+              <input
+                value={citeSource.author ?? ""}
+                onChange={(e) => setCiteSource({ ...citeSource, author: e.target.value })}
+                className="w-full rounded border p-2"
+                placeholder="Auteur(s)"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3 mb-3">
+              <label className="text-xs text-muted-foreground block">Année</label>
+              <input
+                value={citeSource.year ?? ""}
+                onChange={(e) => setCiteSource({ ...citeSource, year: e.target.value })}
+                className="w-full rounded border p-2"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3 mb-3">
+              <label className="text-xs text-muted-foreground block">Titre</label>
+              <input
+                value={citeSource.title ?? ""}
+                onChange={(e) => setCiteSource({ ...citeSource, title: e.target.value })}
+                className="w-full rounded border p-2"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3 mb-3">
+              <label className="text-xs text-muted-foreground block">Revue / Éditeur</label>
+              <input
+                value={citeSource.container ?? ""}
+                onChange={(e) => setCiteSource({ ...citeSource, container: e.target.value })}
+                className="w-full rounded border p-2"
+              />
+            </div>
+            <Button onClick={handleFormatCite} className="w-full mt-2" variant="outline">
+              Formatter dans les 6 styles
+            </Button>
+            {citeStyles && (
+              <div className="mt-4 space-y-2">
+                {Object.entries(citeStyles).map(([st, txt]) => (
+                  <div key={st} className="p-2 rounded border border-border bg-muted/30"><b>{st}</b><br />{txt}</div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>

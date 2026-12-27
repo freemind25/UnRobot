@@ -59,11 +59,13 @@ export const EssayOutlinePanel: React.FC<EssayOutlinePanelProps> = ({
 
   const [essayResult, setEssayResult] = useState<EssayResult | null>(null);
   const [essayLoading, setEssayLoading] = useState(false);
+  const [essayError, setEssayError] = useState<string | null>(null);
   const [useCrossref, setUseCrossref] = useState(false);
   const [essayStyle, setEssayStyle] = useState<Style>("APA");
 
   const [citeSource, setCiteSource] = useState<Source>({ author: "Dupont, Marie", year: "2024", title: "L'intelligence artificielle dans l'éducation moderne", container: "Revue des Sciences de l'Éducation" });
   const [citeStyles, setCiteStyles] = useState<Record<string, string> | null>(null);
+  const [citeError, setCiteError] = useState<string | null>(null);
 
   const generateOutline = () => {
     const templates: Record<string, string[]> = {
@@ -141,16 +143,24 @@ export const EssayOutlinePanel: React.FC<EssayOutlinePanelProps> = ({
   const handleGenerateEssay = async () => {
     if (!subject.trim()) return;
     setEssayLoading(true);
+    setEssayError(null);
     try {
       const r = await generateEssay({ topic: subject, type, length, tone, style: essayStyle, useCrossref });
       setEssayResult(r);
+    } catch (e) {
+      setEssayError(e instanceof Error ? e.message : "Erreur lors de la génération de l'essai.");
     } finally {
       setEssayLoading(false);
     }
   };
 
   const handleFormatCite = () => {
-    setCiteStyles(formatAllStyles(citeSource));
+    setCiteError(null);
+    try {
+      setCiteStyles(formatAllStyles(citeSource));
+    } catch (e) {
+      setCiteError(e instanceof Error ? e.message : "Erreur lors du formatage des citations.");
+    }
   };
 
   const diffMark = (orig: string, rev: string): string => {
@@ -282,6 +292,11 @@ export const EssayOutlinePanel: React.FC<EssayOutlinePanelProps> = ({
           <Button onClick={handleGenerateEssay} className="w-full mt-2" variant="outline" disabled={essayLoading}>
             {essayLoading ? "Génération…" : "✨ Générer essai + bibliographie"}
           </Button>
+          {essayError && (
+            <div className="mt-2 p-2 rounded border border-destructive/30 bg-destructive/10 text-xs text-destructive">
+              {essayError}
+            </div>
+          )}
           {essayResult && (
             <div className="mt-4 space-y-3">
               <div className="text-xs text-muted-foreground">
@@ -488,6 +503,11 @@ export const EssayOutlinePanel: React.FC<EssayOutlinePanelProps> = ({
             <Button onClick={handleFormatCite} className="w-full mt-2" variant="outline">
               Formatter dans les 6 styles
             </Button>
+            {citeError && (
+              <div className="mt-2 p-2 rounded border border-destructive/30 bg-destructive/10 text-xs text-destructive">
+                {citeError}
+              </div>
+            )}
             {citeStyles && (
               <div className="mt-4 space-y-2">
                 {Object.entries(citeStyles).map(([st, txt]) => (

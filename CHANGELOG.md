@@ -2,6 +2,13 @@
 
 Toutes les modifications notables du projet UnRobot V2.
 
+## [2.3.5] — 2026-12-27
+
+### Atelier EssayLab
+- Fusion de la branche `feat/essaylab-atelier` : panneau `EssayOutlinePanel` avec onglets Outline, Paraphraseur et Détecteur.
+- Module partagé `src/lib/essayLab.ts` (détection IA simplifiée, paraphraseur, synonymes).
+
+
 ## [2.3.4] — 2026-12-26
 
 ### Desktop / Windows
@@ -12,6 +19,7 @@ Toutes les modifications notables du projet UnRobot V2.
 ### CI
 - **Cargo check** : `cargo check --locked` ajouté dans `main.yml` et `tauri-release.yml`.
 - **check-versions** : comparaison des versions des plugins Tauri entre npm et les crates Rust.
+
 
 ## [2.3.3] — 2026-12-04
 

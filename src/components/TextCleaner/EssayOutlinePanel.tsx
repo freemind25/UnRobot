@@ -50,12 +50,14 @@ export const EssayOutlinePanel: React.FC<EssayOutlinePanelProps> = ({
   const [paraInput, setParaInput] = useState("");
   const [paraEngine, setParaEngine] = useState<Engine>("auto");
   const [paraResult, setParaResult] = useState<(EngineResult & { signal?: number }) | null>(null);
+  const [paraError, setParaError] = useState<string | null>(null);
 
   const [detectInput, setDetectInput] = useState(
     "L'intelligence artificielle transforme l'éducation en permettant une personnalisation de l'apprentissage pour chaque étudiant. Cette évolution permet aux enseignants de mieux suivre les progrès."
   );
   const [detectResult, setDetectResult] = useState<DetectionResult | null>(null);
   const [autoResult, setAutoResult] = useState<AutoHumanizeResult | null>(null);
+  const [detectError, setDetectError] = useState<string | null>(null);
 
   const [essayResult, setEssayResult] = useState<EssayResult | null>(null);
   const [essayLoading, setEssayLoading] = useState(false);
@@ -115,29 +117,50 @@ export const EssayOutlinePanel: React.FC<EssayOutlinePanelProps> = ({
 
   const handleParaphrase = () => {
     if (!paraInput.trim()) return;
-    setParaResult(runEngine(paraInput, paraEngine));
+    setParaError(null);
+    try {
+      setParaResult(runEngine(paraInput, paraEngine));
+    } catch (e) {
+      setParaError(e instanceof Error ? e.message : "Erreur lors de la paraphrase.");
+    }
   };
 
   const handleDetect = () => {
     if (!detectInput.trim()) return;
-    setDetectResult(detectAiText(detectInput));
-    setAutoResult(null);
+    setDetectError(null);
+    try {
+      setDetectResult(detectAiText(detectInput));
+      setAutoResult(null);
+    } catch (e) {
+      setDetectError(e instanceof Error ? e.message : "Erreur lors de la détection.");
+    }
   };
 
   const handleSendParaToDetector = () => {
     if (!paraInput.trim()) return;
-    const result = runEngine(paraInput, paraEngine);
-    setDetectInput(result.text);
-    setDetectResult(detectAiText(result.text));
-    setAutoResult(null);
+    setParaError(null);
+    setDetectError(null);
+    try {
+      const result = runEngine(paraInput, paraEngine);
+      setDetectInput(result.text);
+      setDetectResult(detectAiText(result.text));
+      setAutoResult(null);
+    } catch (e) {
+      setParaError(e instanceof Error ? e.message : "Erreur lors de l'envoi au détecteur.");
+    }
   };
 
   const handleAutoHumanize = () => {
     if (!detectInput.trim()) return;
-    const r = autoHumanize(detectInput);
-    setDetectInput(r.text);
-    setDetectResult(r.after);
-    setAutoResult(r);
+    setDetectError(null);
+    try {
+      const r = autoHumanize(detectInput);
+      setDetectInput(r.text);
+      setDetectResult(r.after);
+      setAutoResult(r);
+    } catch (e) {
+      setDetectError(e instanceof Error ? e.message : "Erreur lors de l'humanisation automatique.");
+    }
   };
 
   const handleGenerateEssay = async () => {
@@ -341,6 +364,11 @@ export const EssayOutlinePanel: React.FC<EssayOutlinePanelProps> = ({
             <Button onClick={handleParaphrase} className="w-full mt-2" variant="outline">
               Paraphraser
             </Button>
+            {paraError && (
+              <div className="mt-2 p-2 rounded border border-destructive/30 bg-destructive/10 text-xs text-destructive">
+                {paraError}
+              </div>
+            )}
           </div>
           {paraResult && (
             <div className="mt-4 p-3 rounded-lg border border-border bg-card/50">
@@ -392,6 +420,11 @@ export const EssayOutlinePanel: React.FC<EssayOutlinePanelProps> = ({
               <Button onClick={handleAutoHumanize} className="w-full mt-2" variant="outline">
                 ⚡ AutoHumanizer — réécrire les segments IA
               </Button>
+            )}
+            {detectError && (
+              <div className="mt-2 p-2 rounded border border-destructive/30 bg-destructive/10 text-xs text-destructive">
+                {detectError}
+              </div>
             )}
           </div>
           {detectResult && (

@@ -5,6 +5,10 @@
  */
 
 import React, { useState, useEffect } from 'react'
+
+const EssayOutlinePanel = React.lazy(() =>
+  import('@/components/TextCleaner/EssayOutlinePanel').then(m => ({ default: m.EssayOutlinePanel }))
+);
 import { Helmet } from 'react-helmet-async'
 import { getFeatureFlags, toggleFeatureFlag, getInnovationRoadmap, getResearchNotes, saveResearchNote, getBenchmarkRuns } from '@/lib/innovationCenterStore'
 import type { InnovationRoadmapItem, BenchmarkRun } from '@/lib/innovationCenter'
@@ -12,7 +16,7 @@ import { Header } from '@/components/TextCleaner/Header'
 import { Button } from '@/components/ui/button'
 import { FlaskConical, Flag, BookOpen, Map, ToggleLeft, ToggleRight, Plus, Trash2, BarChart3, TestTube, Package } from 'lucide-react'
 
-type Tab = 'research' | 'flags' | 'roadmap' | 'benchmarks' | 'experiments' | 'knowledge' | 'compare'
+type Tab = 'research' | 'flags' | 'roadmap' | 'benchmarks' | 'experiments' | 'knowledge' | 'compare' | 'atelier'
 
 const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: 'research', label: 'Recherche', icon: <BookOpen className="w-3.5 h-3.5" /> },
@@ -20,6 +24,7 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: 'compare', label: 'Concurrents', icon: <FlaskConical className="w-3.5 h-3.5" /> },
   { id: 'experiments', label: 'Expériences', icon: <TestTube className="w-3.5 h-3.5" /> },
   { id: 'knowledge', label: 'Knowledge', icon: <Package className="w-3.5 h-3.5" /> },
+  { id: 'atelier', label: 'Atelier', icon: <BookOpen className="w-3.5 h-3.5" /> },
   { id: 'flags', label: 'Feature Flags', icon: <Flag className="w-3.5 h-3.5" /> },
   { id: 'roadmap', label: 'Roadmap', icon: <Map className="w-3.5 h-3.5" /> },
 ]
@@ -337,6 +342,12 @@ const InnovationCenter: React.FC = () => {
               <p className="text-[10px] text-muted-foreground/60 text-right">
                 Source : documentations publiques + tests internes. Dernière mise à jour : juillet 2026.
               </p>
+            </div>
+          )}
+
+          {tab === 'atelier' && (
+            <div className="space-y-3">
+              <EssayOutlinePanel />
             </div>
           )}
         </div>

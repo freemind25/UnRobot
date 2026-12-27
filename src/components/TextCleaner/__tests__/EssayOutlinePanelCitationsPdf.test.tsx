@@ -17,8 +17,13 @@ vi.mock("@/lib/essayPdf", () => ({
   downloadEssayPDF: vi.fn(),
 }));
 
+vi.mock("sonner", () => ({
+  toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() },
+}));
+
 import { searchWorks } from "@/lib/essayLab";
 import { downloadEssayPDF } from "@/lib/essayPdf";
+import { toast } from "sonner";
 
 function wrap(ui: React.ReactElement) {
   return render(<I18nProvider>{ui}</I18nProvider>);
@@ -96,7 +101,7 @@ describe("EssayOutlinePanel Citations search & PDF export", () => {
     expect(call[1]).toBe("IA et éducation");
   });
 
-  it("essay generator: PDF export shows error toast on failure", async () => {
+  it("essay generator: PDF export shows visible error message on failure", async () => {
     const user = userEvent.setup();
     (downloadEssayPDF as any).mockRejectedValue(new Error("PDF boom"));
     wrap(<EssayOutlinePanel initialSubject="IA et éducation" />);
@@ -110,6 +115,11 @@ describe("EssayOutlinePanel Citations search & PDF export", () => {
 
     await waitFor(() => {
       expect(downloadEssayPDF).toHaveBeenCalledTimes(1);
+    });
+    await waitFor(() => {
+      const alert = screen.getByRole("alert");
+      expect(alert).toHaveTextContent("PDF boom");
+      expect(toast.error).toHaveBeenCalledWith("PDF boom");
     });
   });
 });

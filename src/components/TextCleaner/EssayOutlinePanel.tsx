@@ -65,6 +65,7 @@ export const EssayOutlinePanel: React.FC<EssayOutlinePanelProps> = ({
   const [essayResult, setEssayResult] = useState<EssayResult | null>(null);
   const [essayLoading, setEssayLoading] = useState(false);
   const [essayError, setEssayError] = useState<string | null>(null);
+  const [pdfError, setPdfError] = useState<string | null>(null);
   const [useCrossref, setUseCrossref] = useState(false);
   const [essayStyle, setEssayStyle] = useState<Style>("APA");
 
@@ -359,9 +360,12 @@ export const EssayOutlinePanel: React.FC<EssayOutlinePanelProps> = ({
                 onClick={async () => {
                   try {
                     await downloadEssayPDF(essayResult, subject);
+                    setPdfError(null);
                     toast.success("Essai PDF téléchargé");
                   } catch (e) {
-                    toast.error(e instanceof Error ? e.message : "Erreur lors de l'export PDF.");
+                    const msg = e instanceof Error ? e.message : "Erreur lors de l'export PDF.";
+                    setPdfError(msg);
+                    toast.error(msg);
                   }
                 }}
                 className="w-full mt-2"
@@ -369,6 +373,11 @@ export const EssayOutlinePanel: React.FC<EssayOutlinePanelProps> = ({
               >
                 📄 Exporter en PDF
               </Button>
+              {pdfError && (
+                <div role="alert" className="mt-2 p-2 rounded border border-destructive/30 bg-destructive/10 text-xs text-destructive">
+                  {pdfError}
+                </div>
+              )}
             </div>
           )}
         </div>

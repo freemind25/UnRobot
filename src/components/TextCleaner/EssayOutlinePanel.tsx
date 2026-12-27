@@ -6,6 +6,7 @@ import {
   autoHumanize,
   formatAllStyles,
   generateEssay,
+  searchWorks,
   STYLES,
 } from "@/lib/essayLab";
 import type { DetectionResult, EngineResult, AutoHumanizeResult, EssayResult, Source, Style } from "@/lib/essayLab";
@@ -68,6 +69,10 @@ export const EssayOutlinePanel: React.FC<EssayOutlinePanelProps> = ({
   const [citeSource, setCiteSource] = useState<Source>({ author: "Dupont, Marie", year: "2024", title: "L'intelligence artificielle dans l'éducation moderne", container: "Revue des Sciences de l'Éducation" });
   const [citeStyles, setCiteStyles] = useState<Record<string, string> | null>(null);
   const [citeError, setCiteError] = useState<string | null>(null);
+  const [citeQuery, setCiteQuery] = useState("");
+  const [citeResults, setCiteResults] = useState<(Source & { typeFR?: string })[]>([]);
+  const [citeLoading, setCiteLoading] = useState(false);
+  const [citeSearchError, setCiteSearchError] = useState<string | null>(null);
 
   const generateOutline = () => {
     const templates: Record<string, string[]> = {
@@ -183,6 +188,20 @@ export const EssayOutlinePanel: React.FC<EssayOutlinePanelProps> = ({
       setCiteStyles(formatAllStyles(citeSource));
     } catch (e) {
       setCiteError(e instanceof Error ? e.message : "Erreur lors du formatage des citations.");
+    }
+  };
+
+  const handleCiteSearch = async () => {
+    if (!citeQuery.trim()) return;
+    setCiteSearchError(null);
+    setCiteLoading(true);
+    try {
+      const results = await searchWorks(citeQuery, 5);
+      setCiteResults(results);
+    } catch (e) {
+      setCiteSearchError(e instanceof Error ? e.message : "Erreur lors de la recherche Crossref.");
+    } finally {
+      setCiteLoading(false);
     }
   };
 
@@ -500,6 +519,43 @@ export const EssayOutlinePanel: React.FC<EssayOutlinePanelProps> = ({
         <div className="space-y-3">
           <div className="rounded-lg border border-border p-4 bg-card/50">
             <h2 className="font-medium mb-3">Formateur de citations</h2>
+            <div className="mb-4 p-3 rounded border border-border bg-muted/20">
+              <label className="text-xs text-muted-foreground block mb-1">Rechercher une source (Crossref)</label>
+              <div className="flex gap-2">
+                <input
+                  value={citeQuery}
+                  onChange={(e) => setCiteQuery(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter") handleCiteSearch(); }}
+                  className="flex-1 rounded border p-2"
+                  placeholder="Titre, auteur, mot-clé…"
+                />
+                <Button onClick={handleCiteSearch} variant="outline" disabled={citeLoading}>
+                  {citeLoading ? "Recherche…" : "Rechercher"}
+                </Button>
+              </div>
+              {citeSearchError && (
+                <div className="mt-2 p-2 rounded border border-destructive/30 bg-destructive/10 text-xs text-destructive">
+                  {citeSearchError}
+                </div>
+              )}
+              {citeResults.length > 0 && (
+                <ul className="mt-2 space-y-1">
+                  {citeResults.map((r, i) => (
+                    <li key={i}>
+                      <button
+                        type="button"
+                        onClick={() => { setCiteSource(r); setCiteStyles(null); setCiteError(null); }}
+                        className="w-full text-left text-xs p-2 rounded border border-border hover:bg-muted/50"
+                      >
+                        <b>{r.title}</b>
+                        <span className="text-muted-foreground"> — {r.author} ({r.year})</span>
+                        {r.typeFR && <span className="text-muted-foreground"> · {r.typeFR}</span>}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
             <div className="grid grid-cols-2 gap-3 mb-3">
               <label className="text-xs text-muted-foreground block">Source</label>
               <input

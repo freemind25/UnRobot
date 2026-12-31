@@ -16,6 +16,7 @@ const Intelligence = lazy(() => import("./pages/Intelligence"));
 const Forensics = lazy(() => import("./pages/Forensics"));
 const Labs = lazy(() => import("./pages/Labs"));
 const InnovationCenter = lazy(() => import("./pages/InnovationCenter"));
+const Research = lazy(() => import("./pages/Research"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 /** Fallback de chargement de route (design cohérent avec le shell). */
@@ -48,6 +49,7 @@ const App = () => (
                     <Route path="/forensics" element={<Forensics />} />
                     <Route path="/labs" element={<Labs />} />
                     <Route path="/innovation" element={<InnovationCenter />} />
+                    <Route path="/research" element={<Research />} />
                     <Route path="*" element={<NotFound />} />
                   </Routes>
                   </Suspense>

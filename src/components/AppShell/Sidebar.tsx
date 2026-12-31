@@ -35,6 +35,7 @@ const NAV_ITEMS: NavItem[] = [
   { labelKey: "nav.forensics", icon: Fingerprint, href: "/forensics", zone: "machine" },
   { labelKey: "nav.labs", icon: FlaskConical, href: "/labs", zone: "human" },
   { labelKey: "nav.innovation", icon: Lightbulb, href: "/innovation", zone: "machine" },
+  { labelKey: "nav.research", icon: FlaskConical, href: "/research", zone: "machine" },
 ];
 
 /* ── SidebarContent (shared desktop + mobile) ──────────────────── */

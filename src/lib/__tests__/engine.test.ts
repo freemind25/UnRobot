@@ -29,6 +29,48 @@ describe("cleaner", () => {
     expect(stats.bomCount).toBe(1);
     expect(stats.bidiCount).toBe(2);
   });
+  it("removes exotic spaces", () => {
+    const { cleanedText, stats } = performClean("a\u2003b\u3000c");
+    expect(cleanedText).toBe("a b c");
+    expect(stats.exoticSpaceCount).toBe(2);
+    expect(stats.totalCleaned).toBe(2);
+  });
+  it("removes format controls", () => {
+    const { cleanedText, stats } = performClean("hi\u202A\u2061world");
+    expect(cleanedText).toBe("hi  world");
+    expect(stats.formatControlCount).toBe(2);
+    expect(stats.totalCleaned).toBe(2);
+  });
+  it("removes tag characters", () => {
+    const { cleanedText, stats } = performClean("text\u{E0001}chars");
+    expect(cleanedText).toBe("text chars");
+    expect(stats.tagCharCount).toBe(1);
+    expect(stats.totalCleaned).toBe(1);
+  });
+  it("removes reserved ignorable codepoints", () => {
+    const { cleanedText, stats } = performClean("text\u2065chars\u{E0000}");
+    expect(cleanedText).toBe("text chars ");
+    expect(stats.reservedIgnorableCount).toBe(2);
+    expect(stats.totalCleaned).toBe(2);
+  });
+  it("removes noncharacters", () => {
+    const { cleanedText, stats } = performClean("\uFDD0hello\uFFFFworld");
+    expect(cleanedText).toBe(" hello world");
+    expect(stats.noncharacterCount).toBe(2);
+    expect(stats.totalCleaned).toBe(2);
+  });
+  it("removes confusables in aggressive mode", () => {
+    const { cleanedText, stats } = performClean("H\u0435llo", { aggressive: true });
+    expect(cleanedText).toBe("Hello");
+    expect(stats.confusableCount).toBe(1);
+    expect(stats.totalCleaned).toBe(1);
+  });
+  it("does not remove confusables by default", () => {
+    const { cleanedText, stats } = performClean("H\u0435llo");
+    expect(cleanedText).toBe("H\u0435llo");
+    expect(stats.confusableCount).toBe(0);
+    expect(stats.totalCleaned).toBe(0);
+  });
 });
 
 describe("analyzeText", () => {

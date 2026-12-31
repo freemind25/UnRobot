@@ -16,6 +16,13 @@ const STAT_ITEMS: { key: keyof CleanStats; label: string; icon: LucideIcon; vari
   { key: "bidiCount", label: "Marques directionnelles", icon: Flag, variant: "ambre" },
   { key: "bomCount", label: "BOM (U+FEFF)", icon: Eraser, variant: "ambre" },
   { key: "otherInvisibleCount", label: "Autres invisibles", icon: Eraser, variant: "ambre" },
+  { key: "exoticSpaceCount", label: "Espaces exotiques", icon: FileText, variant: "ambre" },
+  { key: "formatControlCount", label: "Contrôles de formatage", icon: Eraser, variant: "ambre" },
+  { key: "tagCharCount", label: "Caractères tag", icon: Eraser, variant: "ambre" },
+  { key: "suppVariationSelectorCount", label: "Sélecteurs de variation supplémentaires", icon: Eraser, variant: "ambre" },
+  { key: "reservedIgnorableCount", label: "Ignorables réservés", icon: Eraser, variant: "ambre" },
+  { key: "noncharacterCount", label: "Non-caractères", icon: Eraser, variant: "ambre" },
+  { key: "confusableCount", label: "Confusables (mode agressif)", icon: Eraser, variant: "ambre" },
 ];
 
 const VARIANT_RING = {

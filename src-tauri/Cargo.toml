@@ -1,6 +1,6 @@
 [package]
 name = "unrobot-desktop"
-version = "2.3.6"
+version = "2.3.7"
 description = "UnRobot Desktop — AI Detection & Plagiarism Checker"
 authors = ["freemind25"]
 edition = "2021"

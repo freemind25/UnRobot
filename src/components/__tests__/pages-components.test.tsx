@@ -385,6 +385,13 @@ describe("CleaningStats", () => {
     bidiCount: 0,
     bomCount: 0,
     otherInvisibleCount: 2,
+    exoticSpaceCount: 0,
+    formatControlCount: 0,
+    tagCharCount: 0,
+    suppVariationSelectorCount: 0,
+    reservedIgnorableCount: 0,
+    noncharacterCount: 0,
+    confusableCount: 0,
     totalCleaned: 6,
   };
 

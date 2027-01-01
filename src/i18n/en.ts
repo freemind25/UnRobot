@@ -10,6 +10,7 @@ export const en: Translations = {
     labs: "Labs",
     innovation: "Innovation",
     knowledge: "Knowledge",
+    research: "Research",
   },
   sidebar: {
     machine: "Machine",

@@ -50,6 +50,8 @@ elle-même : bouton « Mises à jour » dans la barre latérale (desktop uniquem
   relance l'application ; sinon elle affiche « dernière version ».
 - La release du tag doit être **publiée** (ni brouillon ni prerelease) : sinon
   `/releases/latest/download/latest.json` ne résout rien.
+- Le dépôt GitHub doit être **public** : sinon l'endpoint renvoie 404 et
+  l'auto-update échoue avec « could not fetch a valid JSON from remote ».
 - Sans clé privée configurée en CI, aucun `.sig` n'est produit et l'auto-update
   est inopérant (l'app reste fonctionnelle, le bouton affiche une erreur).
 

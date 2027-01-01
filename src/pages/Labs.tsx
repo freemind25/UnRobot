@@ -16,12 +16,17 @@ import {
   TrendingUp,
   Activity,
   AlertTriangle,
+  Wrench,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAnalysis } from "@/contexts/useAnalysis";
 import { cn } from "@/lib/utils";
 import { fingerprintDB, type StoredFingerprint } from "@/lib/fingerprintDB";
 import { computeEvolution, type EvolutionResult, type DimensionTrend } from "@/lib/evolutionEngine";
+
+const FreeToolsPanel = React.lazy(() =>
+  import("@/components/TextCleaner/FreeToolsPanel").then((m) => ({ default: m.FreeToolsPanel }))
+);
 
 /* ── Types ────────────────────────────────────────────────────────────── */
 
@@ -34,7 +39,7 @@ interface HistoryEntry {
   score?: number;
 }
 
-type TabId = "dashboard" | "history" | "experiments" | "profile";
+type TabId = "dashboard" | "history" | "experiments" | "profile" | "tools";
 
 /* ── Constants ────────────────────────────────────────────────────────── */
 
@@ -52,6 +57,7 @@ const TAB_CONFIG: Record<TabId, { label: string; icon: React.ElementType; active
   history: { label: "Historique", icon: Clock, activeCls: "bg-signal/10 text-signal" },
   experiments: { label: "Expériences", icon: FlaskConical, activeCls: "bg-ambre/10 text-ambre" },
   profile: { label: "Profil", icon: User, activeCls: "bg-ambre/10 text-ambre" },
+  tools: { label: "Outils", icon: Wrench, activeCls: "bg-signal/10 text-signal" },
 };
 
 /* ── Helpers ──────────────────────────────────────────────────────────── */
@@ -400,6 +406,15 @@ const Labs: React.FC = () => {
               <FlaskConical className="w-8 h-8 text-ambre/40 mx-auto mb-3" />
               <p className="text-sm text-muted-foreground">Bientôt disponible.</p>
               <p className="text-xs text-muted-foreground/60 mt-1">Tests A/B, comparaisons de modèles et bancs d'essai.</p>
+            </div>
+          )}
+
+          {/* ─── TAB: Outils ─────────────────────────────────────── */}
+          {activeTab === "tools" && (
+            <div className="space-y-4">
+              <React.Suspense fallback={<div className="p-6 rounded-lg border border-border bg-card/80 animate-pulse"><div className="h-4 w-48 bg-muted rounded mb-3" /><div className="h-2 w-full bg-muted rounded" /></div>}>
+                <FreeToolsPanel />
+              </React.Suspense>
             </div>
           )}
 

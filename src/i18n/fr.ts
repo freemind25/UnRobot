@@ -8,6 +8,7 @@ export const fr = {
     labs: "Labs",
     innovation: "Innovation",
     knowledge: "Knowledge",
+    research: "Recherche",
   },
   sidebar: {
     machine: "Machine",
